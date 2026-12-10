@@ -867,6 +867,185 @@ void place_layer_b_objects(uint32_t *p_colour_a, uint32_t *p_colour_b, uint32_t 
 	place_ahead(2u, p_colour_a, p_colour_b, p_flags, p_source_table);
 }
 
+/* ---- the waves from the left ------------------------------------------------------------------------------------ */
+
+/* A spawn list's entry is put in a slot just past the right edge (game/support.h's PAST_RIGHT), and a wave whose
+   script says it comes in from the left is then taken 0x160 back, to just past the left one. With WIDE's sides that
+   place is as far inside the board's picture as the right side is wide: stage 2's smoke before its locomotive has come,
+   a wagon's front railing off to the right of it, enemies and barrels ahead of the green wagon, riders put in at the
+   board's left edge. */
+#define WAVE_SLOTS              0x105A10u   /* the program's spawn slots, as fill_spawn_slots_from_lists has them */
+#define WAVE_SLOT_BYTES         0x20u
+#define WAVE_SLOT_COUNT         16
+#define WAVE_ACTIVE             1u          /* in a slot's flags: the program steps it */
+#define WAVE_LOADING            2u          /* there: its wave not read yet */
+#define WAVE_WAITED             0x10u       /* there, WIDE's own (a bit the program leaves alone): kept out of a frame */
+#define WAVE_FROM_LEFT          8u          /* in a wave script's first byte */
+#define WAVE_WITH_TRAIN         0x20u       /* there and in a slot's flags: it moves with layer B, the others with layer A */
+#define WAVE_STILL_X            0x40u       /* the same: its x does not move */
+#define WAVE_STILL_Y            0x80u       /* the same: its y does not move */
+#define WAVE_KEPT_IN            8           /* WIDE's own: how far inside x 0 a wave from the left off the train is left */
+#define WAVE_BACK_LIST          0x40u       /* allocate_wave_entry's object_type for layer B's list, kept in spawn_flags */
+#define WAVE_TAKEN_BACK         0x160       /* what the program then takes from such a slot's x */
+#define WAVE_BOARD_X            0x50        /* the x such a slot is then left at on the board */
+#define OBJECT_BYTES            0x80u
+
+/* A wave's script: its flags, object type, spawns (2 bytes) and first delay, then each spawn: the run of object slots
+   it goes to, its kind, a byte, and its x past the slot's (2 bytes) */
+static uint32_t wave_script(int number)
+{
+	return TABLE32(wave_scripts, (uint32_t)(number * 4));
+}
+
+/* A spawn's x past its slot's, as allocate_level_objects reads it */
+static int spawn_x(uint32_t data)
+{
+	const unsigned word = (unsigned)LEVEL_SCRIPT_BYTE(data + 3u) << 8 | LEVEL_SCRIPT_BYTE(data + 4u);
+
+	return (int16_t)((uint16_t)((int8_t)(word >> 6) * 2) & 0xFFFCu);
+}
+
+void allocate_wave_entry(uint8_t object_type, uint8_t shift_amount, uint32_t available_space, uint32_t *p_count,
+	uint32_t *p_remaining_value, uint32_t *p_wave_flags, uint32_t *p_entry_table, uint32_t *p_wave_data)
+{
+	/* (stage 2's back list is the train's: its progress is how far the train has come, and what it puts in rides on it.
+	   So a wave from the left is due by what the left side shows, and goes back by that same: it is then on its wagon
+	   where 4:3 has it) */
+	const bool train = stage_number == TRAIN_STAGE && object_type == WAVE_BACK_LIST;
+	const int left = train ? least(screen_more_left, WAVE_BOARD_X) : screen_more_left;
+	const int sides = left + screen_more_right;
+	uint32_t was_free = 0;
+
+	if (train && (LEVEL_SCRIPT_BYTE(wave_script((int16_t)SPAWN_TRIGGER(*p_wave_data)->wave >> 6)) & WAVE_FROM_LEFT))
+		available_space += (uint32_t)(left - screen_more_right) << 16;
+	for (int slot = 0; slot < WAVE_SLOT_COUNT; slot++)
+		if (!WAVE_SLOT(WAVE_SLOTS + (uint32_t)slot * WAVE_SLOT_BYTES)->flags)
+			was_free |= 1u << slot;
+	original_allocate_wave_entry(object_type, shift_amount, available_space, p_count, p_remaining_value, p_wave_flags,
+		p_entry_table, p_wave_data);
+	for (int slot = 0; sides && slot < WAVE_SLOT_COUNT; slot++)
+	{
+		struct wave_slot *const wave = WAVE_SLOT(WAVE_SLOTS + (uint32_t)slot * WAVE_SLOT_BYTES);
+
+		if (!(was_free >> slot & 1u) || !wave->flags)
+			continue;
+		const uint32_t script = wave_script((int16_t)wave->wave_number);
+
+		if (!(LEVEL_SCRIPT_BYTE(script) & WAVE_FROM_LEFT))
+			continue;
+		/* (both sides further back, past the left side's edge, but never under x 0. The boxes the objects live in stop at
+		   x 0 however wide the sides: off the train, what the board puts in at WAVE_KEPT_IN or more goes back no
+		   further than that, as the ground may run a few columns before it is in: stage 2's kind 37, which falls from
+		   the top and is put in 48 columns behind its slot, was taken away as it came. On the train a piece is left where
+		   its wagon has it) */
+		const int first = LEVEL_SCRIPT_BYTE(script + 6u) ? spawn_x(script + 5u) : 0;
+		int room = (int16_t)wave->x - WAVE_TAKEN_BACK;
+
+		if (!train && first < WAVE_KEPT_IN && WAVE_BOARD_X + first >= WAVE_KEPT_IN)
+			room -= WAVE_KEPT_IN - first;
+		wave->x = (uint16_t)(wave->x - least(sides, room > 0 ? room : 0));
+	}
+}
+
+/* Whether a spawn finds room: as many object slots free in a row, in the run its data names, as its kind has parts
+   (the program drops one that finds none). The slots found are then taken, for the spawns after it in this frame */
+static bool spawn_takes_room(uint32_t data, uint64_t *taken)
+{
+	const unsigned run = LEVEL_SCRIPT_BYTE(data) & 0x0Fu;
+	const uint8_t kind = LEVEL_SCRIPT_BYTE(data + 1u);
+	int in_a_row = 0;
+
+	/* (kind 0 is a command; these four empty their run to get in) */
+	if (!kind || kind == 0x1Du || kind == 0x2Cu || kind == 0xB5u || kind == 0xBFu)
+		return true;
+	const int parts = PART_COUNT(object_part_counts_ADDRESS + (int8_t)kind);
+
+	for (uint32_t at = object_slot_run_starts[run * 2u]; at < object_slot_run_ends[run * 2u]; at += OBJECT_BYTES)
+	{
+		const unsigned slot = (at - OBJECT_ADDRESS(0u)) / OBJECT_BYTES;  /* the runs are in the first 64 */
+
+		in_a_row = (OBJECT(at)->flags & 1u) || (*taken >> slot & 1u) ? 0 : in_a_row + 1;
+		if (in_a_row >= parts)
+		{
+			*taken |= ((UINT64_C(1) << parts) - 1u) << (slot + 1u - (unsigned)parts);
+			return true;
+		}
+	}
+	return false;
+}
+
+/* A wave of one spawn: a piece of the train, a barrel, something falling. One of several is left as the board has it: a spawn of
+   its that finds no room is dropped, and the wave goes on */
+static bool wave_comes_once(uint32_t script)
+{
+	return !LEVEL_SCRIPT_BYTE(script + 2u) && LEVEL_SCRIPT_BYTE(script + 3u) == 1u;
+}
+
+/* A slot kept out of a frame still goes with the train if the program would take it along (flags: the slot's, or its
+   script's while it is not read yet). One that goes with the ground stays where it is on the screen: the ground runs by
+   at 4 columns a frame, and what such a wave puts in is not tied to it */
+static void wave_carry(struct wave_slot *wave, uint8_t flags)
+{
+	if (!(flags & WAVE_WITH_TRAIN))
+		return;
+	if (!(flags & WAVE_STILL_X))
+		wave->x = (uint16_t)(wave->x - layer_b_moved_x);
+	if (!(flags & WAVE_STILL_Y))
+		wave->y = (uint16_t)(wave->y + layer_b_moved_y);
+}
+
+/* WIDE has more on screen at once, and for longer: the enemies come in past the wider edges and the barrels roll
+   further, so a spawn can find its run of object slots full where 4:3 finds room, and the program drops it for good:
+   stage 2's front railing and its kind 37 never came. On the train's stage a wave of one spawn waits in
+   its slot until there is room */
+void process_wave_spawn_slots(uint32_t *p_count, uint32_t *p_object_index, uint32_t *p_spawn_flags,
+	uint32_t *p_object_type, uint32_t *p_wave_flags, uint32_t *p_scroll_offset, uint32_t *p_position_offset,
+	uint32_t *p_data_pointer)
+{
+	const bool wide = stage_number == TRAIN_STAGE && (screen_more_left || screen_more_right);
+	uint64_t taken = 0;     /* the object slots this frame's spawns fill */
+	uint32_t held = 0;
+
+	for (int slot = 0; slot < WAVE_SLOT_COUNT; slot++)
+	{
+		struct wave_slot *const wave = WAVE_SLOT(WAVE_SLOTS + (uint32_t)slot * WAVE_SLOT_BYTES);
+		const bool loading = (wave->flags & WAVE_LOADING) != 0u, waited = (wave->flags & WAVE_WAITED) != 0u;
+		uint32_t data = 0;      /* the spawn it may make this frame */
+		bool hold = false;
+
+		if (!(wave->flags & WAVE_ACTIVE))
+			continue;
+		const uint32_t script = wave_script((int16_t)wave->wave_number);
+
+		if (wide && loading)
+		{
+			/* (a first delay of 0 spawns as the wave is read, any other on a later frame) */
+			if (!LEVEL_SCRIPT_BYTE(script + 4u))
+				data = script + 5u;
+		}
+		else if (wide && wave->countdown == 1u)
+			data = wave->data_pointer;
+		if (data && !spawn_takes_room(data, &taken))
+			hold = wave_comes_once(script);
+		/* (a slot not read yet is not moved on its first frame, as the program does not; a read one the program moves
+		   itself on the frames it steps) */
+		if (hold ? !loading || waited : loading && waited)
+			wave_carry(wave, loading ? LEVEL_SCRIPT_BYTE(script) : wave->flags);
+		if (hold)
+		{
+			wave->flags = (uint8_t)((wave->flags | WAVE_WAITED) & ~WAVE_ACTIVE);
+			held |= 1u << slot;
+		}
+		else if (waited)
+			wave->flags &= (uint8_t)~WAVE_WAITED;
+	}
+	original_process_wave_spawn_slots(p_count, p_object_index, p_spawn_flags, p_object_type, p_wave_flags,
+		p_scroll_offset, p_position_offset, p_data_pointer);
+	for (int slot = 0; slot < WAVE_SLOT_COUNT; slot++)
+		if (held >> slot & 1u)
+			WAVE_SLOT(WAVE_SLOTS + (uint32_t)slot * WAVE_SLOT_BYTES)->flags |= WAVE_ACTIVE;
+}
+
 /* ---- checks (ssriders_console_game_headless --wide-check) ---- */
 
 /* The columns of WIDE's sides whose tiles on the screen are not their map's (an animation's tiles count too). In a

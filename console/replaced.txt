@@ -14,3 +14,5 @@ check_camera_x_bounds     # WIDE: the animated tiles kept, written and placed as
 advance_text_layer_row
 place_layer_a_objects
 place_layer_b_objects
+allocate_wave_entry         # WIDE: the waves from the left put past the left side (console/wide.c)
+process_wave_spawn_slots    # WIDE: stage 2's spawns wait for room in their object slots

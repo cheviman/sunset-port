@@ -592,7 +592,7 @@ void fill_spawn_slots_from_lists(uint32_t *p_object_type, uint32_t *p_shift_amou
 /* Copies the spawn list entries whose trigger position the scroll has reached into free spawn slots,
    skipping entries meant for more players than are playing or for the second loop, and stops at the
    first entry not yet reached or when the slots run out. */
-void allocate_wave_entry(uint8_t object_type, uint8_t shift_amount, uint32_t available_space, uint32_t *p_count, uint32_t *p_remaining_value, uint32_t *p_wave_flags, uint32_t *p_entry_table, uint32_t *p_wave_data)
+void CONSOLE_ORIGINAL(allocate_wave_entry)(uint8_t object_type, uint8_t shift_amount, uint32_t available_space, uint32_t *p_count, uint32_t *p_remaining_value, uint32_t *p_wave_flags, uint32_t *p_entry_table, uint32_t *p_wave_data)
 {
 	uint16_t count = (uint16_t)*p_count;
 	uint16_t slot_count = 0, next_slot_count = 0;
@@ -1245,7 +1245,7 @@ void run_wave_entity_step_loop(uint32_t *p_spawn_flags, uint32_t *p_level_data_p
    either a special command (boss_active on or off, halt the timed spawns, start or stop the screen
    shake) or a block of objects placed by allocate_level_objects, until its repeat count runs out and the
    slot is freed. */
-void process_wave_spawn_slots(uint32_t *p_count, uint32_t *p_object_index, uint32_t *p_spawn_flags, uint32_t *p_object_type, uint32_t *p_wave_flags, uint32_t *p_scroll_offset, uint32_t *p_position_offset, uint32_t *p_data_pointer)
+void CONSOLE_ORIGINAL(process_wave_spawn_slots)(uint32_t *p_count, uint32_t *p_object_index, uint32_t *p_spawn_flags, uint32_t *p_object_type, uint32_t *p_wave_flags, uint32_t *p_scroll_offset, uint32_t *p_position_offset, uint32_t *p_data_pointer)
 {
 	uint32_t object_type = *p_object_type;
 	bool new_wave_loaded = false, slot_needs_reprocess = false, timer_expired = false;
