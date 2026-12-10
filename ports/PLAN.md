@@ -98,6 +98,9 @@ conflict); each game keeps its regions, its loader's spans and its pack's name.
       `local/banner_cormano.jpg`, 473 x 300).
 - [ ] The Recomp Standards simpsons-port has: the logs of the last three runs, `portable.txt`, the ini explained,
       high-DPI on Windows, `--game` and `--prepare`, `recomplauncher.json`, the arcade's quit with Back and Start.
+      Done: the logs, the ini, high-DPI, and RecompLauncher's (`--game`, `--game=`, `--prepare`, all the game writes in
+      `RECOMPLAUNCHER_DATA`, `docs/package/recomplauncher.json` in the computers' packages). Left: `portable.txt`,
+      Back and Start, the full screen in RecompLauncher's Big Picture (`RECOMPLAUNCHER_MODE`).
 - [ ] CMake: Release by default, `ssriders` (Sunset Riders Arcade), `ssriders_console`, `ssriders_package`,
       `SSRIDERS_STATIC_SDL`, the version and `SSRIDERS_VERSION_SUFFIX`.
 - [ ] The headless for the port: `--actions`, `--script`, `--video-dump`, `--wide`, `--wide-check`,

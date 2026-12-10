@@ -72,9 +72,9 @@ compiled.
 - The devices' CMake files (`ports/switch`, `android`, `anbernic`, `ios`), their packages and makers.
 - On Anbernic: `first_run.c`, `rom_set_7z.c` and `lzma/` have to be compiled too (the pack is made on the device), and
   the SDL stub has to have `SDL_RWFromFile`, `SDL_RWclose` and `SDL_Delay`.
-- Not brought from the donors: the input prompts' pictures (console), `--prepare`, `portable.txt`, Back+Start to
-  quit, `recomplauncher.json`, the EEPROM kept between runs (`ssriders.nv`), a package target, an icon on Linux and
-  macOS.
+- Not brought from the donors: the input prompts' pictures (console), `portable.txt`, Back+Start to quit, the EEPROM
+  kept between runs (`ssriders.nv`), a package target, an icon on Linux and macOS. (`--prepare` and
+  `recomplauncher.json` came later, with RecompLauncher's `RECOMPLAUNCHER_DATA`.)
 - `README.md`'s "Playing" section still describes the 0.1.0 window ("It opens no ROM set", no `controls.ini`, F4 or
   first run): to be rewritten once this builds.
 

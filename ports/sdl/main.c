@@ -2,7 +2,7 @@
  *    Name:        main.c
  *    Description: the game in a window: SDL shows its screen, plays its sound, reads the controls and keeps the
  *                 pace, around the same game and board the headless runs check
- *    Version:     0.3.0
+ *    Version:     0.4.0
  *    Created:     08-12-2026
  *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
@@ -10,6 +10,7 @@
  *    license:BSD-3-Clause
  *    Usage: ssriders [--script FILE [--fast]] [--hashes FILE] [--video-hashes FILE] [--sound-hashes FILE]
  *                    [--service] [--assets FOLDER or PACK] [--game ROMSET] [--write-pack FILE] [--eeprom FILE]
+ *           ssriders --prepare --game ROMSET
  *
  *    Sunset Riders Arcade, the arcade game as it is (runtime/src/game.c and the program): this file only wraps it,
  *    as tmnt-port's window does. When each frame is done the port reads the keyboard and the game controllers into
@@ -23,7 +24,9 @@
  *    executable, up to three folders above it, or in the current folder. Where there is none, the first run makes
  *    the pack from the player's ROM set (first_run.c): the one --game names, else ssriders.zip, ssriders.7z or rom/
  *    beside the game or in that folder, or a set dropped on its window. A pack of another version of the game is
- *    made again. --write-pack writes the pack of the assets loaded (for the devices) and stops.
+ *    made again. --write-pack writes the pack of the assets loaded (for the devices) and stops. --prepare makes that
+ *    pack from --game's set with no window and stops (RecompLauncher's setup step: docs/package/recomplauncher.json).
+ *    Started by RecompLauncher, all the game writes goes in the folder the launcher gives it (RECOMPLAUNCHER_DATA).
  *
  *    The EEPROM, the arcade's settings and high scores, is kept between sessions in ssriders.nv, in the folder of what
  *    the game keeps: read before the game starts (the factory's, from the assets, while there is none) and written
@@ -108,6 +111,8 @@
 #define EEPROM_FILE         "ssriders.nv"               /* the EEPROM kept between sessions (both games') */
 #define EEPROM_QUIET_FRAMES 60                          /* unchanged this long before it is written: a second */
 #define LOG_RUNS            3                           /* the runs whose logs are kept: .log, .1.log, .2.log */
+#define PREPARE_WRONG_SET   2                           /* --prepare's end when no pack came out of the set */
+#define PREPARE_NO_SET      3                           /* --prepare's end with no --game and no pack */
 #define PLAYERS             CONTROL_PLAYERS
 #define WINDOW_SCALE        3
 #define STICK_DEAD_ZONE     8000
@@ -117,7 +122,8 @@
 #define FRAME_RATE_DENOMINATOR  (384u * 264u)
 
 #define USAGE "Usage: ssriders [--script FILE [--fast]] [--hashes FILE] [--video-hashes FILE] [--sound-hashes FILE]" \
-	" [--service] [--assets FOLDER or PACK] [--game ROMSET] [--write-pack FILE] [--eeprom FILE]"
+	" [--service] [--assets FOLDER or PACK] [--game ROMSET] [--write-pack FILE] [--eeprom FILE]; ssriders --prepare" \
+	" --game ROMSET"
 
 static SDL_Window *window;
 static SDL_Renderer *renderer;
@@ -1844,9 +1850,28 @@ static char *base_folder(void)
 	return base ? SDL_strdup(base) : NULL;
 }
 
-/* Where the game keeps what it writes (the first run's pack, the controls): beside the executable on Windows;
-   elsewhere the user's own folder for the game (SDL_GetPrefPath), as the executable's may not be written. The caller
-   frees it (SDL_free) */
+#if !defined(__SWITCH__) && !defined(__ANDROID__) && !defined(SDL_PLATFORM_IOS) && !defined(SSRIDERS_HANDHELD)
+/* RecompLauncher's folder for what the game writes (RECOMPLAUNCHER_DATA, its {data}: recompdata in the game's folder,
+   made before it starts the game), with its separator; NULL when the game is not started by it. The caller frees it
+   (SDL_free) */
+static char *launcher_folder(void)
+{
+	const char *data = SDL_getenv("RECOMPLAUNCHER_DATA");
+	size_t length = data ? strlen(data) : 0;
+	char *folder;
+
+	if (length == 0 || (folder = SDL_malloc(length + 2)) == NULL)
+		return NULL;
+	memcpy(folder, data, length + 1);
+	if (data[length - 1] != '/' && data[length - 1] != '\\')
+		memcpy(folder + length, "/", 2);
+	return folder;
+}
+#endif
+
+/* Where the game keeps what it writes (the first run's pack, the controls): where RecompLauncher says when it starts
+   the game (launcher_folder); else beside the executable on Windows, elsewhere the user's own folder for the game
+   (SDL_GetPrefPath), as the executable's may not be written. The caller frees it (SDL_free) */
 static char *saves_folder(void)
 {
 #ifdef __SWITCH__
@@ -1855,10 +1880,18 @@ static char *saves_folder(void)
 	return SDL_GetPrefPath("", PREF_NAME);    /* (the app's own folder, its internal storage) */
 #elif defined(SDL_PLATFORM_IOS)
 	return ios_documents();    /* (the app's Documents, the Files app's: the player can see and keep them) */
-#elif defined(_WIN32) || defined(SSRIDERS_HANDHELD)
+#elif defined(SSRIDERS_HANDHELD)
 	return base_folder();    /* (a handheld's: the game's folder on its card) */
 #else
+	char *launcher = launcher_folder();
+
+	if (launcher)
+		return launcher;
+#ifdef _WIN32
+	return base_folder();
+#else
 	return SDL_GetPrefPath("", PREF_NAME);
+#endif
 #endif
 }
 
@@ -2204,6 +2237,50 @@ static FILE *open_output(const char *path)
 	return file;
 }
 
+#if !defined(__SWITCH__) && !defined(__ANDROID__) && !defined(SDL_PLATFORM_IOS) && !defined(SSRIDERS_HANDHELD)
+/* --prepare --game=SET (or --game SET): RecompLauncher's setup step (recomplauncher.json's prepare). The assets pack
+   made from the ROM set SET in the folder of what the game keeps (saves_folder: the launcher's {data}), with no window
+   and before SDL starts, how far it is on the standard output as the launcher reads it ("progress 0.3 ..."). 0 when
+   the pack is there (made, or already this version's); PREPARE_NO_SET without --game and no pack; PREPARE_WRONG_SET
+   when no pack came out of SET, said in the launcher's "wrong-input game" line */
+static int prepare(int argc, char **argv)
+{
+	const char *given = NULL;
+	char *saves = saves_folder();
+	char pack[1100], problem[700];
+
+	for (int index = 1; index < argc; index++)
+		if (strcmp(argv[index], "--game") == 0 && index + 1 < argc)
+			given = argv[++index];
+		else if (strncmp(argv[index], "--game=", 7) == 0)
+			given = argv[index] + 7;
+	snprintf(pack, sizeof(pack), "%s" GAME_ASSETS_PACK_FILE, saves ? saves : "");
+	SDL_free(saves);
+	printf("progress 0.1 Looking for the game's assets\n");
+	fflush(stdout);
+	if (exists(pack) && game_load(pack) == NULL)
+	{
+		printf("progress 1 Already built\n");
+		return 0;
+	}
+	if (!given)
+	{
+		printf("--prepare takes the ROM set: --game=ssriders.zip\n");
+		return PREPARE_NO_SET;
+	}
+	printf("progress 0.3 Taking the graphics and sounds out of the ROM set\n");
+	fflush(stdout);
+	if (!first_run_found(given, NULL, NULL, NULL, pack, problem, sizeof(problem)))
+	{
+		printf("wrong-input game %s%sPick MAME's ssriders set (4 Players ver EAC): ssriders.zip, ssriders.7z or its"
+			" folder.\n", problem[0] ? problem : "No ROM set there", ". ");
+		return PREPARE_WRONG_SET;
+	}
+	printf("progress 1 The graphics and sounds are ready\n");
+	return 0;
+}
+#endif
+
 int main(int argc, char **argv)
 {
 	char assets_path[1100];
@@ -2216,6 +2293,11 @@ int main(int argc, char **argv)
 	bool loaded = false;
 	char message[1600];
 
+#if !defined(__SWITCH__) && !defined(__ANDROID__) && !defined(SDL_PLATFORM_IOS) && !defined(SSRIDERS_HANDHELD)
+	for (int index = 1; index < argc; index++)
+		if (strcmp(argv[index], "--prepare") == 0)
+			return prepare(argc, argv);    /* (no window, no SDL: the assets alone) */
+#endif
 	for (int index = 1; index < argc; index++)
 	{
 		if (strcmp(argv[index], "--script") == 0 && index + 1 < argc)
@@ -2234,6 +2316,8 @@ int main(int argc, char **argv)
 			assets = argv[++index];
 		else if (strcmp(argv[index], "--game") == 0 && index + 1 < argc)
 			rom_set_option = argv[++index];
+		else if (strncmp(argv[index], "--game=", 7) == 0)
+			rom_set_option = argv[index] + 7;
 		else if (strcmp(argv[index], "--write-pack") == 0 && index + 1 < argc)
 			pack_path = argv[++index];
 		else if (strcmp(argv[index], "--eeprom") == 0 && index + 1 < argc)
