@@ -86,8 +86,9 @@ jobs:
           New-Item -ItemType Directory -Force dist | Out-Null
           Copy-Item build/package/ssriders-windows-x64.zip dist/
 
-      # Linux's with the installer for the Steam Deck's desktop mode and any Linux (ports/linux), in a tar, which keeps
-      # the programs' permissions
+      # Linux's with the installer for the Steam Deck's desktop mode and any Linux (ports/linux) and recomplauncher.json
+      # (docs/package: RecompLauncher's setup, start and settings for Sunset Riders Most Wanted Edition), in a tar, which
+      # keeps the programs' permissions
       - name: Pack (Linux)
         if: runner.os == 'Linux'
         run: |
@@ -97,6 +98,7 @@ jobs:
           cp build/bin/font.bmp build/bin/input_prompts.bmp build/bin/chevimanports.bmp dist/ssriders/
           if [ -f build/bin/ssriders.png ]; then cp build/bin/ssriders.png dist/ssriders/; fi
           cp ports/linux/install.sh ports/linux/uninstall.sh ports/linux/steam_shortcuts.py dist/ssriders/
+          cp docs/package/recomplauncher.json dist/ssriders/
           chmod +x dist/ssriders/install.sh dist/ssriders/uninstall.sh
           sh ports/package_files.sh dist/ssriders build/cmake/_deps/sdl3-src
           ls -la dist/ssriders dist/ssriders/licenses
@@ -104,7 +106,8 @@ jobs:
 
       # macOS's: the .apps signed ad hoc (with no certificate macOS offers to open them anyway, where a bundle signed in
       # part is "damaged"), Sunset Riders Arcade in a package of its own: a launcher that installs a release's macOS
-      # package takes its first .app (tmnt-port's issue 7)
+      # package takes its first .app (tmnt-port's issue 7). recomplauncher.json beside Sunset Riders Most Wanted
+      # Edition.app only: it starts that one
       - name: Pack (macOS)
         if: runner.os == 'macOS'
         run: |
@@ -117,6 +120,7 @@ jobs:
           done
           sh ports/package_files.sh dist/ssriders build/cmake/_deps/sdl3-src
           sh ports/package_files.sh dist/ssriders-arcade build/cmake/_deps/sdl3-src
+          cp docs/package/recomplauncher.json dist/ssriders/
           ls -la dist/ssriders dist/ssriders-arcade
           cd dist
           ditto -c -k --keepParent ssriders ssriders-${{ matrix.name }}.zip

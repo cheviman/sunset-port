@@ -54,8 +54,9 @@ cmake -S "$SOURCE" -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSSRIDERS_RE
 cmake --build "$BUILD" --parallel "$JOBS" --target ssriders ssriders_console ssriders_game_headless \
 	ssriders_console_game_headless
 
-# What a player runs: the folder ssriders with the two games, their pictures beside them, the README and the licenses
-# (ports/package_files.sh), in a tar, which keeps the games' permissions
+# What a player runs: the folder ssriders with the two games, their pictures beside them, recomplauncher.json
+# (RecompLauncher's setup, start and settings), the README and the licenses (ports/package_files.sh), in a tar, which
+# keeps the games' permissions
 PACKED="$DIST/ssriders"
 rm -rf "$PACKED" "$DIST/$NAME.tar.gz"
 mkdir -p "$PACKED"
@@ -65,8 +66,9 @@ cp "$BUILD/bin/font.bmp" "$BUILD/bin/input_prompts.bmp" "$BUILD/bin/chevimanport
 if [ -f "$BUILD/bin/ssriders.png" ]; then
 	cp "$BUILD/bin/ssriders.png" "$PACKED/"
 fi
+cp "$SOURCE/docs/package/recomplauncher.json" "$PACKED/"
 sh "$SOURCE/ports/package_files.sh" "$PACKED" "$BUILD/_deps/sdl3-src"
-chmod 644 "$PACKED"/*.bmp
+chmod 644 "$PACKED"/*.bmp "$PACKED/recomplauncher.json"
 chmod 755 "$PACKED/Sunset Riders Arcade" "$PACKED/Sunset Riders Most Wanted Edition"
 (cd "$DIST" && tar czf "$NAME.tar.gz" ssriders)
 ls -la "$PACKED" "$DIST/$NAME.tar.gz"

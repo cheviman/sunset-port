@@ -343,7 +343,8 @@ endif()
 # The Windows package (ssriders_package): what a player downloads, build/package/ssriders-windows-x64.zip, a folder
 # ssriders with Sunset Riders Arcade.exe and Sunset Riders Most Wanted Edition.exe, the console version (SDL and the C runtime inside
 # them), the pictures they read beside them (font.bmp, input_prompts.bmp, chevimanports.bmp), the package's README.txt
-# (docs/package), the project's LICENSE.txt, and licenses/ with the terms of what is in it or what it follows:
+# and recomplauncher.json (docs/package: how RecompLauncher sets the game up, starts it and shows its settings), the
+# project's LICENSE.txt, and licenses/ with the terms of what is in it or what it follows:
 # MAME's and ymfm's (the board's video and sound), arcade-lan's (the LAN game, where there is one), SDL's,
 # SDL_GameControllerDB's and Kenney's. Nothing of the ROM set: the game takes its assets out of the player's on its
 # first run
@@ -366,6 +367,8 @@ if(WIN32 AND SSRIDERS_STATIC_SDL AND TARGET ssriders_console)
 			${CMAKE_SOURCE_DIR}/ports/sdl/prompts/input_prompts.bmp ${CMAKE_SOURCE_DIR}/console/art/chevimanports.bmp
 			${SSRIDERS_PACKED}
 		COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/docs/package/README.txt ${SSRIDERS_PACKED}/README.txt
+		COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/docs/package/recomplauncher.json
+			${SSRIDERS_PACKED}/recomplauncher.json
 		COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/LICENSE ${SSRIDERS_PACKED}/LICENSE.txt
 		COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/docs/package/licenses/MAME.txt
 			${SSRIDERS_PACKED}/licenses/MAME.txt
