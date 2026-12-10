@@ -180,6 +180,7 @@ static inline bool layer_put_audio(SDL_AudioStream *stream, const void *data, in
 }
 #define SDL_PutAudioStreamData(stream, data, length)  layer_put_audio(stream, data, length)
 #define SDL_DestroyAudioStream(stream)        SDL_CloseAudioDevice(LAYER_AUDIO_DEVICE(stream))
+#define SDL_ClearAudioStream(stream)          SDL_ClearQueuedAudio(LAYER_AUDIO_DEVICE(stream))
 
 /* ---- the keyboard and the game controllers ---- */
 
@@ -263,6 +264,7 @@ static inline char **layer_gamepad_mappings(int *count)
 #define SDL_EVENT_GAMEPAD_AXIS_MOTION     SDL_CONTROLLERAXISMOTION
 #define SDL_EVENT_GAMEPAD_ADDED           SDL_CONTROLLERDEVICEADDED
 #define SDL_EVENT_GAMEPAD_REMOVED         SDL_CONTROLLERDEVICEREMOVED
+#define SDL_EVENT_FINGER_DOWN             SDL_FINGERDOWN
 
 typedef union
 {
