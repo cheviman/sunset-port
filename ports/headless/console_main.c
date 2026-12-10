@@ -11,7 +11,8 @@
  *    Usage: ssriders_console_game_headless [--frames N] [--hashes FILE] [--sound-hashes FILE] [--script FILE]
  *                                          [--actions FILE] [--settings FILE] [--arcade-start] [--service]
  *                                          [--assets FOLDER] [--dump FRAME ... --dump-dir DIR]
- *                                          [--wide 1|2|3] [--wide-check] [--video-hashes FILE] [--video-dump FRAME ... --video-dir DIR]
+ *                                          [--wide off|16:9|20:9|16:10] [--wide-check]
+ *                                          [--video-hashes FILE] [--video-dump FRAME ... --video-dir DIR]
  *    The game runs on its assets alone (game/assets.h), --assets or the folder 'assets': the program's data, the
  *    tiles and sprites, the samples, the sound program's data and music and the EEPROM's first contents; it reads no
  *    ROM.
@@ -55,7 +56,7 @@
 
 #define USAGE "Usage: ssriders_console_game_headless [--frames N] [--hashes FILE] [--sound-hashes FILE]" \
 	" [--script FILE] [--actions FILE] [--settings FILE] [--arcade-start] [--service] [--assets FOLDER]" \
-	" [--dump FRAME ... --dump-dir DIR] [--video-hashes FILE] [--wide 1|2|3] [--wide-check]" \
+	" [--dump FRAME ... --dump-dir DIR] [--video-hashes FILE] [--wide off|16:9|20:9|16:10] [--wide-check]" \
 	" [--video-dump FRAME ... --video-dir DIR]\n"
 #define DUMPS_MAX 64
 #define MAX_ACTIONS 4096
@@ -84,6 +85,7 @@ static int pause_choice;
 static uint8_t held[CONSOLE_PLAYERS];
 static uint8_t script_players[CONSOLE_PLAYERS];    /* the board's inputs as the script left them */
 static bool wide_check;    /* --wide-check: each frame, WIDE's sides against their map */
+static int wide_setting = -1;    /* --wide: WIDE_*, over the settings file's */
 
 static struct
 {
@@ -488,9 +490,15 @@ int main(int argc, char **argv)
 			console_settings_open(argv[++index]);
 		else if (strcmp(argv[index], "--wide") == 0 && index + 1 < argc)
 		{
-			console_settings.wide = atoi(argv[++index]);    /* (OPTIONS > VIDEO > WIDE: 1 16:9, 2 20:9, 3 16:10) */
-			if (console_settings.wide < 0 || console_settings.wide >= WIDE_KINDS)
-				console_settings.wide = WIDE_OFF;
+			const char *name = argv[++index];    /* (OPTIONS > VIDEO > WIDE, as ssriders.ini names it) */
+
+			for (wide_setting = 0; wide_setting < WIDE_KINDS && strcmp(name, console_wide_names[wide_setting]) != 0;)
+				wide_setting++;
+			if (wide_setting == WIDE_KINDS)
+			{
+				fprintf(stderr, USAGE);
+				return 1;
+			}
 		}
 		else if (strcmp(argv[index], "--wide-check") == 0)
 			wide_check = true;
@@ -542,6 +550,8 @@ int main(int argc, char **argv)
 		if (!console_attach(folder))
 			fprintf(stderr, "%s: font.bmp or chevimanports.bmp is missing beside the executable\n", folder);
 	}
+	if (wide_setting >= 0)
+		console_settings.wide = wide_setting;
 	if (script_path)
 	{
 		char error[256];
