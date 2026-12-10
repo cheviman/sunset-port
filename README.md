@@ -1,5 +1,7 @@
 # Sunset Riders — port
 
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 Konami's 1991 arcade game *Sunset Riders* as a native game for computers (Windows, Linux and the Steam Deck, macOS),
 the Raspberry Pi, the Nintendo Switch, Android, iPhone and iPad, and Anbernic's handhelds, built on its decompilation
 (`src/`): the game's programs in C (a 68000 main board and a Z80 sound board), checked frame by frame against MAME in
@@ -27,7 +29,9 @@ Download the package for Windows, Linux or macOS from the [releases](https://git
 (on macOS each game comes in a package of its own, `ssriders-macos-universal.zip` for Sunset Riders Most Wanted
 Edition and `ssriders-arcade-macos-universal.zip` for Sunset Riders Arcade; a Raspberry Pi 3 or later, with the 64-bit
 Raspberry Pi OS, takes `ssriders-raspberrypi-arm64.tar.gz`). Keep `ssriders.zip` beside the game, or drop it on its
-window when it asks: the first time, it takes the assets out of it.
+window when it asks: the first time, it takes the assets out of it. Or let [RecompLauncher](https://recomplauncher.com)
+set Sunset Riders Most Wanted Edition up for you, from the `recomplauncher.json` in each computer's package: you pick
+your `ssriders.zip` once, and it keeps the game, its settings and its saves in the game's folder.
 
 Each device has a package of its own, its games without assets (Android's, when the release signs them), ready to take
 them out of your `ssriders.zip` on the device, beside the tool that makes your own of them on a computer (for Windows,
