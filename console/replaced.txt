@@ -10,3 +10,7 @@ update_wave_entity        # 1 SHOT KILL too: the bosses' parts and the others th
 calculate_difficulty_rank        # BOUNTY HUNT's LONE RIDER: one player, the game counting four (console/bounty.c)
 set_boss_health_by_player_count  # BOSS RUSH: a boss's parts loaded, the stage's crossing over
 draw_player_status        # LONE RIDER: the others' boxes blank (console/bounty.c)
+check_camera_x_bounds     # WIDE: the animated tiles kept, written and placed as far as the sides show (console/wide.c)
+advance_text_layer_row
+place_layer_a_objects
+place_layer_b_objects

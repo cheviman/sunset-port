@@ -16,7 +16,8 @@
  *    there the sides take their blocks from the stage's pages, as the game does; where its rows scroll on their own,
  *    the whole ring is kept. The game takes its objects away, keeps them in and puts them in where the wider screen ends
  *    (screen_more_left and screen_more_right, game/support.h's PAST_LEFT and PAST_RIGHT; and the screen window boxes
- *    of its data, widened here while WIDE shows more).
+ *    of its data, widened here while WIDE shows more). The stage's animated tiles (water, wheels) go on in the sides
+ *    too: the program's functions for them are replaced here (console/replaced.txt).
  *
  *    WIDE shows more only in a game's play, where the screen is the stage's map: never in the attract mode (its demos
  *    replay recorded controls, which moved edges would put out of step), a screen of its own (a stage's poster, a
@@ -625,6 +626,131 @@ void wide_power_on(void)
 	memset(g_ring_dirty, 0, sizeof(g_ring_dirty));
 	memset(g_ring_view, 0, sizeof(g_ring_view));
 	wide_off();
+}
+
+/* ---- the stage's animated tiles ----
+   The water of stage 7, the wheels of stage 2's train and of stage 5's, the falls: blocks of 4 columns that the
+   program places as the scroll comes to them (a list a layer, into sprite_pair_slots), writes into the ring every few
+   frames and drops once past the board's screen. The four functions of theirs that console/replaced.txt lists keep
+   them, write them and place them as far as the sides show; with no sides they are the program's own. */
+
+/* A block's x at the board's column 0, as an object's x */
+#define SLOT_BOARD_X            0x70
+/* The program keeps a block from this x on and, one of a layer that moves right, up to this much past it */
+#define SLOT_KEPT_FROM          0x60
+#define SLOT_KEPT_SPAN          0x160
+#define SLOT_PIXELS             32          /* a block's width: its columns of the ring, on a multiple of 4 */
+#define SLOT_ENTERS_RIGHT       0x1A0       /* a list entry's x from this on comes in at the right edge */
+#define SLOT_ENTERS_LEFT        0x60        /* and up to this, at the left one */
+#define SLOT_NOT_WRITTEN        0x200u      /* from this x on the program writes no tile */
+#define SCROLL_ENTRY_BYTES      0x14u       /* struct scroll_layer_entry, one a layer */
+#define RING_PIXELS             (RING_TILES_X * 8)
+
+uint32_t check_camera_x_bounds(uint32_t camera_record)
+{
+	const uint32_t kept = original_check_camera_x_bounds(camera_record);
+	const int past = (int16_t)(uint16_t)(SPRITE_PAIR_SLOT(camera_record)->x - SLOT_KEPT_FROM);
+
+	if (kept)
+		return kept;
+	/* (dropped at the board's edge: kept while that side shows any of it) */
+	if (past < 0)
+		return screen_more_left && past >= -(screen_more_left + SLOT_KEPT_FROM - SLOT_BOARD_X + SLOT_PIXELS);
+	return past < SLOT_KEPT_SPAN + screen_more_right;
+}
+
+/* The x a block is written with: its own, but where the sides show it and the program would write nothing (an x from
+   0x200 on, the negative ones among them), the same place of the ring (only an x's low 9 bits place it); and nothing
+   where the ring's columns it would take are the ones the picture shows at its other side */
+static uint16_t slot_written_x(uint8_t layer, uint16_t x)
+{
+	const uint32_t entry = scroll_layer_entries_ADDRESS + (layer != 1u ? SCROLL_ENTRY_BYTES : 0u);
+	const int layer_x = (int)mem_read16(SCROLL_LAYER_ENTRY(entry)->x_position_place);
+	/* its first pixel on the screen: the ring's block starts at or left of its x */
+	const int at = (int16_t)x - SLOT_BOARD_X - ((x + layer_x - 0x160) & (SLOT_PIXELS - 1));
+	const int from = -screen_more_left, to = SSRIDERS_VIDEO_WIDTH + screen_more_right;
+
+	if (at + SLOT_PIXELS > 0 && at < SSRIDERS_VIDEO_WIDTH)
+		return x;       /* (on the board's screen) */
+	if (at + SLOT_PIXELS > from + RING_PIXELS || at < to - RING_PIXELS)
+		return SLOT_NOT_WRITTEN;
+	if (at + SLOT_PIXELS > from && at < to)
+		return (uint16_t)(x & (RING_PIXELS - 1));
+	return x;
+}
+
+void advance_text_layer_row(uint32_t layer_state, uint32_t *p_colour_a, uint32_t *p_colour_b, uint32_t *p_row_offset, uint32_t *p_source_table)
+{
+	const uint16_t x = SPRITE_PAIR_SLOT(layer_state)->x;
+
+	SPRITE_PAIR_SLOT(layer_state)->x = slot_written_x(SPRITE_PAIR_SLOT(layer_state)->layer, x);
+	original_advance_text_layer_row(layer_state, p_colour_a, p_colour_b, p_row_offset, p_source_table);
+	SPRITE_PAIR_SLOT(layer_state)->x = x;
+}
+
+/* Which side a list's entry comes in at as its layer scrolls: 1 the right one, -1 the left one, 0 neither (a screen's
+   worth placed where it is). By its x, and by its batch's blocks, all of them from there on out */
+static int entry_side(uint32_t entry)
+{
+	const int x = (int16_t)mem_read16(entry + 2u);
+	const int side = x >= SLOT_ENTERS_RIGHT ? 1 : x <= SLOT_ENTERS_LEFT ? -1 : 0;
+	const uint32_t batch = layer_b_sprite_pair_templates_ADDRESS + (uint32_t)(int16_t)mem_read16(entry + 6u);
+	const int blocks = SPRITE_PAIR_BATCH(batch)->entries_less_one + 1;
+
+	/* (a block is three words: its x from the entry's, its y from it and its script) */
+	for (int block = 0; side && block < blocks; block++)
+		if ((int16_t)SPRITE_PAIR_BATCH(batch + 2u + 6u * (uint32_t)block)->entries_less_one * side < 0)
+			return 0;
+	return side;
+}
+
+/* Places a layer's entries still ahead that the sides already show: each as the program places it when its progress
+   gets there, that much further out */
+static void place_ahead(uint8_t layer, uint32_t *p_colour_a, uint32_t *p_colour_b, uint32_t *p_flags, uint32_t *p_source_table)
+{
+	const uint32_t scrolled_y = layer == 1u ? (uint32_t)layer_a_speed_y : layer_b_speed_y;
+
+	/* (a layer that scrolls up or down: its progress may not be across) */
+	if ((scrolled_y >> 16u) != 0u)
+		return;
+	for (;;)
+	{
+		const uint32_t entry = layer == 1u ? layer_a_object_list : layer_b_object_list;
+		const uint16_t progress = layer == 1u ? layer_a_progress : (uint16_t)(layer_b_progress >> 16u);
+		const uint16_t position = (uint16_t)mem_read16(entry);
+		const int ahead = position - progress;
+		uint32_t cursor = entry + 2u, x = 0, y = 0, no_free_slot = 0;
+		int side;
+
+		if (position == 0xFFFFu || ahead <= 0 || !(screen_more_left || screen_more_right))
+			return;
+		side = entry_side(entry);
+		if (!side || ahead > (side > 0 ? screen_more_right : screen_more_left))
+			return;
+		/* (no scroll past its place to correct for: x and y as the list has them) */
+		decode_sprite_pair_entry(0, &x, &y, &cursor, &no_free_slot);
+		if (no_free_slot)
+			return;
+		if (layer == 1u)
+			layer_a_object_list = cursor;
+		else
+			layer_b_object_list = cursor;
+		*p_flags = layer;
+		draw_sprite_batch(layer, (uint16_t)((int)x + side * ahead), (uint16_t)y, script_arguments, p_colour_a, p_colour_b,
+			p_source_table);
+	}
+}
+
+void place_layer_a_objects(uint32_t *p_colour_a, uint32_t *p_colour_b, uint32_t *p_flags, uint32_t *p_source_table)
+{
+	original_place_layer_a_objects(p_colour_a, p_colour_b, p_flags, p_source_table);
+	place_ahead(1u, p_colour_a, p_colour_b, p_flags, p_source_table);
+}
+
+void place_layer_b_objects(uint32_t *p_colour_a, uint32_t *p_colour_b, uint32_t *p_flags, uint32_t *p_source_table)
+{
+	original_place_layer_b_objects(p_colour_a, p_colour_b, p_flags, p_source_table);
+	place_ahead(2u, p_colour_a, p_colour_b, p_flags, p_source_table);
 }
 
 /* ---- checks (ssriders_console_game_headless --wide-check) ---- */

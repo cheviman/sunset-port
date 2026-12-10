@@ -1274,7 +1274,7 @@ void scroll_camera_layer_rows(uint32_t *p_colour_a, uint32_t *p_colour_b, uint32
 /* Returns 1 while the scroll slot's X position is still inside the kept range and 0 once it has scrolled
    out, testing the edge that depends on the sign of its layer's horizontal speed (layer A when the
    slot's first byte is 1, otherwise layer B). */
-uint32_t check_camera_x_bounds(uint32_t camera_record)
+uint32_t CONSOLE_ORIGINAL(check_camera_x_bounds)(uint32_t camera_record)
 {
 	uint32_t carry = 0;
 	uint16_t relative_x = 0;
@@ -1393,7 +1393,7 @@ uint32_t check_camera_y_bounds(uint32_t camera_record)
    pointer), the second byte becomes the slot's delay counter; otherwise, if the slot is in range, it
    copies the metatile block at the slot's position into the layer's tile RAM, and out-of-range commands
    are skipped. */
-void advance_text_layer_row(uint32_t layer_state, uint32_t *p_colour_a, uint32_t *p_colour_b, uint32_t *p_row_offset, uint32_t *p_source_table)
+void CONSOLE_ORIGINAL(advance_text_layer_row)(uint32_t layer_state, uint32_t *p_colour_a, uint32_t *p_colour_b, uint32_t *p_row_offset, uint32_t *p_source_table)
 {
 	uint8_t y = 0;
 	uint16_t x = 0;

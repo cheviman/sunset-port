@@ -22,7 +22,7 @@ ssriders.assets: beside the games on Windows, in ~/.local/share/Sunset Riders on
 in ~/Library/Application Support/Sunset Riders on macOS. The assets come from your ROM set, so they are
 yours alone: never share them.
 
-The arcade's settings and high scores are kept there too, in ssriders.nv, with the controls in controls.ini
+The arcade's settings are kept there too, in ssriders.nv, with the controls in controls.ini
 and the console version's options in ssriders.ini. The last runs' logs are ssriders-arcade.log and
 ssriders.log: send them with a report of a problem.
 
@@ -70,11 +70,11 @@ cabinet's switch does.
 
 Licenses
 --------
-LICENSE.txt is the project's (BSD-3-Clause). licenses/ holds MAME's and ymfm's (the board's video and
-sound follow their behavior and tables), SDL's (zlib: the window, the sound and the controls, inside the
-games), SDL_GameControllerDB's (zlib: the game controllers' mappings, inside the games) and Kenney's
-(CC0: the letters of the window that asks for the ROM set and of the menus, and the pictures of the keys
-and buttons on the CONTROLS page).
+LICENSE.txt is the project's (BSD-3-Clause). licenses/ holds MAME's and ymfm's (the board's video and sound
+follow their behavior and tables), SDL's (zlib: the window, the sound and the controls, inside the games),
+SDL_GameControllerDB's (zlib: the game controllers' mappings, inside the games) and Kenney's (CC0: the letters
+of the window that asks for the ROM set and of Android's touch buttons, and the pictures of the keys and
+buttons on the CONTROLS page).
 
 The games are free, and stay free.
 

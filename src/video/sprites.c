@@ -1828,7 +1828,7 @@ void idle_object_step(void)
 /* Starts the objects placed along layer A's scroll: for each entry of layer_a_object_list whose position
    layer_a_progress has reached, decodes its x and y with decode_sprite_pair_entry and hands them to
    draw_sprite_batch with flag 1, moving the list on, until an entry is still ahead or the decode fails. */
-void place_layer_a_objects(uint32_t *p_colour_a, uint32_t *p_colour_b, uint32_t *p_flags, uint32_t *p_source_table)
+void CONSOLE_ORIGINAL(place_layer_a_objects)(uint32_t *p_colour_a, uint32_t *p_colour_b, uint32_t *p_flags, uint32_t *p_source_table)
 {
 	uint32_t no_free_slot = 0;
 	uint16_t x_offset = 0;
@@ -1857,7 +1857,7 @@ void place_layer_a_objects(uint32_t *p_colour_a, uint32_t *p_colour_b, uint32_t 
 /* Starts the objects placed along layer B's scroll: for each entry of layer_b_object_list whose position
    layer_b_progress has reached, decodes its x and y with decode_sprite_pair_entry and hands them to
    draw_sprite_batch with flag 2, moving the list on, until an entry is still ahead or the decode fails. */
-void place_layer_b_objects(uint32_t *p_colour_a, uint32_t *p_colour_b, uint32_t *p_flags, uint32_t *p_source_table)
+void CONSOLE_ORIGINAL(place_layer_b_objects)(uint32_t *p_colour_a, uint32_t *p_colour_b, uint32_t *p_flags, uint32_t *p_source_table)
 {
 	uint32_t no_free_slot = 0;
 	uint16_t x_offset = 0;

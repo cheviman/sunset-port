@@ -4364,8 +4364,10 @@ void fetch_scroll_line_with_speed(uint32_t scroll_object, uint32_t *p_scroll_fla
 void set_object_terrain_flags_by_kind(uint8_t state_and_flags, uint16_t animation_value, uint32_t object);
 void scroll_camera_layer_rows(uint32_t *p_colour_a, uint32_t *p_colour_b, uint32_t *p_row_offset, uint32_t *p_source_table);
 uint32_t check_camera_x_bounds(uint32_t camera_record);
+uint32_t CONSOLE_ORIGINAL(check_camera_x_bounds)(uint32_t camera_record);
 uint32_t check_camera_y_bounds(uint32_t camera_record);
 void advance_text_layer_row(uint32_t layer_state, uint32_t *p_colour_a, uint32_t *p_colour_b, uint32_t *p_row_offset, uint32_t *p_source_table);
+void CONSOLE_ORIGINAL(advance_text_layer_row)(uint32_t layer_state, uint32_t *p_colour_a, uint32_t *p_colour_b, uint32_t *p_row_offset, uint32_t *p_source_table);
 void update_camera_position(uint32_t camera_record);
 void bonus_stage_subsubstep_dispatch_init_cursors_or_delay(void);
 
@@ -5137,7 +5139,9 @@ uint32_t load_type_minus_22_parts(uint32_t object);
 void restart_object_at_first_state(uint32_t object);
 void idle_object_step(void);
 void place_layer_a_objects(uint32_t *p_colour_a, uint32_t *p_colour_b, uint32_t *p_flags, uint32_t *p_source_table);
+void CONSOLE_ORIGINAL(place_layer_a_objects)(uint32_t *p_colour_a, uint32_t *p_colour_b, uint32_t *p_flags, uint32_t *p_source_table);
 void place_layer_b_objects(uint32_t *p_colour_a, uint32_t *p_colour_b, uint32_t *p_flags, uint32_t *p_source_table);
+void CONSOLE_ORIGINAL(place_layer_b_objects)(uint32_t *p_colour_a, uint32_t *p_colour_b, uint32_t *p_flags, uint32_t *p_source_table);
 void decode_sprite_pair_entry(uint16_t x_offset, uint32_t *p_x_screen, uint32_t *p_y_screen, uint32_t *p_entry_pointer, uint32_t *p_no_free_slot);
 void draw_sprite_batch(uint8_t flags, uint16_t start_x, uint16_t start_y, uint32_t table, uint32_t *p_colour_a, uint32_t *p_colour_b, uint32_t *p_source_table);
 void find_next_sprite_slot(uint32_t *p_slot_pointer, uint32_t *p_table_full);
