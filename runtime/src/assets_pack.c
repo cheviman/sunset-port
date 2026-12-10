@@ -174,5 +174,9 @@ const char *game_assets_rom_set_load_into(const char *source, const game_assets_
 		game_program, game_sound, game_tiles, game_sprites, game_samples, game_eeprom };
 	const char *problem = game_rom_set_load(source);
 
-	return problem ? problem : apack_rom_load(&game_assets_state, &game_assets_game, rom, into);
+	if (!problem)
+		problem = apack_rom_load(&game_assets_state, &game_assets_game, rom, into);
+	/* (the program's image: the load keeps its data as the pieces, and the rest of the ROM is no one's) */
+	memset(game_program, 0, GAME_PROGRAM_SIZE);
+	return problem;
 }
