@@ -2,9 +2,9 @@
  *    Name:        game.c
  *    Description: the game as the ports run it: the board with the assets in place of the ROM set, and the
  *                 decompiled program on it
- *    Version:     0.2.0
+ *    Version:     0.3.0
  *    Created:     30-11-2026
- *    Modified:    08-12-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -26,18 +26,28 @@ static const uint8_t *sound_data(uint32_t place)
 	return place < GAME_SOUND_SIZE && g_sound_given[place] ? &game_sound[place] : NULL;
 }
 
-const char *game_load(const char *folder)
-{
-	const char *problem;
+/* Where the game loads its assets into; the program's data is kept as its pieces only (assets_data_at) */
+static const game_assets_memory g_into[GAME_ASSETS_REGIONS] = {
+	{ NULL, NULL }, { game_sound, g_sound_given }, { game_tiles, NULL }, { game_sprites, NULL },
+	{ game_samples, NULL }, { game_eeprom, NULL } };
 
-	if ((problem = assets_load(folder)) != NULL
-		|| (problem = assets_graphics_load(folder, game_tiles, game_sprites)) != NULL
-		|| (problem = assets_samples_load(folder, game_samples)) != NULL
-		|| (problem = assets_sound_load(folder, game_sound, g_sound_given)) != NULL
-		|| (problem = assets_eeprom_load(folder, game_eeprom)) != NULL)
-		return problem;
-	ssriders_sound_data = sound_data;
-	return NULL;
+const char *game_load(const char *assets)
+{
+	const char *problem = game_assets_is_pack(assets) ? game_assets_pack_load_into(assets, g_into)
+		: game_assets_load_into(assets, g_into);
+
+	if (!problem)
+		ssriders_sound_data = sound_data;
+	return problem;
+}
+
+const char *game_load_rom_set(const char *source)
+{
+	const char *problem = game_assets_rom_set_load_into(source, g_into);
+
+	if (!problem)
+		ssriders_sound_data = sound_data;
+	return problem;
 }
 
 const char *game_reset(bool service, bool sound)

@@ -1,9 +1,9 @@
 /**
  *    Name:        assets.c
  *    Description: the 68000 program's data loaded from the game's assets (assets/data), by name and by address
- *    Version:     0.1.0
+ *    Version:     0.2.0
  *    Created:     30-11-2026
- *    Modified:    30-11-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -942,11 +942,23 @@ const char *assets_load(const char *folder)
 	return g_problem;
 }
 
-const uint8_t *assets_data_at(uint32_t address)
+const uint8_t *assets_piece(size_t index, uint32_t *address, size_t *length)
 {
-	const piece *found = piece_at(address & 0xFFFFFFu);
+	if (index >= g_count)
+		return NULL;
+	*address = g_pieces[index].address;
+	*length = g_pieces[index].length;
+	return g_pieces[index].data;
+}
 
-	return found ? found->data + ((address & 0xFFFFFFu) - found->address) : NULL;
+size_t assets_folder_pieces(void)
+{
+	return g_count;
+}
+
+void assets_forget(void)
+{
+	forget_pieces();
 }
 
 size_t assets_compare(const uint8_t *image, size_t size, uint32_t *first, const char **name, size_t *given)
@@ -969,9 +981,4 @@ size_t assets_compare(const uint8_t *image, size_t size, uint32_t *first, const 
 			}
 		}
 	return differ;
-}
-
-size_t assets_count(void)
-{
-	return g_count;
 }

@@ -2,9 +2,9 @@
  *    Name:        assets_sound.c
  *    Description: the K053260's samples and the sound program's data loaded from the game's assets
  *                 (assets/sounds, assets/sound_data), by place
- *    Version:     0.1.0
+ *    Version:     0.2.0
  *    Created:     08-12-2026
- *    Modified:    08-12-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -268,8 +268,9 @@ static bool samples_give(uint8_t *samples, uint8_t *given, uint16_t *line_of, ui
 }
 
 /* The K053260's samples: 'folder'/sounds (samples.txt and its WAVs, tools/sound_assets.py) into 'samples'
-   (GAME_SAMPLES_SIZE bytes, cleared first): NULL when they are all there, g_problem otherwise */
-const char *assets_samples_load(const char *folder, uint8_t *samples)
+   (GAME_SAMPLES_SIZE bytes, cleared first), 'out_given' (the same size, or NULL) 1 for each byte given: NULL when
+   they are all there, g_problem otherwise */
+const char *assets_samples_load(const char *folder, uint8_t *samples, uint8_t *out_given)
 {
 	char path[1024], *text = NULL, *cursor, *line;
 	uint8_t *given = NULL;
@@ -518,6 +519,9 @@ const char *assets_samples_load(const char *folder, uint8_t *samples)
 			ok = false;
 		}
 	}
+	/* (every byte of the region is given, checked above) */
+	if (out_given)
+		memset(out_given, ok ? 1 : 0, GAME_SAMPLES_SIZE);
 	free(text);
 	free(given);
 	free(line_of);
