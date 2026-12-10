@@ -4095,6 +4095,7 @@ void set_mode_timer_to_one(void);
 void wait_out_power_on_screen(void);
 void apply_screen_flip(void);
 void dispatch_attract_step(uint32_t input_byte, uint32_t input_word, uint32_t input_word_high, uint32_t input_word_mid, uint32_t input_word_low);
+void CONSOLE_ORIGINAL(dispatch_attract_step)(uint32_t input_byte, uint32_t input_word, uint32_t input_word_high, uint32_t input_word_mid, uint32_t input_word_low);
 void run_attract_restart_step(void);
 void advance_display_sequence(void);
 void restart_scroll_when_wave_idle(void);
@@ -4366,6 +4367,7 @@ void bonus_stage_subsubstep_dispatch_init_cursors_or_delay(void);
 
 /* stage/setup.c: a stage's set-up: its scenes, scenery and display */
 void dispatch_game_mode_scene(uint32_t input_byte, uint32_t input_word, uint32_t input_word_high, uint32_t input_word_mid, uint32_t input_word_low);
+void CONSOLE_ORIGINAL(dispatch_game_mode_scene)(uint32_t input_byte, uint32_t input_word, uint32_t input_word_high, uint32_t input_word_mid, uint32_t input_word_low);
 void enter_test_mode_on_test_switch(void);
 void dispatch_test_mode_step(void);
 void enqueue_job_word(uint16_t value);
@@ -5154,6 +5156,7 @@ void draw_countdown_number(uint32_t text_destination, uint32_t score_source);
 uint32_t draw_continue_countdown(uint8_t tile_index, uint32_t wave_screen_data);
 uint32_t erase_continue_prompt_for_player(uint8_t char_index);
 void draw_join_now_text(uint8_t string_index);
+void CONSOLE_ORIGINAL(draw_join_now_text)(uint8_t string_index);
 void clear_sprite_digits_of_indexed_digit_table_entry(uint8_t digit_index);
 uint32_t load_test_text_entry(uint16_t text_index);
 void draw_text_entry(uint32_t *p_hex_value, uint32_t *p_data_pointer);

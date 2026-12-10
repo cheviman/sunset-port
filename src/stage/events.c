@@ -119,7 +119,7 @@ void apply_screen_flip(void)
 /* Runs the attract's step chosen by mode_step (screens, demos and the ranking), then reads the players'
    start buttons; when a player starts, it stops the sound, clears the scene counters and moves to the
    next game mode (the game); finally lets enter_test_mode_on_test_switch switch to the test mode. */
-void dispatch_attract_step(uint32_t input_byte, uint32_t input_word, uint32_t input_word_high, uint32_t input_word_mid, uint32_t input_word_low)
+void CONSOLE_ORIGINAL(dispatch_attract_step)(uint32_t input_byte, uint32_t input_word, uint32_t input_word_high, uint32_t input_word_mid, uint32_t input_word_low)
 {
 	uint8_t sound_byte = 0;
 

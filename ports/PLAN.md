@@ -45,17 +45,16 @@ Sebas, 10-12-2026: "quiero que le hagamos el mismo tratamiento de port que el de
       in state, picture and sound (`check_scenarios.py --native-only --video --sound --jobs 8`, 10-12-2026).
 - [x] `.gitignore`: `local/` (Sebas's pictures: `icon_cormano.png`, `banner_cormano.jpg`,
       `chevimanports_logo.png`), the kits when the CI makes them.
-- [ ] The repository on GitHub (cheviman/sunset-port): Sebas's to make, empty.
+- [x] The repository on GitHub (cheviman/sunset-port), public.
 
 ### A1. What the decompilation does for the port (in sunset-decomp, merged here)
-- [ ] `tools/rom_in_executables.py` (simpsons-decomp's 0.2.0, with Sunset's regions: the 68000's program, the
-      Z80's, the tiles, the sprites, the samples, the EEPROM): no stretch of the ROM set in any of the games.
-- [ ] The first run in C, as simpsons-decomp's: the layout the Python tools write, read by C
-      (`runtime/src/assets_layout.c`), the pack (`ssriders.assets`, `runtime/src/assets_pack.c`) and a check that
-      the pack written, read back and made from the ROM set are the same bytes (`ssriders_assets_check`).
-- [ ] The screen's edges by name (`PAST_LEFT`, `PAST_RIGHT`, `SCREEN_SPAN`, `X_BETWEEN` in support.h, with
+- [x] `tools/rom_in_executables.py` in sunset-decomp (10-12-2026, a660ac1): `ssriders` and
+      `ssriders_game_headless` hold none of the ROM set's 255,001 stretches, and a file with 1 KB of tiles planted
+      in it is caught (tiles 29, sprites 2).
+- [x] The screen's edges by name (`PAST_LEFT`, `PAST_RIGHT`, `SCREEN_SPAN`, `X_BETWEEN` in support.h, with
       `screen_more_left` and `screen_more_right` for a wider screen, 0 on the board), as simpsons-decomp ce5a2e6 and
-      tmntarcade-decomp 9fe8856: WIDE's base.
+      tmntarcade-decomp 9fe8856: WIDE's base. sunset-decomp 2ca7451: 46 functions, 31 constant and 64 window
+      lines; WIDE's check still finds objects taken away or put in inside the wider sides (block 2).
 - [ ] The video measured by parts (`runtime/src/video.c`, timers around each layer, the sprites, the palette and the
       colours, under an `#ifdef` taken out after): a slow device's frame (the Switch, 6 to 8 times slower than a
       PC) must fit. Only then made faster, as Simpsons' issue 21 (a tile's row at a time, a layer with one scroll a
@@ -64,12 +63,34 @@ Sebas, 10-12-2026: "quiero que le hagamos el mismo tratamiento de port que el de
       and ARM32, ucontext on Apple's systems); the scenarios under qemu-arm (ARM32), and iOS's "A task could not be
       created" to watch on the simulator.
 
+### A1b. The first run in C (the port's runtime, as simpsons-port's: the generic way)
+Sebas, 10-12-2026: "no habiamos hecho un generico para generar los assets?". simpsons-port's is: no converter of
+the Python tools is written again in C (tmnt-port's `extract.c` writes every PNG again, byte for byte). The loader
+says which stretches of each region the assets give (`game_assets_loaded_spans` in `runtime/src/assets.c`: the
+tiles, the sprites, the samples, the EEPROM, the programs' data pieces by their places), `ssriders_assets_check
+--write-layout` writes them as `runtime/src/assets_layout.c` (places and lengths, no byte of the ROM), the pack
+(`ssriders.assets`, `runtime/src/assets_pack.c`) holds those spans' bytes, and the first run takes the same spans
+from the player's ROM set (`game_assets_rom_set_load_into`) and writes the pack. Sunset's loader already compares
+what it loads with the ROM set (`assets_compare`, `--assets-check`), so it knows its spans.
+Sebas, the same day: "entonces hay que unificar eso para los 3 de konami". The game-agnostic part (the pack's
+format, its spans, its load, the layout's writer, the ROM set's load into regions) lives once in arcade-decomp
+(`tools/core/runtime/assets/`, new files only, so it merges into the tmnt, simpsons and ssriders branches with no
+conflict); each game keeps its regions, its loader's spans and its pack's name.
+- [x] The shared module in the core (`assets-pack` 9c2a360 from `origin/main`; on `ssriders` as 1c356bf).
+- [x] `game_assets_loaded_spans`, `assets_layout.c` and its `--write-layout`, the ROM set's load,
+      `ssriders_assets_check` (the pack written, read back and made from the ROM set: the same bytes); the 22
+      scenarios from the folder and from the pack (`SSRIDERS_ASSETS`): 22 of 22 each; the pack 4,932,188 bytes.
+- [ ] simpsons-port on the shared module (the same pack, byte for byte).
+- [ ] tmnt-port on it: its `extract.c`, `extract_*.c`, `deflate.c` and `tools/extract_layout.py` go; the first run
+      writes the pack, not the PNG folder (the folder stays for who runs the Python tools).
+
 ### A2. The port's shell, from tmnt-port (`TMNT_` -> `SSRIDERS_`)
-- [ ] `ports/sdl/main.c` around Sunset's `game.h` and board (`ssriders/machine.h`), the decomp's window replaced.
-- [ ] Controls (`ports/sdl/controls.c`, `controls.ini`), the mappings built in (`ports/sdl/controllerdb`,
+- [x] `ports/sdl/main.c` around Sunset's `game.h` and board (`ssriders/machine.h`), the decomp's window replaced.
+- [x] Controls (`ports/sdl/controls.c`, `controls.ini`), the mappings built in (`ports/sdl/controllerdb`,
       `embed.cmake`), a game controller before a TV's remote.
-- [ ] The window's first run (`ports/sdl/first_run.c`, `letters.c`, the font), `.zip` and `.7z` (simpsons-port's
-      `rom_set_7z.c` and the LZMA SDK).
+- [x] The window's first run (`ports/sdl/first_run.c`, `letters.c`, the font), `.zip` and `.7z` (simpsons-port's
+      `rom_set_7z.c` and the LZMA SDK). With `join.txt` the window's 7,001 frames are the headless's in state,
+      picture and sound. The console's window (`ssriders_console`) still calls TMNT's console API: block 2.
 - [ ] The EEPROM kept (`ssriders.nv`): the arcade's settings and high scores between sessions.
 - [ ] The icons from Sebas's pictures (`local/icon_cormano.png`, 256 x 256; the Android TV banner from
       `local/banner_cormano.jpg`, 473 x 300).
@@ -110,7 +131,20 @@ Sebas, 10-12-2026: "quiero que le hagamos el mismo tratamiento de port que el de
 - [ ] A package for each computer and one for each device (`ports/pack_devices.py`), nothing of the ROM in any.
 - [ ] The release's notes (`docs/releases/`): what each change answers, and what was not tried on a device.
 
+## At the end (Sebas, 10-12-2026)
+- [ ] Android asks for the ROM set inside the game: the APK is installed as it is, and the first time it opens it
+      asks for the set on the phone (SDL 3's file dialog, the set read through its content URI), takes the assets
+      out of it (the shared pack, `game_assets_rom_set_load_into`) and keeps the pack in the app's own folder. So the
+      APK makers for Windows, macOS and Linux go (Sebas: "asi sacamos la generacion de apk en windows, mac y
+      linux"). For the three Konami ports.
+
 ## What was done
 
 - 10-12-2026: the inventory of simpsons-port (its plans, CI, CMake, window, console and release notes), the base
   chosen (tmnt-port's shell, simpsons-port's features), the clone and this plan.
+- 10-12-2026, block 1 (one test for all of it, Sebas: "hace bloques GROSEROS para probar"): the screen's edges
+  by name (sunset-decomp 2ca7451), the assets pack shared by the Konami ports (tools/core 1c356bf) with Sunset on it,
+  tmnt-port's window on SDL 3, WIDE's port side and the console's base. Built with MSVC: the 22 scenarios identical
+  from the assets folder and from the pack, the static analysis 36,708 of 36,708, the window's 7,001 frames of
+  `join.txt` the headless's, the console with nothing of its own the arcade's, and no executable with a stretch of
+  the ROM set.

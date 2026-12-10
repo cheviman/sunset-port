@@ -430,7 +430,7 @@ uint32_t erase_continue_prompt_for_player(uint8_t char_index)
 
 /* Draws the JOIN NOW text at the player's spot in tile RAM, taken from a per-player address table by the
    player index. */
-void draw_join_now_text(uint8_t string_index)
+void CONSOLE_ORIGINAL(draw_join_now_text)(uint8_t string_index)
 {
 	uint8_t font_index = 0, is_sprite = 0;
 	uint32_t data_stream = 0, ignored = 0, join_text_address = 0;

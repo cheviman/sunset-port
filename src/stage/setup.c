@@ -14,7 +14,7 @@
 /* Runs the game mode each frame by dispatching game_scene to its scene handlers: stage init, player
    join, the stage screen, stage start-up, the main game loop, the bounty screen, the wave display, the
    wave main phase and the bonus stage; then lets the test switch send the game to the test mode. */
-void dispatch_game_mode_scene(uint32_t input_byte, uint32_t input_word, uint32_t input_word_high, uint32_t input_word_mid, uint32_t input_word_low)
+void CONSOLE_ORIGINAL(dispatch_game_mode_scene)(uint32_t input_byte, uint32_t input_word, uint32_t input_word_high, uint32_t input_word_mid, uint32_t input_word_low)
 {
 	switch (game_scene)
 	{

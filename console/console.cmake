@@ -32,7 +32,7 @@ target_include_directories(ssriders_console_game PUBLIC runtime/include ${SSRIDE
 # (OPTIONS' menu shows the version: a testing build adds SSRIDERS_VERSION_SUFFIX from the environment)
 target_compile_definitions(ssriders_console_game PUBLIC SSRIDERS_CONSOLE
 	SSRIDERS_VERSION="${SSRIDERS_CONSOLE_VERSION}$ENV{SSRIDERS_VERSION_SUFFIX}")
-target_link_libraries(ssriders_console_game PUBLIC ssriders_runtime ssriders_sound)
+target_link_libraries(ssriders_console_game PUBLIC ssriders_runtime ssriders_sound ssriders_rom_set arcade_assets)
 if(MSVC)
 	target_compile_options(ssriders_console_game PRIVATE /bigobj /wd4244 /wd4146)
 else()
