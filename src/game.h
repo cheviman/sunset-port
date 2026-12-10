@@ -816,10 +816,10 @@ extern uint32_t fetch_x_offset_16_31;    /* d6, bits 16-31 */
 #define set_camera_axis_table_ADDRESS 0x04E2B4u
 #define skip_camera_command_ADDRESS 0x04E2EEu
 #define stop_camera_ADDRESS 0x04E2F0u
-#define wake_riding_boss_ADDRESS 0x04E302u
+#define request_dismount_line_up_ADDRESS 0x04E302u
 #define set_go_prompt_ready_ADDRESS 0x04E30Cu
 #define update_scroll_layer_params_ADDRESS 0x04E316u
-#define request_boss_duel_ADDRESS 0x04E33Cu
+#define request_horse_dismount_ADDRESS 0x04E33Cu
 #define set_boss_active_ADDRESS 0x04E346u
 #define set_layer_scroll_high_flags_ADDRESS 0x04E350u
 #define clear_layer_a_high_flag_and_layer_b_low_flags_ADDRESS 0x04E362u
@@ -860,26 +860,26 @@ extern uint32_t fetch_x_offset_16_31;    /* d6, bits 16-31 */
 #define noop_layer_render_end_ADDRESS 0x04F552u
 #define set_camera_stop_pending_ADDRESS 0x04F5AEu
 #define run_horse_rider_state_handler_ADDRESS 0x04FF58u
-#define boss_update_state_ADDRESS 0x05016Cu
-#define boss_spawn_group_entry_ADDRESS 0x0501C4u
-#define update_boss_state_ADDRESS 0x05026Au
-#define boss_spawn_group_with_action_ADDRESS 0x050852u
-#define boss_spawn_first_group_with_action_ADDRESS 0x0508A2u
-#define boss_spawn_mounted_or_foot_group_ADDRESS 0x0508EEu
-#define boss_spawn_secondary_group_ADDRESS 0x050924u
-#define boss_enter_attack_state_ADDRESS 0x0509DEu
+#define player_update_state_ADDRESS 0x05016Cu
+#define player_spawn_group_entry_ADDRESS 0x0501C4u
+#define update_player_state_ADDRESS 0x05026Au
+#define player_spawn_group_with_action_ADDRESS 0x050852u
+#define player_spawn_first_group_with_action_ADDRESS 0x0508A2u
+#define player_spawn_mounted_or_foot_group_ADDRESS 0x0508EEu
+#define player_spawn_secondary_group_ADDRESS 0x050924u
+#define player_enter_attack_state_ADDRESS 0x0509DEu
 #define update_horse_rider_mount_ADDRESS 0x050C6Cu
-#define update_boss_group_with_screen_trigger_ADDRESS 0x050CFEu
-#define update_boss_group_variant_with_linked_ADDRESS 0x050DCCu
+#define update_player_group_with_screen_trigger_ADDRESS 0x050CFEu
+#define update_player_group_variant_with_linked_ADDRESS 0x050DCCu
 #define handle_horse_rider_frame_ADDRESS 0x051FA0u
 #define horse_rider_update_state_ADDRESS 0x05221Au
-#define boss_horse_rider_action_ADDRESS 0x052534u
-#define boss_rider_combat_update_ADDRESS 0x052884u
-#define boss_update_state_machine_ADDRESS 0x052B5Eu
-#define boss_horse_rider_update_ADDRESS 0x052E82u
-#define boss_battle_phase_handler_ADDRESS 0x0530D4u
-#define boss_battle_state_handler_ADDRESS 0x05331Eu
-#define boss_phase_state_handler_ADDRESS 0x05366Cu
+#define player_horse_rider_action_ADDRESS 0x052534u
+#define player_rider_combat_update_ADDRESS 0x052884u
+#define player_update_state_machine_ADDRESS 0x052B5Eu
+#define player_horse_rider_update_ADDRESS 0x052E82u
+#define player_battle_phase_handler_ADDRESS 0x0530D4u
+#define player_battle_state_handler_ADDRESS 0x05331Eu
+#define player_phase_state_handler_ADDRESS 0x05366Cu
 #define horse_rider_clear_active_flag_ADDRESS 0x053F14u
 #define spawn_horse_rider_phase_ADDRESS 0x053FBAu
 #define spawn_horse_rider_facing_variant_ADDRESS 0x053FC8u
@@ -903,155 +903,155 @@ extern uint32_t fetch_x_offset_16_31;    /* d6, bits 16-31 */
 #define horse_rider_update_if_idle_ADDRESS 0x05424Eu
 #define update_horse_rider_timers_ADDRESS 0x05428Eu
 #define horse_rider_process_state_ADDRESS 0x054306u
-#define boss_increment_wave_and_spawn_ADDRESS 0x0543F8u
+#define player_increment_wave_and_spawn_ADDRESS 0x0543F8u
 #define horse_rider_spawn_group_ADDRESS 0x054410u
-#define boss_wait_or_spawn_next_wave_ADDRESS 0x054436u
+#define player_wait_or_spawn_next_wave_ADDRESS 0x054436u
 #define horse_rider_transition_check_ADDRESS 0x054458u
 #define horse_rider_mount_rider_ADDRESS 0x054468u
-#define boss_enter_state_ADDRESS 0x054496u
+#define player_enter_state_ADDRESS 0x054496u
 #define horse_rider_advance_state_ADDRESS 0x054568u
-#define boss_update_phase_ADDRESS 0x0545ECu
+#define player_update_phase_ADDRESS 0x0545ECu
 #define update_sprite_frame_timer_ADDRESS 0x054692u
 #define run_object_action_dispatch_ADDRESS 0x054B5Au
 #define set_walk_state_with_action_ADDRESS 0x054C26u
 #define horse_rider_spawn_dispatch_ADDRESS 0x054C34u
-#define boss_enter_right_no_scroll_ADDRESS 0x054C94u
-#define boss_stage_enter_right_ADDRESS 0x054CA0u
+#define player_enter_right_no_scroll_ADDRESS 0x054C94u
+#define player_stage_enter_right_ADDRESS 0x054CA0u
 #define start_object_idle_state_ADDRESS 0x054D2Au
-#define boss_reappear_setup_group_ADDRESS 0x054D80u
-#define boss_spawn_riders_if_ready_ADDRESS 0x054D8Cu
-#define boss_spawn_riders_with_flags_ADDRESS 0x054D9Au
+#define player_reappear_setup_group_ADDRESS 0x054D80u
+#define player_spawn_riders_if_ready_ADDRESS 0x054D8Cu
+#define player_spawn_riders_with_flags_ADDRESS 0x054D9Au
 #define set_direction_two_and_spawn_ADDRESS 0x054DC0u
 #define set_facing_left_and_spawn_ADDRESS 0x054DC8u
 #define spawn_riders_with_direction_check_ADDRESS 0x054DDEu
 #define set_direction_three_and_spawn_ADDRESS 0x054E36u
 #define set_facing_right_and_spawn_ADDRESS 0x054E3Eu
-#define boss_check_right_reappear_ADDRESS 0x0550E8u
-#define boss_face_right_enter_ADDRESS 0x055116u
-#define boss_check_left_reappear_ADDRESS 0x055128u
-#define boss_face_left_reappear_ADDRESS 0x0551DEu
+#define player_check_right_reappear_ADDRESS 0x0550E8u
+#define player_face_right_enter_ADDRESS 0x055116u
+#define player_check_left_reappear_ADDRESS 0x055128u
+#define player_face_left_reappear_ADDRESS 0x0551DEu
 #define horse_rider_aim_and_spawn_group_ADDRESS 0x056B72u
-#define boss_aim_and_spawn_rider_group_ADDRESS 0x056B82u
-#define boss_group_mount_horse_ADDRESS 0x056C04u
-#define boss_enter_stage_fight_ADDRESS 0x056C72u
-#define boss_countdown_spawn_riders_ADDRESS 0x056D3Au
+#define player_aim_and_spawn_rider_group_ADDRESS 0x056B82u
+#define player_group_mount_horse_ADDRESS 0x056C04u
+#define player_enter_stage_fight_ADDRESS 0x056C72u
+#define player_countdown_spawn_riders_ADDRESS 0x056D3Au
 #define spawn_followup_group_phase_five_ADDRESS 0x056D48u
 #define advance_rider_phase_ADDRESS 0x056D6Au
 #define spawn_rider_group_phase_nine_ADDRESS 0x056DBCu
-#define boss_spawn_projectile_or_horse_ADDRESS 0x056DD8u
-#define boss_horse_rider_timer_tick_ADDRESS 0x056E18u
-#define boss_spawn_death_explosion_ADDRESS 0x056E30u
-#define boss_horse_rider_enter_check_ADDRESS 0x056E4Cu
-#define boss_horse_rider_reinforce_ADDRESS 0x056E70u
-#define spawn_rider_boss_ADDRESS 0x056ECAu
-#define boss_spawn_wave_by_timer_ADDRESS 0x056F3Cu
-#define check_rider_duel_or_advance_ADDRESS 0x057054u
-#define spawn_duel_if_flagged_ADDRESS 0x057078u
-#define spawn_boss_group_facing_right_ADDRESS 0x05719Eu
+#define player_spawn_projectile_or_horse_ADDRESS 0x056DD8u
+#define player_horse_rider_timer_tick_ADDRESS 0x056E18u
+#define player_spawn_death_explosion_ADDRESS 0x056E30u
+#define player_horse_rider_enter_check_ADDRESS 0x056E4Cu
+#define player_horse_rider_reinforce_ADDRESS 0x056E70u
+#define spawn_rider_player_ADDRESS 0x056ECAu
+#define player_spawn_wave_by_timer_ADDRESS 0x056F3Cu
+#define check_rider_dismount_or_advance_ADDRESS 0x057054u
+#define dismount_rider_if_requested_ADDRESS 0x057078u
+#define spawn_player_group_facing_right_ADDRESS 0x05719Eu
 #define update_horse_rider_group_ADDRESS 0x0571C2u
-#define boss_update_and_spawn_next_ADDRESS 0x05721Au
-#define boss_respawn_from_parent_ADDRESS 0x057240u
+#define player_update_and_spawn_next_ADDRESS 0x05721Au
+#define player_respawn_from_parent_ADDRESS 0x057240u
 #define check_rider_vertical_entry_ADDRESS 0x0572E8u
 #define check_rider_horizontal_entry_ADDRESS 0x0573CAu
 #define decrement_group_spawn_counter_ADDRESS 0x057482u
 #define rider_state_empty_handler_ADDRESS 0x0574D4u
-#define spawn_boss_rider_if_needed_ADDRESS 0x057504u
-#define boss_rider_aim_at_scroll_position_ADDRESS 0x057558u
-#define boss_respawn_clear_flag_ADDRESS 0x057564u
+#define spawn_player_rider_if_needed_ADDRESS 0x057504u
+#define player_rider_aim_at_scroll_position_ADDRESS 0x057558u
+#define player_respawn_clear_flag_ADDRESS 0x057564u
 #define skip_rider_state_noop_ADDRESS 0x057574u
-#define boss_spawn_with_rider_source_ADDRESS 0x057576u
-#define spawn_boss_group_on_approach_ADDRESS 0x0575B2u
-#define spawn_boss_group_on_countdown_ADDRESS 0x0575FEu
+#define player_spawn_with_rider_source_ADDRESS 0x057576u
+#define spawn_player_group_on_approach_ADDRESS 0x0575B2u
+#define spawn_player_group_on_countdown_ADDRESS 0x0575FEu
 #define horse_rider_countdown_and_spawn_ADDRESS 0x05762Cu
-#define spawn_boss_rider_group_ADDRESS 0x057654u
-#define boss_rider_transition_timer_ADDRESS 0x05768Cu
+#define spawn_player_rider_group_ADDRESS 0x057654u
+#define player_rider_transition_timer_ADDRESS 0x05768Cu
 #define decrement_object_counter_ADDRESS 0x0576DCu
-#define boss_position_check_spawn_ADDRESS 0x0576F6u
+#define player_position_check_spawn_ADDRESS 0x0576F6u
 #define check_group_position_threshold_ADDRESS 0x0576FEu
-#define advance_boss_rider_timer_ADDRESS 0x057726u
-#define enter_boss_rider_attack_state_ADDRESS 0x057738u
-#define update_boss_rider_countdown_ADDRESS 0x05774Cu
+#define advance_player_rider_timer_ADDRESS 0x057726u
+#define enter_player_rider_attack_state_ADDRESS 0x057738u
+#define update_player_rider_countdown_ADDRESS 0x05774Cu
 #define horse_rider_step_ADDRESS 0x057762u
-#define boss_countdown_spawn_reset_ADDRESS 0x05777Eu
-#define boss_rider_prepare_group_ADDRESS 0x05779Cu
-#define boss_rider_update_state_ADDRESS 0x057880u
-#define update_boss_rider_combat_ADDRESS 0x05799Au
+#define player_countdown_spawn_reset_ADDRESS 0x05777Eu
+#define player_rider_prepare_group_ADDRESS 0x05779Cu
+#define player_rider_update_state_ADDRESS 0x057880u
+#define update_player_rider_combat_ADDRESS 0x05799Au
 #define countdown_then_spawn_riders_ADDRESS 0x0579D6u
 #define update_rider_timer_and_spawn_ADDRESS 0x057A16u
 #define countdown_set_state_spawn_ADDRESS 0x057A70u
 #define countdown_clear_flags_advance_ADDRESS 0x057A92u
-#define spawn_boss_rider_with_random_ADDRESS 0x057AA8u
-#define initialize_boss_rider_spawn_ADDRESS 0x057B3Eu
-#define boss_rider_check_distance_ADDRESS 0x057BACu
-#define boss_launch_group_after_delay_ADDRESS 0x057C04u
-#define boss_charge_forward_ADDRESS 0x057C54u
-#define spawn_boss_group_on_vertical_match_ADDRESS 0x057C88u
-#define boss_rider_tick_step_timer_ADDRESS 0x057CD0u
-#define boss_scroll_charge_ADDRESS 0x057CDCu
-#define spawn_boss_group_range_check_ADDRESS 0x057D3Eu
-#define boss_slide_scroll_ADDRESS 0x057D72u
+#define spawn_player_rider_with_random_ADDRESS 0x057AA8u
+#define initialize_player_rider_spawn_ADDRESS 0x057B3Eu
+#define player_rider_check_distance_ADDRESS 0x057BACu
+#define player_launch_group_after_delay_ADDRESS 0x057C04u
+#define player_charge_forward_ADDRESS 0x057C54u
+#define spawn_player_group_on_vertical_match_ADDRESS 0x057C88u
+#define player_rider_tick_step_timer_ADDRESS 0x057CD0u
+#define player_scroll_charge_ADDRESS 0x057CDCu
+#define spawn_player_group_range_check_ADDRESS 0x057D3Eu
+#define player_slide_scroll_ADDRESS 0x057D72u
 #define set_timer_on_threshold_ADDRESS 0x057DBAu
-#define update_boss_rider_phases_ADDRESS 0x057DCAu
+#define update_player_rider_phases_ADDRESS 0x057DCAu
 #define set_object_position_from_table_ADDRESS 0x057E56u
 #define set_flag_and_run_shared_handler_ADDRESS 0x057E80u
-#define boss_rider_countdown_then_spawn_ADDRESS 0x057E94u
-#define boss_rider_charge_timer_ADDRESS 0x057EB4u
-#define boss_spawn_group_while_moving_ADDRESS 0x057F14u
-#define boss_group_spawn_when_stage_ready_ADDRESS 0x057F60u
-#define boss_rider_spawn_group_ADDRESS 0x057F86u
-#define boss_draw_scroll_layer_ADDRESS 0x057FA6u
+#define player_rider_countdown_then_spawn_ADDRESS 0x057E94u
+#define player_rider_charge_timer_ADDRESS 0x057EB4u
+#define player_spawn_group_while_moving_ADDRESS 0x057F14u
+#define player_group_spawn_when_stage_ready_ADDRESS 0x057F60u
+#define player_rider_spawn_group_ADDRESS 0x057F86u
+#define player_draw_scroll_layer_ADDRESS 0x057FA6u
 #define apply_group_speed_with_flag_ADDRESS 0x057FC8u
-#define boss_rider_spawn_or_charge_ADDRESS 0x057FD4u
-#define boss_reset_rider_on_timer_ADDRESS 0x058018u
+#define player_rider_spawn_or_charge_ADDRESS 0x057FD4u
+#define player_reset_rider_on_timer_ADDRESS 0x058018u
 #define handle_upward_movement_ADDRESS 0x058076u
 #define handle_downward_movement_ADDRESS 0x0580BEu
-#define boss_rider_spawn_with_sound_ADDRESS 0x058104u
-#define boss_rider_charge_only_ADDRESS 0x05812Au
-#define boss_incremental_group_spawn_ADDRESS 0x058158u
+#define player_rider_spawn_with_sound_ADDRESS 0x058104u
+#define player_rider_charge_only_ADDRESS 0x05812Au
+#define player_incremental_group_spawn_ADDRESS 0x058158u
 #define set_object_active_flag_ADDRESS 0x058184u
 #define horse_rider_scroll_and_direction_ADDRESS 0x05818Cu
-#define boss_fetch_scroll_and_reset_rider_ADDRESS 0x058206u
-#define spawn_boss_rider_entry_ADDRESS 0x05823Au
-#define update_boss_rider_scroll_ADDRESS 0x0582D8u
+#define player_fetch_scroll_and_reset_rider_ADDRESS 0x058206u
+#define spawn_player_rider_entry_ADDRESS 0x05823Au
+#define update_player_rider_scroll_ADDRESS 0x0582D8u
 #define run_object_countdown_handler_ADDRESS 0x058380u
-#define boss_aim_at_player_and_spawn_ADDRESS 0x05839Cu
-#define boss_launch_group_at_position_ADDRESS 0x0583E0u
-#define spawn_boss_group_when_enemies_ready_ADDRESS 0x058420u
-#define horse_rider_enter_boss_state_ADDRESS 0x0584C6u
+#define player_aim_at_player_and_spawn_ADDRESS 0x05839Cu
+#define player_launch_group_at_position_ADDRESS 0x0583E0u
+#define spawn_player_group_when_enemies_ready_ADDRESS 0x058420u
+#define horse_rider_enter_player_state_ADDRESS 0x0584C6u
 #define increment_object_counter_ADDRESS 0x05855Cu
 #define advance_state_or_face_reference_slot_ADDRESS 0x058572u
-#define spawn_boss_group_when_ready_ADDRESS 0x0585E4u
+#define spawn_player_group_when_ready_ADDRESS 0x0585E4u
 #define handle_horse_rider_movement_ADDRESS 0x0586BCu
-#define boss_update_phase_timer_ADDRESS 0x05873Cu
-#define skip_boss_state_noop_ADDRESS 0x058768u
+#define player_update_phase_timer_ADDRESS 0x05873Cu
+#define skip_player_state_noop_ADDRESS 0x058768u
 #define delay_countdown_spawn_riders_and_advance_ADDRESS 0x0587E0u
-#define accelerate_boss_then_spawn_horse_rider_ADDRESS 0x0587FAu
-#define tick_boss_spawn_countdown_ADDRESS 0x05882Eu
+#define accelerate_player_then_spawn_horse_rider_ADDRESS 0x0587FAu
+#define tick_player_spawn_countdown_ADDRESS 0x05882Eu
 #define horse_rider_spawn_facing_left_ADDRESS 0x058850u
 #define horse_rider_load_group_ADDRESS 0x058864u
 #define reset_object_state_if_stopped_ADDRESS 0x058886u
 #define horse_rider_face_direction_ADDRESS 0x058894u
 #define spawn_horse_rider_group_ADDRESS 0x0588D6u
-#define advance_boss_phase_ADDRESS 0x0588F4u
+#define advance_player_phase_ADDRESS 0x0588F4u
 #define spawn_child_wave_on_timer_ADDRESS 0x05890Au
 #define horse_rider_charge_sound_on_state_ADDRESS 0x058936u
 #define horse_rider_charge_sound_on_timer_ADDRESS 0x058958u
 #define tick_horse_rider_spawn_timer_ADDRESS 0x05898Cu
 #define horse_rider_countdown_spawn_ADDRESS 0x0589B0u
 #define horse_rider_spawn_next_wave_ADDRESS 0x0589E6u
-#define spawn_boss_on_first_activation_ADDRESS 0x058A02u
-#define update_boss_sprite_and_movement_ADDRESS 0x058BEEu
+#define spawn_player_on_first_activation_ADDRESS 0x058A02u
+#define update_player_shot_sprite_and_movement_ADDRESS 0x058BEEu
 #define load_stage_scroll_sprite_ADDRESS 0x05908Au
-#define clear_boss_records_on_end_ADDRESS 0x0590FCu
+#define clear_player_shot_records_on_end_ADDRESS 0x0590FCu
 #define update_scroll_object_position_ADDRESS 0x059108u
 #define update_stage_scroll_sprite_ADDRESS 0x059142u
 #define update_wave_object_state_ADDRESS 0x059712u
-#define update_boss_sprite_projectile_ADDRESS 0x05973Cu
-#define update_timed_boss_projectile_ADDRESS 0x059764u
-#define update_boss_sprite_child_ADDRESS 0x05978Eu
-#define update_boss_projectile_position_ADDRESS 0x0597B4u
-#define update_boss_projectile_ADDRESS 0x05982Au
-#define update_scaled_boss_projectile_ADDRESS 0x0598B2u
+#define update_player_shot_sprite_ADDRESS 0x05973Cu
+#define update_timed_player_shot_ADDRESS 0x059764u
+#define update_player_shot_sprite_child_ADDRESS 0x05978Eu
+#define update_player_projectile_position_ADDRESS 0x0597B4u
+#define update_player_projectile_ADDRESS 0x05982Au
+#define update_scaled_player_shot_ADDRESS 0x0598B2u
 #define noop_tile_fill_end_ADDRESS 0x05A6BEu
 #define load_palette_and_clear_screen_ADDRESS 0x05A6C0u
 #define set_pose_table_pointers_ADDRESS 0x05A6DCu
@@ -1168,33 +1168,33 @@ void boss_face_side_and_check_nearby_sprite_slot(uint32_t object);
 void handle_facing_interrupt(uint32_t object);
 void tick_facing_frame(uint32_t object);
 void advance_step_set_action_time(uint32_t object);
-void update_boss_state(uint32_t *p_scroll_position, uint32_t *p_boss_flags, uint32_t *p_count, uint32_t *p_sprite_attributes, uint32_t *p_extra_data, uint32_t *p_sprite_flags, uint32_t *p_count_3, uint32_t *p_boss, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_sound_data, uint32_t *p_carry);
-void spawn_or_clear_boss_group(uint32_t boss, uint32_t *p_count_2, uint32_t *p_sprite_index, uint32_t *p_count, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry_result, uint32_t *p_carry);
+void update_player_state(uint32_t *p_scroll_position, uint32_t *p_player_flags, uint32_t *p_count, uint32_t *p_sprite_attributes, uint32_t *p_extra_data, uint32_t *p_sprite_flags, uint32_t *p_count_3, uint32_t *p_player, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_sound_data, uint32_t *p_carry);
+void spawn_or_clear_player_group(uint32_t player, uint32_t *p_count_2, uint32_t *p_sprite_index, uint32_t *p_count, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry_result, uint32_t *p_carry);
 void update_object_screen_x_clamped(uint32_t object, uint32_t *p_sprite_flags, uint32_t *p_screen_x, uint32_t *p_sprite_data, uint32_t *p_speed_offset, uint32_t *p_new_screen_x, uint32_t *p_sprite_y_low, uint32_t *p_sprite_y_high, uint32_t *p_linked_object, uint32_t *p_carry);
 void move_object_y_within_limit(uint32_t object, uint32_t *p_x_offset, uint32_t *p_new_screen_x, uint32_t *p_carry);
 void get_object_speed_offset(uint32_t object, uint32_t *p_speed_offset, uint32_t *p_new_position, uint32_t *p_current_position);
 void add_linked_object_offset(uint32_t object, uint32_t *p_speed_offset, uint32_t *p_linked_object);
 uint32_t apply_mounted_sprite_offset(uint32_t screen_x, uint32_t object, uint32_t linked_object);
-void boss_spawn_group_with_action(uint32_t *p_sprite_word, uint32_t *p_direction_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_unused_data, uint32_t *p_sprite_attributes, uint32_t *p_sound_number, uint32_t *p_boss, uint32_t *p_unused_address, uint32_t *p_unused_pointer, uint32_t *p_sound_data, uint32_t *p_carry);
-void boss_spawn_first_group_with_action(uint32_t *p_sprite_word, uint32_t *p_direction_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_unused_data, uint32_t *p_sprite_attributes, uint32_t *p_sound_number, uint32_t *p_boss, uint32_t *p_unused_address, uint32_t *p_unused_pointer, uint32_t *p_sound_data, uint32_t *p_carry);
-void boss_spawn_mounted_or_foot_group(uint32_t *p_sprite_word, uint32_t *p_direction_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_unused_data, uint32_t *p_sprite_attributes, uint32_t *p_sound_number, uint32_t *p_boss, uint32_t *p_unused_address, uint32_t *p_unused_pointer, uint32_t *p_sound_data, uint32_t *p_carry);
-void boss_spawn_secondary_group(uint32_t *p_sprite_word, uint32_t *p_direction_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_unused_data, uint32_t *p_sprite_attributes, uint32_t *p_sound_number, uint32_t *p_boss, uint32_t *p_unused_address, uint32_t *p_unused_pointer, uint32_t *p_sound_data, uint32_t *p_carry);
-void boss_clear_velocities_finish(uint32_t *p_sprite_word, uint32_t *p_direction_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_unused_data, uint32_t *p_sprite_attributes, uint32_t *p_sound_number, uint32_t *p_boss, uint32_t *p_unused_address, uint32_t *p_unused_pointer, uint32_t *p_sound_data, uint32_t *p_carry);
-void boss_check_attack_transition(uint32_t *p_sprite_word, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_boss, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
-void boss_enter_attack_state(uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_sound_number, uint32_t *p_boss, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
-void spawn_boss_entry_group(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_y_position, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void player_spawn_group_with_action(uint32_t *p_sprite_word, uint32_t *p_direction_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_unused_data, uint32_t *p_sprite_attributes, uint32_t *p_sound_number, uint32_t *p_player, uint32_t *p_unused_address, uint32_t *p_unused_pointer, uint32_t *p_sound_data, uint32_t *p_carry);
+void player_spawn_first_group_with_action(uint32_t *p_sprite_word, uint32_t *p_direction_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_unused_data, uint32_t *p_sprite_attributes, uint32_t *p_sound_number, uint32_t *p_player, uint32_t *p_unused_address, uint32_t *p_unused_pointer, uint32_t *p_sound_data, uint32_t *p_carry);
+void player_spawn_mounted_or_foot_group(uint32_t *p_sprite_word, uint32_t *p_direction_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_unused_data, uint32_t *p_sprite_attributes, uint32_t *p_sound_number, uint32_t *p_player, uint32_t *p_unused_address, uint32_t *p_unused_pointer, uint32_t *p_sound_data, uint32_t *p_carry);
+void player_spawn_secondary_group(uint32_t *p_sprite_word, uint32_t *p_direction_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_unused_data, uint32_t *p_sprite_attributes, uint32_t *p_sound_number, uint32_t *p_player, uint32_t *p_unused_address, uint32_t *p_unused_pointer, uint32_t *p_sound_data, uint32_t *p_carry);
+void player_clear_velocities_finish(uint32_t *p_sprite_word, uint32_t *p_direction_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_unused_data, uint32_t *p_sprite_attributes, uint32_t *p_sound_number, uint32_t *p_player, uint32_t *p_unused_address, uint32_t *p_unused_pointer, uint32_t *p_sound_data, uint32_t *p_carry);
+void player_check_attack_transition(uint32_t *p_sprite_word, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_player, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void player_enter_attack_state(uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_sound_number, uint32_t *p_player, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
+void spawn_player_entry_group(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_y_position, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
 uint32_t get_mount_scale_from_object(uint32_t object);
 void set_default_mount_scale(uint32_t object, uint32_t *p_scale_factor, uint32_t *p_table_address);
 void init_mount_scale(uint16_t scale_index, uint32_t object, uint32_t *p_scale_factor, uint32_t *p_table_address);
-void boss_spawn_attack_group(uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_sound_number, uint32_t *p_boss, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_linked_found);
+void player_start_dismount_line_up(uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_sound_number, uint32_t *p_player, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_linked_found);
 void apply_position_offset_table(uint32_t x_position, uint32_t y_position, uint32_t source_object, uint32_t target_object);
 void update_horse_rider_mount(uint32_t *p_sprite_flags, uint32_t *p_mount_y_position, uint32_t *p_sprite_priority, uint32_t *p_sprite_colour, uint32_t *p_base_x, uint32_t *p_base_y, uint32_t *p_final_y, uint32_t *p_horse_rider, uint32_t *p_source_data, uint32_t *p_linked_object, uint32_t *p_table_address, uint32_t *p_carry);
-void update_boss_group_with_screen_trigger(uint32_t *p_sprite_index, uint32_t *p_mount_y_position, uint32_t *p_sprite_priority, uint32_t *p_sprite_colour, uint32_t *p_base_x, uint32_t *p_base_y, uint32_t *p_final_y, uint32_t *p_boss_group, uint32_t *p_source_data, uint32_t *p_linked_object, uint32_t *p_table_address, uint32_t *p_carry);
-void update_boss_group_linked_objects(uint32_t *p_sprite_index, uint32_t *p_mount_y_position, uint32_t *p_sprite_priority, uint32_t *p_sprite_colour, uint32_t *p_base_x, uint32_t *p_base_y, uint32_t *p_final_y, uint32_t *p_boss_group, uint32_t *p_source_data, uint32_t *p_linked_object, uint32_t *p_table_address, uint32_t *p_carry);
-void process_boss_group_linked_objects(uint32_t *p_sprite_index, uint32_t *p_mount_y_position, uint32_t *p_sprite_priority, uint32_t *p_sprite_colour, uint32_t *p_base_x, uint32_t *p_base_y, uint32_t *p_final_y, uint32_t *p_boss_group, uint32_t *p_source_data, uint32_t *p_linked_object, uint32_t *p_table_address, uint32_t *p_carry);
-void update_boss_group_mount_and_render(uint32_t boss_group, uint32_t *p_sprite_index, uint32_t *p_mount_y_position, uint32_t *p_sprite_priority, uint32_t *p_sprite_colour, uint32_t *p_base_x, uint32_t *p_base_y, uint32_t *p_final_y, uint32_t *p_source_data, uint32_t *p_linked_object, uint32_t *p_table_address, uint32_t *p_carry);
-void update_boss_group_variant_with_linked(uint32_t *p_sprite_index, uint32_t *p_mount_y_position, uint32_t *p_sprite_priority, uint32_t *p_sprite_colour, uint32_t *p_base_x, uint32_t *p_base_y, uint32_t *p_final_y, uint32_t *p_boss_group, uint32_t *p_source_data, uint32_t *p_linked_object, uint32_t *p_table_address, uint32_t *p_linked_found);
-void tick_mounted_boss_render(uint32_t *p_sprite_flags, uint32_t *p_y_position, uint32_t *p_sprite_word, uint32_t *p_unused_data, uint32_t *p_unused_data_2, uint32_t *p_source_data, uint32_t *p_y_offset, uint32_t *p_boss, uint32_t *p_unused_data_3, uint32_t *p_unused_data_4, uint32_t *p_source_data_2, uint32_t *p_carry);
+void update_player_group_with_screen_trigger(uint32_t *p_sprite_index, uint32_t *p_mount_y_position, uint32_t *p_sprite_priority, uint32_t *p_sprite_colour, uint32_t *p_base_x, uint32_t *p_base_y, uint32_t *p_final_y, uint32_t *p_player_group, uint32_t *p_source_data, uint32_t *p_linked_object, uint32_t *p_table_address, uint32_t *p_carry);
+void update_player_group_linked_objects(uint32_t *p_sprite_index, uint32_t *p_mount_y_position, uint32_t *p_sprite_priority, uint32_t *p_sprite_colour, uint32_t *p_base_x, uint32_t *p_base_y, uint32_t *p_final_y, uint32_t *p_player_group, uint32_t *p_source_data, uint32_t *p_linked_object, uint32_t *p_table_address, uint32_t *p_carry);
+void process_player_group_linked_objects(uint32_t *p_sprite_index, uint32_t *p_mount_y_position, uint32_t *p_sprite_priority, uint32_t *p_sprite_colour, uint32_t *p_base_x, uint32_t *p_base_y, uint32_t *p_final_y, uint32_t *p_player_group, uint32_t *p_source_data, uint32_t *p_linked_object, uint32_t *p_table_address, uint32_t *p_carry);
+void update_player_group_mount_and_render(uint32_t player_group, uint32_t *p_sprite_index, uint32_t *p_mount_y_position, uint32_t *p_sprite_priority, uint32_t *p_sprite_colour, uint32_t *p_base_x, uint32_t *p_base_y, uint32_t *p_final_y, uint32_t *p_source_data, uint32_t *p_linked_object, uint32_t *p_table_address, uint32_t *p_carry);
+void update_player_group_variant_with_linked(uint32_t *p_sprite_index, uint32_t *p_mount_y_position, uint32_t *p_sprite_priority, uint32_t *p_sprite_colour, uint32_t *p_base_x, uint32_t *p_base_y, uint32_t *p_final_y, uint32_t *p_player_group, uint32_t *p_source_data, uint32_t *p_linked_object, uint32_t *p_table_address, uint32_t *p_linked_found);
+void tick_mounted_player_render(uint32_t *p_sprite_flags, uint32_t *p_y_position, uint32_t *p_sprite_word, uint32_t *p_unused_data, uint32_t *p_unused_data_2, uint32_t *p_source_data, uint32_t *p_y_offset, uint32_t *p_player, uint32_t *p_unused_data_3, uint32_t *p_unused_data_4, uint32_t *p_source_data_2, uint32_t *p_carry);
 void refresh_mounted_sprite_render(uint32_t object, uint32_t *p_sprite_flags, uint32_t *p_sprite_priority, uint32_t *p_sprite_colour, uint32_t *p_base_x, uint32_t *p_base_y, uint32_t *p_final_y, uint32_t *p_carry);
 void update_mounted_sprite_batch(uint32_t object, uint32_t *p_sprite_flags, uint32_t *p_sprite_priority, uint32_t *p_sprite_colour, uint32_t *p_base_x, uint32_t *p_base_y, uint32_t *p_final_y, uint32_t *p_carry);
 void update_mount_position(uint32_t object, uint32_t *p_new_x, uint32_t *p_new_y, uint32_t *p_vertical_speed);
@@ -1204,65 +1204,65 @@ uint32_t clamp_speed_to_one(uint32_t speed, uint32_t object);
 void clamp_mount_position(uint32_t boundary, uint32_t *p_new_x, uint32_t *p_new_y, uint32_t *p_negative);
 uint32_t limit_signed_value_to_maximum(uint32_t value, uint32_t minimum);
 uint32_t clamp_position_byte(uint32_t coordinate, uint32_t minimum);
-void update_boss_scroll_layer(uint32_t *p_scroll_flags, uint32_t *p_action_flags, uint32_t *p_map_base, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_tile_position, uint32_t *p_boss, uint32_t *p_source_data, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_carry);
-void fetch_scroll_line_with_sprite_check(uint32_t boss, uint32_t *p_flags, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_tile_position, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_carry);
-void boss_update_stage_transition(uint32_t boss, uint32_t *p_result_flags, uint32_t *p_sprite_index, uint32_t *p_state_flags, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_source_data, uint32_t *p_tile_pattern_table, uint32_t *p_tile_data_table, uint32_t *p_carry);
-void boss_check_riding_spawn(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_result_flags, uint32_t *p_sprite_attributes, uint32_t *p_member_counter, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
-void boss_handle_riding_transition(uint32_t boss, uint32_t *p_facing_flags, uint32_t *p_spawn_flags, uint32_t *p_state_flags, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_tile_position, uint32_t *p_source_data, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_carry);
-void fetch_scroll_line_offset_position(uint32_t boss, uint32_t *p_flags, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_tile_position, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_carry);
+void update_player_scroll_layer(uint32_t *p_scroll_flags, uint32_t *p_action_flags, uint32_t *p_map_base, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_tile_position, uint32_t *p_player, uint32_t *p_source_data, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_carry);
+void fetch_scroll_line_with_sprite_check(uint32_t player, uint32_t *p_flags, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_tile_position, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_carry);
+void player_update_stage_transition(uint32_t player, uint32_t *p_result_flags, uint32_t *p_sprite_index, uint32_t *p_state_flags, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_source_data, uint32_t *p_tile_pattern_table, uint32_t *p_tile_data_table, uint32_t *p_carry);
+void player_check_riding_spawn(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_result_flags, uint32_t *p_sprite_attributes, uint32_t *p_member_counter, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
+void player_handle_riding_transition(uint32_t player, uint32_t *p_facing_flags, uint32_t *p_spawn_flags, uint32_t *p_state_flags, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_tile_position, uint32_t *p_source_data, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_carry);
+void fetch_scroll_line_offset_position(uint32_t player, uint32_t *p_flags, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_tile_position, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_carry);
 void process_horse_rider_action(uint32_t *p_sprite_data, uint32_t *p_sprite_count, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_closest_distance, uint32_t *p_horse_rider, uint32_t *p_source_data, uint32_t *p_closest_sprite, uint32_t *p_source_data_2);
 void horse_rider_try_mount(uint16_t sprite_flags, uint32_t horse_rider, uint32_t target);
 uint32_t horse_rider_charge_check(uint32_t horse_rider, uint32_t player, uint32_t sound_data);
 void skip_horse_rider_action(void);
 uint32_t check_horse_rider_facing(uint32_t horse_rider, uint32_t player);
-void boss_handle_riding_frame(uint32_t boss, uint32_t *p_frame_index, uint32_t *p_animation_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
-void init_boss_second_wave(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
-void boss_handle_riding_frame_reverse(uint32_t boss, uint32_t *p_frame_index, uint32_t *p_animation_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void player_handle_riding_frame(uint32_t player, uint32_t *p_frame_index, uint32_t *p_animation_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void init_player_second_wave(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void player_handle_riding_frame_reverse(uint32_t player, uint32_t *p_frame_index, uint32_t *p_animation_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
 void set_horse_anim_sequence(uint16_t direction, uint32_t object, uint32_t table);
 uint32_t check_horse_facing_right(uint32_t object);
 void clear_horse_anim_fields(uint32_t object);
 void set_rider_default_hit_box(uint32_t object);
-void boss_horse_rider_action(uint32_t boss, uint32_t *p_direction, uint32_t *p_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_flags, uint32_t *p_timer, uint32_t *p_sprite_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
-void boss_spawn_phase_transition(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
-uint32_t reset_boss_rider_sprite(uint32_t object);
+void player_horse_rider_action(uint32_t player, uint32_t *p_direction, uint32_t *p_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_flags, uint32_t *p_timer, uint32_t *p_sprite_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
+void player_spawn_phase_transition(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
+uint32_t reset_player_rider_sprite(uint32_t object);
 uint32_t reset_object_facing(uint32_t object);
-void update_horse_rider_facing(uint32_t boss, uint32_t *p_frame_index, uint32_t *p_animation_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
-void boss_rider_combat_update(uint32_t boss, uint32_t *p_state_word, uint32_t *p_action_word, uint32_t *p_direction, uint32_t *p_sprite_flags, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_sprite_data, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_carry);
+void update_horse_rider_facing(uint32_t player, uint32_t *p_frame_index, uint32_t *p_animation_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
+void player_rider_combat_update(uint32_t player, uint32_t *p_state_word, uint32_t *p_action_word, uint32_t *p_direction, uint32_t *p_sprite_flags, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_sprite_data, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_carry);
 uint32_t set_object_direction_two(uint32_t object);
 uint32_t horse_rider_raise_x_speed(uint32_t horse_rider);
 uint32_t raise_object_x_speed_capped(uint16_t x_position, uint32_t object);
-void boss_enter_state_two(uint8_t action_id, uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_followup_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
-void boss_update_state_machine(uint32_t boss, uint32_t *p_direction, uint32_t *p_action_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_sprite_data, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_carry);
+void player_enter_state_two(uint8_t action_id, uint32_t player, uint32_t *p_sprite_index, uint32_t *p_followup_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
+void player_update_state_machine(uint32_t player, uint32_t *p_direction, uint32_t *p_action_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_sprite_data, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_carry);
 uint32_t set_object_direction_three(uint32_t object);
 uint32_t flip_object_x_velocity(uint32_t object);
-void boss_enter_state_six(uint8_t action_id, uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_followup_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
-void spawn_boss_group_from_frame_number(uint32_t boss, uint32_t *p_sprite_data, uint32_t *p_count_out, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
-void boss_spawn_frame_range_groups(uint32_t boss, uint32_t *p_action_id, uint32_t *p_sprite_index, uint32_t *p_followup_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
-void boss_horse_rider_update(uint32_t boss, uint32_t *p_direction_flags, uint32_t *p_action_flags, uint32_t *p_facing_state, uint32_t *p_sprite_attributes, uint32_t *p_sprite_data, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
+void player_enter_state_six(uint8_t action_id, uint32_t player, uint32_t *p_sprite_index, uint32_t *p_followup_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
+void spawn_player_group_from_frame_number(uint32_t player, uint32_t *p_sprite_data, uint32_t *p_count_out, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
+void player_spawn_frame_range_groups(uint32_t player, uint32_t *p_action_id, uint32_t *p_sprite_index, uint32_t *p_followup_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
+void player_horse_rider_update(uint32_t player, uint32_t *p_direction_flags, uint32_t *p_action_flags, uint32_t *p_facing_state, uint32_t *p_sprite_attributes, uint32_t *p_sprite_data, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
 uint32_t turn_object_to_face_right(uint32_t object);
 uint32_t set_object_facing_right(uint32_t object);
 uint32_t turn_object_to_face_right_check(uint32_t direction, uint32_t object);
-void boss_battle_phase_handler(uint32_t boss, uint32_t *p_action_word, uint32_t *p_flags_word, uint32_t *p_direction, uint32_t *p_sprite_attributes, uint32_t *p_timer, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_sprite_table, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
+void player_battle_phase_handler(uint32_t player, uint32_t *p_action_word, uint32_t *p_flags_word, uint32_t *p_direction, uint32_t *p_sprite_attributes, uint32_t *p_timer, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_sprite_table, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
 uint32_t turn_object_to_face_left(uint32_t object);
 uint32_t set_object_facing_left(uint32_t object);
 uint32_t turn_object_to_face_left_check(uint32_t direction, uint32_t object);
-void boss_battle_state_handler(uint32_t boss, uint32_t *p_action_data, uint32_t *p_state_flags, uint32_t *p_direction, uint32_t *p_sprite_flags, uint32_t *p_projectile_data, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_reached_edge);
+void player_battle_state_handler(uint32_t player, uint32_t *p_action_data, uint32_t *p_state_flags, uint32_t *p_direction, uint32_t *p_sprite_flags, uint32_t *p_projectile_data, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_reached_edge);
 uint32_t turn_object_to_face_left_wide(uint32_t object);
 uint32_t set_object_facing_left_wide(uint32_t object);
 uint32_t set_direction_down_with_check(uint32_t direction, uint32_t object);
-void boss_phase_state_handler(uint32_t boss, uint32_t *p_flags, uint32_t *p_direction, uint32_t *p_state, uint32_t *p_colour, uint32_t *p_sprite_count, uint32_t *p_sprite_data, uint32_t *p_sound_data, uint32_t *p_sprite_table, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_rider_mounted);
+void player_phase_state_handler(uint32_t player, uint32_t *p_flags, uint32_t *p_direction, uint32_t *p_state, uint32_t *p_colour, uint32_t *p_sprite_count, uint32_t *p_sprite_data, uint32_t *p_sound_data, uint32_t *p_sprite_table, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_rider_mounted);
 uint32_t reset_scroll_and_face_right(uint32_t object);
 uint32_t set_object_facing_right_wide(uint32_t object);
 uint32_t set_direction_up_with_check(uint32_t direction, uint32_t object);
 void set_sprite_size_and_offset(uint32_t *p_animation_offset, uint32_t *p_size_and_flags);
 void horse_rider_advance_state(uint32_t horse_rider, uint32_t *p_state_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_animation_link, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_spawn_data, uint32_t *p_carry);
 void horse_rider_enter_state(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_count_3, uint32_t *p_spawn_result, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_spawn_data, uint32_t *p_carry);
-void boss_update_phase(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_y_position, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
+void player_update_phase(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_y_position, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
 void update_sprite_frame_timer(uint32_t sprite, uint32_t *p_animation_offset, uint32_t *p_carry);
 void reset_sprite_frame_timers(uint32_t sprite);
 void decrement_sprite_frame_timer(uint32_t sprite);
 void set_sprite_frame_timer_short(uint32_t sprite);
-void boss_group_spawn_next(uint32_t boss, uint32_t *p_y_position, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void player_group_spawn_next(uint32_t player, uint32_t *p_y_position, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data_2, uint32_t *p_object_slot);
 void start_object_delay(uint32_t object);
 void tick_rider_timer_countdown(uint32_t object);
 void set_player_default_state(void);
@@ -1271,46 +1271,46 @@ void dispatch_object_action_from_script_flag(uint32_t *p_buttons, uint32_t *p_fi
 void run_object_action_dispatch(uint32_t action_table, uint32_t *p_state_word, uint32_t *p_action_word, uint32_t *p_scroll_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_object, uint32_t *p_object_slot, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_carry);
 uint32_t set_walk_state_with_action(uint32_t object);
 void horse_rider_spawn_dispatch(uint32_t horse_rider, uint32_t *p_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_data, uint32_t *p_sprite_count, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_spawn_offset, uint32_t *p_source_data_2, uint32_t *p_state, uint32_t *p_carry);
-void boss_group_spawn_and_reset(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_y_position, uint32_t *p_tile_data, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_tile_position, uint32_t *p_tile_pattern, uint32_t *p_source_data, uint32_t *p_carry_data, uint32_t *p_sound_data, uint32_t *p_carry);
+void player_group_spawn_and_reset(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_y_position, uint32_t *p_tile_data, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_tile_position, uint32_t *p_tile_pattern, uint32_t *p_source_data, uint32_t *p_carry_data, uint32_t *p_sound_data, uint32_t *p_carry);
 uint32_t reset_object_combat_state(uint32_t object);
-void boss_enter_right_no_scroll(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
-void boss_stage_enter_right(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_riders_pending);
-void boss_stage_enter_left(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
-void boss_enter_left(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
+void player_enter_right_no_scroll(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
+void player_stage_enter_right(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_riders_pending);
+void player_stage_enter_left(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
+void player_enter_left(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
 uint32_t start_object_idle_state(uint32_t object);
 uint32_t set_object_colour_priority_and_draw_order(uint16_t flags, uint32_t object);
-void boss_fetch_scroll_and_reset_rider(uint32_t boss, uint32_t *p_size, uint32_t *p_spawn_flags, uint32_t *p_direction_word, uint32_t *p_sprite_attributes, uint32_t *p_tile_offset, uint32_t *p_tile_pattern_table);
-void spawn_boss_rider_entry(uint32_t spawn_flags, uint32_t action_data, uint32_t *p_action_index, uint32_t *p_sprite_index, uint32_t *p_spawn_flags_out, uint32_t *p_sprite_attributes, uint32_t *p_count_data, uint32_t *p_boss_rider, uint32_t *p_source_data);
-void update_boss_rider_scroll(uint32_t spawn_flags, uint32_t action_data, uint32_t *p_action_index, uint32_t *p_sprite_index, uint32_t *p_spawn_flags_out, uint32_t *p_sprite_attributes, uint32_t *p_count_data, uint32_t *p_boss_rider, uint32_t *p_source_data);
+void player_fetch_scroll_and_reset_rider(uint32_t player, uint32_t *p_size, uint32_t *p_spawn_flags, uint32_t *p_direction_word, uint32_t *p_sprite_attributes, uint32_t *p_tile_offset, uint32_t *p_tile_pattern_table);
+void spawn_player_rider_entry(uint32_t spawn_flags, uint32_t action_data, uint32_t *p_action_index, uint32_t *p_sprite_index, uint32_t *p_spawn_flags_out, uint32_t *p_sprite_attributes, uint32_t *p_count_data, uint32_t *p_player_rider, uint32_t *p_source_data);
+void update_player_rider_scroll(uint32_t spawn_flags, uint32_t action_data, uint32_t *p_action_index, uint32_t *p_sprite_index, uint32_t *p_spawn_flags_out, uint32_t *p_sprite_attributes, uint32_t *p_count_data, uint32_t *p_player_rider, uint32_t *p_source_data);
 void run_object_countdown_handler(uint16_t flags, uint32_t table, uint32_t *p_result_0, uint32_t *p_result_1, uint32_t *p_result_3, uint32_t *p_result_4, uint32_t *p_result_5, uint32_t *p_object, uint32_t *p_context);
-void boss_aim_at_player_and_spawn(uint32_t boss, uint32_t *p_size, uint32_t *p_spawn_flags, uint32_t *p_direction_word, uint32_t *p_x_speed, uint32_t *p_y_speed, uint32_t *p_object_slot);
-void boss_launch_group_at_position(uint32_t boss, uint32_t *p_y_position, uint32_t *p_group_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_spawn_data, uint32_t *p_wave_data);
-void boss_launch_group(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_group_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_spawn_data, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_wave_data);
-void spawn_boss_group_when_enemies_ready(uint32_t boss, uint32_t *p_sprite_flags, uint32_t *p_spawn_flags, uint32_t *p_spawn_data_1, uint32_t *p_spawn_data_2, uint32_t *p_source_data);
+void player_aim_at_player_and_spawn(uint32_t player, uint32_t *p_size, uint32_t *p_spawn_flags, uint32_t *p_direction_word, uint32_t *p_x_speed, uint32_t *p_y_speed, uint32_t *p_object_slot);
+void player_launch_group_at_position(uint32_t player, uint32_t *p_y_position, uint32_t *p_group_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_spawn_data, uint32_t *p_wave_data);
+void player_launch_group(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_group_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_spawn_data, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_wave_data);
+void spawn_player_group_when_enemies_ready(uint32_t player, uint32_t *p_sprite_flags, uint32_t *p_spawn_flags, uint32_t *p_spawn_data_1, uint32_t *p_spawn_data_2, uint32_t *p_source_data);
 void dispatch_rider_state_from_script(uint16_t random_seed, uint32_t script_data, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_source_data, uint32_t *p_object, uint32_t *p_object_slot);
-void horse_rider_enter_boss_state(uint32_t horse_rider, uint32_t *p_direction_byte, uint32_t *p_speed_byte, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_object_slot);
+void horse_rider_enter_player_state(uint32_t horse_rider, uint32_t *p_direction_byte, uint32_t *p_speed_byte, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_object_slot);
 void increment_object_counter(uint32_t object);
 void advance_state_or_face_reference_slot(uint32_t object, uint32_t *p_speed_word, uint32_t *p_sub_speed, uint32_t *p_direction, uint32_t *p_animation_state, uint32_t *p_source_data);
 uint32_t select_reference_slot(uint32_t object);
-void spawn_boss_group_when_ready(uint32_t object, uint32_t *p_vertical_result, uint32_t *p_spawn_flags, uint32_t *p_direction_word, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
-void boss_spawn_group_for_direction(uint32_t boss, uint32_t *p_vertical_result, uint32_t *p_spawn_flags, uint32_t *p_direction_word, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
+void spawn_player_group_when_ready(uint32_t object, uint32_t *p_vertical_result, uint32_t *p_spawn_flags, uint32_t *p_direction_word, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
+void player_spawn_group_for_direction(uint32_t player, uint32_t *p_vertical_result, uint32_t *p_spawn_flags, uint32_t *p_direction_word, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
 uint32_t mirror_spawn_x_in_stage_five(uint32_t speed);
 void handle_horse_rider_movement(uint32_t object, uint32_t *p_speed_word, uint32_t *p_sub_speed, uint32_t *p_direction, uint32_t *p_animation_state, uint32_t *p_scroll_offset, uint32_t *p_source_data);
 void horse_rider_spawn_followup_group(uint32_t horse_rider, uint32_t *p_direction_byte, uint32_t *p_speed_byte, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
 uint32_t set_facing_and_state_by_x(uint32_t value, uint32_t object);
 void check_vertical_range(uint32_t object, uint32_t *p_result, uint32_t *p_near_goal);
-void boss_update_phase_timer(uint32_t boss, uint32_t *p_timer_result, uint32_t *p_sound_data);
-void skip_boss_state_noop(void);
-uint32_t select_bounty_player_for_phase(uint32_t boss_object);
+void player_update_phase_timer(uint32_t player, uint32_t *p_timer_result, uint32_t *p_sound_data);
+void skip_player_state_noop(void);
+uint32_t select_bounty_player_for_phase(uint32_t player_object);
 void delay_countdown_spawn_riders_and_advance(uint32_t *p_unused_param, uint32_t *p_unused_param_2, uint32_t *p_unused_param_3, uint32_t *p_unused_param_4, uint32_t *p_unused_param_5, uint32_t *p_projectile, uint32_t *p_unused_param_6);
-void accelerate_boss_then_spawn_horse_rider(uint32_t boss, uint32_t *p_scroll_speed, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
-void tick_boss_spawn_countdown(uint32_t boss, uint32_t *p_vertical_result, uint32_t *p_spawn_flags, uint32_t *p_direction_word, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
+void accelerate_player_then_spawn_horse_rider(uint32_t player, uint32_t *p_scroll_speed, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
+void tick_player_spawn_countdown(uint32_t player, uint32_t *p_vertical_result, uint32_t *p_spawn_flags, uint32_t *p_direction_word, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
 void horse_rider_spawn_facing_left(uint32_t horse_rider, uint32_t *p_sprite_flags, uint32_t *p_spawn_flags, uint32_t *p_spawn_data_1, uint32_t *p_spawn_data_2, uint32_t *p_sprite_index, uint32_t *p_source_data);
 void horse_rider_load_group(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_object_slot);
 void reset_object_state_if_stopped(uint32_t object);
 void horse_rider_face_direction(uint32_t horse_rider, uint32_t *p_position_x, uint32_t *p_speed_byte, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_object_slot);
 void spawn_horse_rider_group(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count_a, uint32_t *p_count_b, uint32_t *p_animation_state, uint32_t *p_source_data);
-uint32_t advance_boss_phase(uint32_t boss);
+uint32_t advance_player_phase(uint32_t player);
 void spawn_child_wave_on_timer(uint32_t entity, uint32_t *p_spawn_count, uint32_t *p_wave_state, uint32_t *p_speed_x, uint32_t *p_speed_y, uint32_t *p_next_script);
 void horse_rider_charge_sound_on_state(uint32_t horse_rider, uint32_t *p_direction_byte, uint32_t *p_speed_byte, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_object_slot);
 void horse_rider_charge_sound_on_timer(uint32_t horse_rider, uint32_t *p_direction_byte, uint32_t *p_speed_byte, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_object_slot);
@@ -1318,7 +1318,7 @@ void horse_rider_play_sound_charge(uint8_t sound_number, uint32_t horse_rider, u
 void tick_horse_rider_spawn_timer(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count_a, uint32_t *p_count_b, uint32_t *p_animation_state, uint32_t *p_source_data);
 void horse_rider_countdown_spawn(uint32_t horse_rider, uint32_t *p_state_byte, uint32_t *p_speed_byte, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_object_slot);
 void horse_rider_spawn_next_wave(uint32_t horse_rider, uint32_t *p_state_byte, uint32_t *p_speed_byte, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_object_slot);
-void spawn_boss_on_first_activation(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_sound_data);
+void spawn_player_on_first_activation(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_sound_data);
 void skip_mount_update(void);
 
 /* bosses/dialog.c: the bosses' lines and the explosions of their defeat */
@@ -1352,24 +1352,24 @@ void hawkeye_hank_step(uint32_t boss);
 void tick_hawkeye_hank_entry(uint32_t boss);
 void skip_hawkeye_hank_state(void);
 
-/* bosses/horse_rider.c: the boss who fights on horseback */
-void initialise_boss_attack_variant(uint8_t variant_flag, uint32_t object, uint32_t source_data, uint32_t *p_tile_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_flags_out, uint32_t *p_slot_count);
-void initialise_boss_attack_layer(uint32_t object, uint32_t source_data, uint32_t *p_tile_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_flags_out, uint32_t *p_slot_count);
-void setup_boss_attack_layer(uint16_t word_value, uint32_t object, uint32_t source_data, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_slot_count);
+/* bosses/horse_rider.c: the players on horseback: riding, shooting and getting off */
+void initialise_player_attack_variant(uint8_t variant_flag, uint32_t object, uint32_t source_data, uint32_t *p_tile_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_flags_out, uint32_t *p_slot_count);
+void initialise_player_attack_layer(uint32_t object, uint32_t source_data, uint32_t *p_tile_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_flags_out, uint32_t *p_slot_count);
+void setup_player_attack_layer(uint16_t word_value, uint32_t object, uint32_t source_data, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_slot_count);
 void set_sprite_priority_flags(uint32_t object);
 void set_object_priority_flags(uint32_t object);
 uint32_t clear_object_word_fields(uint32_t object);
 void update_mounts_and_draw(uint32_t mount_data, uint32_t scroll_state, uint32_t sprite_flags, uint32_t scroll_limit, uint32_t camera_state, uint32_t mount_record);
 void update_riding_and_draw(uint32_t mount_data, uint32_t scroll_state, uint32_t sprite_flags, uint32_t scroll_limit, uint32_t camera_state, uint32_t mount_record);
-void check_riding_and_spawn_boss(uint32_t *p_action_id, uint32_t *p_sprite_index, uint32_t *p_result_flags, uint32_t *p_sprite_attributes, uint32_t *p_distance, uint32_t *p_result_slot, uint32_t *p_found_sprite);
-void boss_spawn_entry_group(uint32_t boss, uint32_t *p_action_id, uint32_t *p_sprite_index, uint32_t *p_followup_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data_2);
+void check_riding_and_spawn_player(uint32_t *p_action_id, uint32_t *p_sprite_index, uint32_t *p_result_flags, uint32_t *p_sprite_attributes, uint32_t *p_distance, uint32_t *p_result_slot, uint32_t *p_found_sprite);
+void player_spawn_entry_group(uint32_t player, uint32_t *p_action_id, uint32_t *p_sprite_index, uint32_t *p_followup_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data_2);
 void find_nearest_riding_sprite(uint32_t object, uint32_t *p_result_flags, uint32_t *p_result_distance, uint32_t *p_result_slot, uint32_t *p_found_sprite, uint32_t *p_riding_ready);
 uint32_t check_object_not_ready_for_entry(uint32_t object);
 uint32_t apply_all_mount_speeds(uint32_t mount_record);
 uint32_t apply_mount_speed_delta(uint32_t object, uint32_t mount_record);
 uint32_t check_object_direction_bit(uint32_t object, uint32_t negative);
 void update_four_player_riders(uint32_t *p_last_group_index, uint32_t *p_count, uint32_t *p_scroll_state, uint32_t *p_sprite_flags, uint32_t *p_scroll_limit, uint32_t *p_camera_state, uint32_t *p_mount_record);
-void update_or_spawn_player_rider(uint32_t boss, uint32_t *p_spawn_flag, uint32_t *p_count, uint32_t *p_sprite_flags, uint32_t *p_sprite_flags_out, uint32_t *p_scroll_flags, uint32_t *p_velocity, uint32_t *p_source_data);
+void update_or_spawn_player_rider(uint32_t player, uint32_t *p_spawn_flag, uint32_t *p_count, uint32_t *p_sprite_flags, uint32_t *p_sprite_flags_out, uint32_t *p_scroll_flags, uint32_t *p_velocity, uint32_t *p_source_data);
 uint32_t apply_object_x_velocity(uint32_t delta, uint32_t object);
 uint32_t apply_object_y_velocity(uint32_t delta, uint32_t object);
 void update_player_horse_rider_slots(uint32_t *p_slot_count, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_animation_link, uint32_t *p_animation_flags, uint32_t *p_speed, uint32_t *p_object_slot);
@@ -1378,26 +1378,26 @@ void set_mount_x_and_walk_speed(uint32_t object);
 void run_horse_rider_state_handler(uint32_t *p_state, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_animation_link, uint32_t *p_animation_flags, uint32_t *p_carry_value, uint32_t *p_speed, uint32_t *p_object, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
 void reset_horse_rider_speeds(uint32_t object, uint32_t *p_state, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_animation_link, uint32_t *p_animation_flags, uint32_t *p_carry_value, uint32_t *p_speed, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
 void dismount_horse_rider(uint32_t object, uint32_t *p_state, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_animation_link, uint32_t *p_animation_flags, uint32_t *p_carry_value, uint32_t *p_speed, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
-void boss_update_or_spawn_group(uint32_t boss, uint32_t *p_screen_x, uint32_t *p_sprite_flags, uint32_t *p_tile_value, uint32_t *p_sprite_attributes, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_speed_offset, uint32_t *p_camera_table, uint32_t *p_sprite_data, uint32_t *p_source_data, uint32_t *p_carry);
-void boss_spawn_group_and_update(uint32_t boss, uint32_t *p_screen_x, uint32_t *p_sprite_flags, uint32_t *p_tile_value, uint32_t *p_sprite_attributes, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_speed_offset, uint32_t *p_camera_table, uint32_t *p_sprite_data, uint32_t *p_source_data, uint32_t *p_carry);
-void boss_entrance_sequence(uint32_t *p_screen_x, uint32_t *p_sprite_flags, uint32_t *p_tile_value, uint32_t *p_sprite_attributes, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_speed_offset, uint32_t *p_boss, uint32_t *p_camera_table, uint32_t *p_sprite_data, uint32_t *p_source_data, uint32_t *p_carry);
-void boss_group_countdown(uint32_t *p_screen_x, uint32_t *p_sprite_flags, uint32_t *p_tile_value, uint32_t *p_sprite_attributes, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_speed_offset, uint32_t *p_boss, uint32_t *p_camera_table, uint32_t *p_sprite_data, uint32_t *p_source_data, uint32_t *p_carry);
-void boss_entrance_screen_check(uint32_t *p_screen_x, uint32_t *p_sprite_flags, uint32_t *p_tile_value, uint32_t *p_sprite_attributes, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_speed_offset, uint32_t *p_boss, uint32_t *p_camera_table, uint32_t *p_sprite_data, uint32_t *p_source_data, uint32_t *p_carry);
-void boss_set_entry_window(uint32_t *p_scroll_x, uint32_t *p_screen_x, uint32_t *p_sprite_data, uint32_t *p_speed_offset, uint32_t *p_new_screen_x, uint32_t *p_sprite_y_low, uint32_t *p_sprite_y_high, uint32_t *p_boss, uint32_t *p_spawn_flags, uint32_t *p_linked_object, uint32_t *p_source_data, uint32_t *p_carry);
+void player_update_or_spawn_group(uint32_t player, uint32_t *p_screen_x, uint32_t *p_sprite_flags, uint32_t *p_tile_value, uint32_t *p_sprite_attributes, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_speed_offset, uint32_t *p_camera_table, uint32_t *p_sprite_data, uint32_t *p_source_data, uint32_t *p_carry);
+void player_spawn_group_and_update(uint32_t player, uint32_t *p_screen_x, uint32_t *p_sprite_flags, uint32_t *p_tile_value, uint32_t *p_sprite_attributes, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_speed_offset, uint32_t *p_camera_table, uint32_t *p_sprite_data, uint32_t *p_source_data, uint32_t *p_carry);
+void player_entrance_sequence(uint32_t *p_screen_x, uint32_t *p_sprite_flags, uint32_t *p_tile_value, uint32_t *p_sprite_attributes, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_speed_offset, uint32_t *p_player, uint32_t *p_camera_table, uint32_t *p_sprite_data, uint32_t *p_source_data, uint32_t *p_carry);
+void player_group_countdown(uint32_t *p_screen_x, uint32_t *p_sprite_flags, uint32_t *p_tile_value, uint32_t *p_sprite_attributes, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_speed_offset, uint32_t *p_player, uint32_t *p_camera_table, uint32_t *p_sprite_data, uint32_t *p_source_data, uint32_t *p_carry);
+void player_entrance_screen_check(uint32_t *p_screen_x, uint32_t *p_sprite_flags, uint32_t *p_tile_value, uint32_t *p_sprite_attributes, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_speed_offset, uint32_t *p_player, uint32_t *p_camera_table, uint32_t *p_sprite_data, uint32_t *p_source_data, uint32_t *p_carry);
+void player_set_entry_window(uint32_t *p_scroll_x, uint32_t *p_screen_x, uint32_t *p_sprite_data, uint32_t *p_speed_offset, uint32_t *p_new_screen_x, uint32_t *p_sprite_y_low, uint32_t *p_sprite_y_high, uint32_t *p_player, uint32_t *p_spawn_flags, uint32_t *p_linked_object, uint32_t *p_source_data, uint32_t *p_carry);
 void check_sprite_slot_free(uint32_t object, uint32_t *p_count, uint32_t *p_slot_occupied);
-void boss_update_state(uint32_t *p_sub_state, uint32_t *p_screen_x, uint32_t *p_sprite_data, uint32_t *p_speed_offset, uint32_t *p_new_screen_x, uint32_t *p_sprite_y_low, uint32_t *p_timer_value, uint32_t *p_boss, uint32_t *p_spawn_flags, uint32_t *p_linked_object, uint32_t *p_source_data, uint32_t *p_carry);
-void boss_spawn_group_entry(uint32_t *p_spawn_flags, uint32_t *p_screen_x, uint32_t *p_sprite_data, uint32_t *p_speed_offset, uint32_t *p_new_screen_x, uint32_t *p_sprite_y_low, uint32_t *p_sprite_y_high, uint32_t *p_boss, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
-void boss_spawn_with_facing(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_member_counter, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
-void spawn_boss_group_with_facing(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_count_3, uint32_t *p_sprite_attributes, uint32_t *p_member_counter, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2);
-void select_boss_group_facing_direction(uint32_t boss, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_count, uint32_t *p_count_3, uint32_t *p_count_3_2, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2);
+void player_update_state(uint32_t *p_sub_state, uint32_t *p_screen_x, uint32_t *p_sprite_data, uint32_t *p_speed_offset, uint32_t *p_new_screen_x, uint32_t *p_sprite_y_low, uint32_t *p_timer_value, uint32_t *p_player, uint32_t *p_spawn_flags, uint32_t *p_linked_object, uint32_t *p_source_data, uint32_t *p_carry);
+void player_spawn_group_entry(uint32_t *p_spawn_flags, uint32_t *p_screen_x, uint32_t *p_sprite_data, uint32_t *p_speed_offset, uint32_t *p_new_screen_x, uint32_t *p_sprite_y_low, uint32_t *p_sprite_y_high, uint32_t *p_player, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
+void rider_spawn_with_facing(uint32_t rider, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_member_counter, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
+void spawn_rider_group_with_facing(uint32_t rider, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_count_3, uint32_t *p_sprite_attributes, uint32_t *p_member_counter, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2);
+void select_rider_group_facing_direction(uint32_t rider, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_count, uint32_t *p_count_3, uint32_t *p_count_3_2, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2);
 void mount_object(uint16_t vertical_speed, uint32_t object, uint32_t mount_record);
-void spawn_boss_group_on_signal(uint32_t boss, uint32_t *p_sprite_data, uint32_t *p_count_out, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data, uint32_t *p_sub_object, uint32_t *p_source_data_2);
+void spawn_player_group_on_signal(uint32_t player, uint32_t *p_sprite_data, uint32_t *p_count_out, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data, uint32_t *p_sub_object, uint32_t *p_source_data_2);
 void horse_rider_approach_target(uint16_t speed, uint32_t horse_rider, uint32_t target);
 void horse_rider_dismount(uint16_t speed, uint32_t horse_rider, uint32_t target);
 void horse_rider_check_mount(uint16_t speed, uint32_t horse_rider, uint32_t target);
 void horse_rider_mount(uint16_t speed, uint32_t horse_rider, uint32_t target);
-void boss_update_riding_state(uint32_t boss, uint32_t *p_action_word, uint32_t *p_sprite_word, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
-void boss_update_combat_state(uint32_t boss, uint32_t *p_action_word, uint32_t *p_sprite_word, uint32_t *p_sprite_flags, uint32_t *p_count_3, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void player_update_riding_state(uint32_t player, uint32_t *p_action_word, uint32_t *p_sprite_word, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void player_update_combat_state(uint32_t player, uint32_t *p_action_word, uint32_t *p_sprite_word, uint32_t *p_sprite_flags, uint32_t *p_count_3, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
 void horse_rider_face_left(uint32_t horse_rider);
 uint32_t apply_speed_to_object_y(uint32_t speed, uint32_t horse_rider);
 void horse_rider_update_dismount_timer(uint32_t horse_rider);
@@ -1408,11 +1408,11 @@ void dispatch_horse_rider_substate(uint32_t substate_index, uint32_t horse_rider
 void horse_rider_enter_next_state(uint32_t substate_index, uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_data, uint32_t *p_sprite_flags, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
 void horse_rider_clear_active_flag(uint32_t horse_rider, uint32_t *p_substate_index, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_data, uint32_t *p_sprite_flags, uint32_t *p_sprite_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_carry_result, uint32_t *p_carry);
 void dispatch_horse_rider_action(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_sprite_data, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_spawn_offset, uint32_t *p_source_data_2, uint32_t *p_source_data_3, uint32_t *p_carry_flag, uint32_t *p_carry);
-void spawn_horse_rider_phase(uint32_t boss, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_sprite_data, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_spawn_offset, uint32_t *p_carry);
-void spawn_horse_rider_facing_variant(uint32_t boss, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_sprite_data, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_spawn_offset, uint32_t *p_carry);
+void spawn_horse_rider_phase(uint32_t player, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_sprite_data, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_spawn_offset, uint32_t *p_carry);
+void spawn_horse_rider_facing_variant(uint32_t player, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_sprite_data, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_spawn_offset, uint32_t *p_carry);
 void horse_rider_phase_action_with_fixed_spawn(uint32_t sprite_flags, uint32_t sprite_index, uint32_t sprite_count, uint32_t object_slot, uint32_t boss, uint32_t spawn_offset);
-void spawn_horse_rider_state_variant(uint32_t boss, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_sprite_data, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_spawn_offset, uint32_t *p_carry);
-void spawn_horse_rider_set(uint32_t boss, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_sprite_data, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_spawn_offset, uint32_t *p_carry);
+void spawn_horse_rider_state_variant(uint32_t player, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_sprite_data, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_spawn_offset, uint32_t *p_carry);
+void spawn_horse_rider_set(uint32_t player, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_sprite_data, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_spawn_offset, uint32_t *p_carry);
 void horse_rider_group_action(uint32_t horse_rider, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_sprite_data, uint32_t *p_source_data, uint32_t *p_facing_flag, uint32_t *p_object_slot, uint32_t *p_spawn_offset, uint32_t *p_source_data_2, uint32_t *p_source_data_3, uint32_t *p_carry);
 void horse_rider_phase_action(uint32_t screen_base, uint32_t horse_rider, uint32_t *p_spawn_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_sprite_data, uint32_t *p_source_data, uint32_t *p_facing_flag, uint32_t *p_object_slot, uint32_t *p_spawn_offset, uint32_t *p_source_data_2, uint32_t *p_carry);
 void horse_rider_sprite_action(uint32_t horse_rider, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_sprite_data, uint32_t *p_source_data, uint32_t *p_facing_flag, uint32_t *p_object_slot, uint32_t *p_spawn_offset, uint32_t *p_source_data_2, uint32_t *p_source_data_3, uint32_t *p_carry);
@@ -1437,17 +1437,17 @@ void horse_rider_update(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t
 void update_horse_rider_timers(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_sprite_data, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_spawn_offset, uint32_t *p_source_data_2, uint32_t *p_source_data_3, uint32_t *p_carry_flag, uint32_t *p_carry);
 uint32_t reset_sprite_state(uint32_t object);
 void horse_rider_process_state(uint32_t horse_rider, uint32_t *p_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_data, uint32_t *p_sprite_count, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_spawn_offset, uint32_t *p_source_data_2, uint32_t *p_state, uint32_t *p_carry);
-void boss_spawn_and_next_wave(uint32_t boss, uint32_t *p_state_byte, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_member_counter, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
+void player_spawn_and_next_wave(uint32_t player, uint32_t *p_state_byte, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_member_counter, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
 void horse_rider_check_spawn_or_advance(uint32_t horse_rider, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_sprite_data, uint32_t *p_source_data, uint32_t *p_member_counter, uint32_t *p_object_slot, uint32_t *p_spawn_offset, uint32_t *p_source_data_2, uint32_t *p_state, uint32_t *p_carry);
 void horse_rider_face_and_spawn(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_data, uint32_t *p_sprite_count, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_state);
-void boss_increment_wave_and_spawn(uint32_t boss, uint32_t *p_state_byte, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_count, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
+void player_increment_wave_and_spawn(uint32_t player, uint32_t *p_state_byte, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_count, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
 void horse_rider_spawn_group(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_count_3, uint32_t *p_spawn_result, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_spawn_data, uint32_t *p_carry);
 void skip_horse_rider_substate(void);
-void boss_wait_or_spawn_next_wave(uint32_t boss, uint32_t *p_state_byte, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_count, uint32_t *p_source_data, uint32_t *p_active_flag, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry_value, uint32_t *p_carry);
+void player_wait_or_spawn_next_wave(uint32_t player, uint32_t *p_state_byte, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_count, uint32_t *p_source_data, uint32_t *p_active_flag, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry_value, uint32_t *p_carry);
 void horse_rider_transition_check(uint32_t horse_rider, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_sprite_data, uint32_t *p_source_data, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_spawn_offset, uint32_t *p_source_data_2, uint32_t *p_state, uint32_t *p_carry);
 void horse_rider_mount_rider(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_count_3, uint32_t *p_spawn_result, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_spawn_data, uint32_t *p_carry);
-void boss_enter_state(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count_3, uint32_t *p_sprite_attributes, uint32_t *p_facing_direction, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
-void setup_boss_first_group(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_y_position, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_facing_direction, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_counter_wrapped);
+void player_enter_state(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count_3, uint32_t *p_sprite_attributes, uint32_t *p_facing_direction, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
+void setup_player_first_group(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_y_position, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_facing_direction, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_counter_wrapped);
 void horse_rider_update_animation(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_member_counter, uint32_t *p_source_data, uint32_t *p_sprite_table, uint32_t *p_sprite_data, uint32_t *p_source_data_2);
 void horse_rider_dismount_check(uint32_t horse_rider, uint32_t *p_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_data, uint32_t *p_sprite_count, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_state);
 void load_object_frame_data(uint8_t frame_index, uint32_t object);
@@ -1455,34 +1455,34 @@ void horse_rider_init_spawn_check(uint32_t horse_rider, uint32_t *p_flags, uint3
 void horse_rider_dismount_or_step_down(uint32_t horse_rider, uint32_t *p_state_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_animation_link, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
 void horse_rider_step_down(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
 void horse_rider_spawn_dismount(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
-void select_sprite_index_and_spawn_boss_groups(uint32_t boss, uint32_t *p_action_type, uint32_t *p_sprite_word, uint32_t *p_y_position, uint32_t *p_sprite_flags, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
-void boss_load_sprites_next_wave(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void select_sprite_index_and_spawn_player_groups(uint32_t player, uint32_t *p_action_type, uint32_t *p_sprite_word, uint32_t *p_y_position, uint32_t *p_sprite_flags, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
+void player_load_sprites_next_wave(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
 void horse_rider_spawn_mounted(uint32_t horse_rider, uint32_t *p_animation_link, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count_3, uint32_t *p_source_data_2);
 void horse_rider_reset_and_spawn_facing_right(uint32_t sprite_attributes, uint32_t horse_rider);
 void horse_rider_spawn_facing_right(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
-void boss_reappear_center_right(uint32_t boss, uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
-void boss_reappear_with_group(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_spawn_offset, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
-void boss_check_right_reappear(uint32_t boss, uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
-void boss_face_right_enter(uint32_t boss, uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
-void boss_check_left_reappear(uint32_t boss, uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_at_left_edge);
-void boss_spawn_group_or_advance(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_scroll_flags, uint32_t *p_tile_data, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_tile_pattern, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_carry_data, uint32_t *p_carry);
-void boss_spawn_group_with_speed(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_vertical_speed, uint32_t *p_tile_data, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_tile_pattern, uint32_t *p_source_data, uint32_t *p_carry_data, uint32_t *p_sound_data, uint32_t *p_carry);
-void boss_face_left_reappear(uint32_t boss, uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
-void boss_spawn_group_mirrored(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_source_data_2);
-void boss_spawn_group_reversed(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_source_data_2);
-void boss_spawn_first_group(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
-void boss_spawn_followup_mirrored(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_attributes, uint32_t *p_sprite_flags, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot);
-void boss_spawn_next_wave(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
-void boss_spawn_followup_group(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
+void player_reappear_center_right(uint32_t player, uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
+void player_reappear_with_group(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_spawn_offset, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
+void player_check_right_reappear(uint32_t player, uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
+void player_face_right_enter(uint32_t player, uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
+void player_check_left_reappear(uint32_t player, uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_at_left_edge);
+void player_spawn_group_or_advance(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_scroll_flags, uint32_t *p_tile_data, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_tile_pattern, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_carry_data, uint32_t *p_carry);
+void player_spawn_group_with_speed(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_vertical_speed, uint32_t *p_tile_data, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_tile_pattern, uint32_t *p_source_data, uint32_t *p_carry_data, uint32_t *p_sound_data, uint32_t *p_carry);
+void player_face_left_reappear(uint32_t player, uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
+void player_spawn_group_mirrored(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_source_data_2);
+void player_spawn_group_reversed(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_source_data_2);
+void player_spawn_first_group(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void player_spawn_followup_mirrored(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_attributes, uint32_t *p_sprite_flags, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot);
+void player_spawn_next_wave(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
+void player_spawn_followup_group(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
 uint32_t read_sprite_ram_word(uint8_t index, uint32_t object);
-void boss_spawn_wave_group(uint32_t spawn_index, uint32_t wave_byte, uint32_t boss, uint32_t *p_flags_ptr, uint32_t *p_attributes_ptr, uint32_t *p_count_ptr, uint32_t *p_active_flag_ptr, uint32_t *p_source_data_ptr, uint32_t *p_extra_data_ptr, uint32_t *p_object_slot_ptr);
+void player_spawn_wave_group(uint32_t spawn_index, uint32_t wave_byte, uint32_t player, uint32_t *p_flags_ptr, uint32_t *p_attributes_ptr, uint32_t *p_count_ptr, uint32_t *p_active_flag_ptr, uint32_t *p_source_data_ptr, uint32_t *p_extra_data_ptr, uint32_t *p_object_slot_ptr);
 void horse_rider_load_sprites(uint32_t horse_rider, uint32_t *p_direction, uint32_t *p_sprite_count, uint32_t *p_sprite_table, uint32_t *p_sprite_data, uint32_t *p_source_data);
-void boss_spawn_wave_a(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_object_slot);
-void boss_spawn_wave_b(uint32_t sprite_index, uint32_t boss, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_active_flag_out, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
-void boss_step_spawn_sequence(uint32_t boss, uint32_t spawn_counter, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
-void spawn_boss_group_with_action(uint32_t boss, uint32_t action_data, uint32_t *p_action_word, uint32_t *p_action_index, uint32_t *p_count_2, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_result_carry, uint32_t *p_carry);
+void player_spawn_wave_a(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_object_slot);
+void player_spawn_wave_b(uint32_t sprite_index, uint32_t player, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_active_flag_out, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void player_step_spawn_sequence(uint32_t player, uint32_t spawn_counter, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void spawn_player_group_with_action(uint32_t player, uint32_t action_data, uint32_t *p_action_word, uint32_t *p_action_index, uint32_t *p_count_2, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_result_carry, uint32_t *p_carry);
 void load_sprite_sequence(uint32_t object, uint32_t sprite_table, uint32_t *p_direction, uint32_t *p_count, uint32_t *p_sprite_data, uint32_t *p_source_data);
-void boss_spawn_member_check(uint32_t count, uint32_t *p_wave_byte, uint32_t *p_flags_ptr, uint32_t *p_attributes_ptr, uint32_t *p_count_ptr, uint32_t *p_active_flag_ptr, uint32_t *p_active_flag_out, uint32_t *p_member_slot_ptr, uint32_t *p_source_data_ptr, uint32_t *p_extra_data_ptr, uint32_t *p_object_slot_ptr, uint32_t *p_carry);
+void player_spawn_member_check(uint32_t count, uint32_t *p_wave_byte, uint32_t *p_flags_ptr, uint32_t *p_attributes_ptr, uint32_t *p_count_ptr, uint32_t *p_active_flag_ptr, uint32_t *p_active_flag_out, uint32_t *p_member_slot_ptr, uint32_t *p_source_data_ptr, uint32_t *p_extra_data_ptr, uint32_t *p_object_slot_ptr, uint32_t *p_carry);
 void dispatch_object_action(uint32_t object, uint32_t *p_action_word, uint32_t *p_action_index, uint32_t *p_saved_d7, uint32_t *p_saved_a1, uint32_t *p_saved_a3, uint32_t *p_saved_a5, uint32_t *p_saved_a6);
 void set_object_flags_and_reset_state(uint32_t object);
 void clear_object_action_flag(void);
@@ -1495,220 +1495,220 @@ void play_jump_sound(void);
 void play_coin_drop_sound(void);
 void play_coin_pickup_sound(void);
 void play_explosion_sound(void);
-void spawn_boss_group_with_direction(uint32_t boss, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data_2);
-void spawn_boss_group_plain(uint32_t boss, uint32_t *p_count, uint32_t *p_count_2, uint32_t *p_count_4, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
-void spawn_boss_group_with_flip(uint32_t boss, uint32_t *p_count, uint32_t *p_count_2, uint32_t *p_sprite_attributes, uint32_t *p_source_data_2);
-void spawn_boss_group_with_special_flip(uint32_t boss, uint32_t *p_count, uint32_t *p_count_2, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data_2);
-void spawn_boss_group(uint32_t boss, uint32_t *p_count, uint32_t *p_count_2, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
-void spawn_boss_group_with_position(uint32_t boss, uint32_t *p_count, uint32_t *p_count_2, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
-void boss_group_spawn_facing_right(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
-void boss_group_spawn_facing_left(uint32_t boss, uint32_t *p_count_2, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_count_3, uint32_t *p_count_3_2, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_spawn_result);
-void boss_group_spawn_with_direction(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_count_3, uint32_t *p_count_3_2, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_spawn_result, uint32_t *p_carry);
-void spawn_boss_group_continuation(uint32_t boss, uint32_t *p_count_2, uint32_t *p_count, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
+void spawn_player_group_with_direction(uint32_t player, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data_2);
+void spawn_rider_group_plain(uint32_t rider, uint32_t *p_count, uint32_t *p_count_2, uint32_t *p_count_4, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
+void spawn_player_group_with_flip(uint32_t player, uint32_t *p_count, uint32_t *p_count_2, uint32_t *p_sprite_attributes, uint32_t *p_source_data_2);
+void spawn_player_group_with_special_flip(uint32_t player, uint32_t *p_count, uint32_t *p_count_2, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data_2);
+void spawn_rider_first_members(uint32_t rider, uint32_t *p_count, uint32_t *p_count_2, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
+void spawn_player_group_with_position(uint32_t player, uint32_t *p_count, uint32_t *p_count_2, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
+void rider_group_spawn_facing_right(uint32_t rider, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
+void rider_group_spawn_facing_left(uint32_t rider, uint32_t *p_count_2, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_count_3, uint32_t *p_count_3_2, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_spawn_result);
+void rider_group_spawn_with_direction(uint32_t rider, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_count_3, uint32_t *p_count_3_2, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_spawn_result, uint32_t *p_carry);
+void spawn_rider_group_continuation(uint32_t rider, uint32_t *p_count_2, uint32_t *p_count, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
 void spawn_group_members(uint8_t active_flag, uint32_t source_object, uint32_t output_register, uint32_t *p_count, uint32_t *p_count_2, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_carry);
 void clear_object_flags_range(uint8_t count, uint32_t first_object, uint32_t end_object);
 uint32_t read_sprite_offsets(uint32_t object, uint32_t sprite_data, uint32_t source);
 void set_sprite_attributes(uint32_t object, uint32_t sprite_data, uint32_t *p_colour, uint32_t *p_flags, uint32_t *p_source);
 void read_scripted_controls(uint32_t object);
-void boss_reset_and_spawn_group(uint32_t boss, uint32_t *p_scroll_flags, uint32_t *p_action_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_carry_data, uint32_t *p_carry);
+void player_reset_and_spawn_group(uint32_t player, uint32_t *p_scroll_flags, uint32_t *p_action_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_carry_data, uint32_t *p_carry);
 void reset_object_combat(uint32_t object);
-void boss_init_stage_one(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data_2, uint32_t *p_object_slot);
-void boss_try_init_stage_two(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count_3, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_carry_data);
-void boss_init_stage_two(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void player_init_stage_one(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void player_try_init_stage_two(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count_3, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_carry_data);
+void player_init_stage_two(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
 void update_projectile_batch_from_object(uint32_t object, uint32_t *p_projectile_count, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y);
 void update_single_projectile_position(uint32_t object, uint32_t *p_projectile_count, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y);
 void update_projectile_positions(uint16_t count, uint16_t base_x, uint16_t base_y, uint32_t object, uint32_t *p_final_x, uint32_t *p_final_y);
-void boss_dispatch_state_handler(uint32_t boss, uint32_t *p_sub_state, uint32_t *p_scroll_speed, uint32_t *p_tile_data, uint32_t *p_sprite_flags, uint32_t *p_tile_offset, uint32_t *p_source_data, uint32_t *p_sound_data, uint32_t *p_source_data_2);
-void boss_countdown_spawn_group(uint32_t boss, uint32_t *p_sub_state, uint32_t *p_scroll_speed, uint32_t *p_tile_data, uint32_t *p_sprite_flags, uint32_t *p_tile_offset, uint32_t *p_source_data, uint32_t *p_sound_data, uint32_t *p_source_data_2);
-void boss_spawn_group_with_sound(uint32_t boss, uint32_t *p_action_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_carry_data, uint32_t *p_carry);
-void boss_group_spawner(uint32_t boss, uint32_t *p_action_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_carry);
+void player_dispatch_state_handler(uint32_t player, uint32_t *p_sub_state, uint32_t *p_scroll_speed, uint32_t *p_tile_data, uint32_t *p_sprite_flags, uint32_t *p_tile_offset, uint32_t *p_source_data, uint32_t *p_sound_data, uint32_t *p_source_data_2);
+void player_countdown_spawn_group(uint32_t player, uint32_t *p_sub_state, uint32_t *p_scroll_speed, uint32_t *p_tile_data, uint32_t *p_sprite_flags, uint32_t *p_tile_offset, uint32_t *p_source_data, uint32_t *p_sound_data, uint32_t *p_source_data_2);
+void player_spawn_group_with_sound(uint32_t player, uint32_t *p_action_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_carry_data, uint32_t *p_carry);
+void player_group_spawner(uint32_t player, uint32_t *p_action_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_carry);
 void clear_object_fields(void);
-void boss_update_scroll_and_act(uint32_t boss, uint32_t *p_scroll_speed, uint32_t *p_tile_data, uint32_t *p_sprite_flags, uint32_t *p_tile_offset, uint32_t *p_tile_position, uint32_t *p_source_data, uint32_t *p_sound_data, uint32_t *p_source_data_2);
-void boss_check_background_tile(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_tile_index, uint32_t *p_sprite_flags, uint32_t *p_scroll_offset, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_result_carry);
+void player_update_scroll_and_act(uint32_t player, uint32_t *p_scroll_speed, uint32_t *p_tile_data, uint32_t *p_sprite_flags, uint32_t *p_tile_offset, uint32_t *p_tile_position, uint32_t *p_source_data, uint32_t *p_sound_data, uint32_t *p_source_data_2);
+void player_check_background_tile(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_tile_index, uint32_t *p_sprite_flags, uint32_t *p_scroll_offset, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_result_carry);
 void set_object_hitbox_state(uint32_t object);
 void advance_horse_rider_timer(uint32_t horse_rider, uint32_t *p_timer, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_data, uint32_t *p_sound_number, uint32_t *p_source_data, uint32_t *p_sound_data);
 void horse_rider_charge_or_fire(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_y_position, uint32_t *p_sprite_data, uint32_t *p_sprite_flags, uint32_t *p_sound_number, uint32_t *p_source_data, uint32_t *p_sound_data);
 void draw_background_scroll_layer(uint32_t scroll_object, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_tile_position, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_result_carry, uint32_t *p_carry);
 void find_closest_sprite_for_target(uint32_t object, uint32_t *p_result_flags, uint32_t *p_result_distance, uint32_t *p_target_y, uint32_t *p_target_x, uint32_t *p_result_slot, uint32_t *p_target_found);
 void clamp_object_timer(uint32_t object);
-void boss_spawn_on_timer(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_result_data, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data);
-void boss_step_countdown(uint32_t boss, uint32_t *p_scroll_speed, uint32_t *p_tile_data, uint32_t *p_sprite_flags, uint32_t *p_tile_offset, uint32_t *p_tile_position, uint32_t *p_source_data, uint32_t *p_sound_data, uint32_t *p_source_data_2);
-void boss_group_spawn_and_scroll(uint32_t boss_group, uint32_t *p_sprite_index, uint32_t *p_y_position, uint32_t *p_tile_data, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_tile_position, uint32_t *p_tile_pattern, uint32_t *p_source_data, uint32_t *p_carry_data, uint32_t *p_sound_data);
-void boss_update_scroll_phases(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_tile_index, uint32_t *p_sprite_flags, uint32_t *p_scroll_offset, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_result_carry);
+void player_spawn_on_timer(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_result_data, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data);
+void player_step_countdown(uint32_t player, uint32_t *p_scroll_speed, uint32_t *p_tile_data, uint32_t *p_sprite_flags, uint32_t *p_tile_offset, uint32_t *p_tile_position, uint32_t *p_source_data, uint32_t *p_sound_data, uint32_t *p_source_data_2);
+void player_group_spawn_and_scroll(uint32_t player_group, uint32_t *p_sprite_index, uint32_t *p_y_position, uint32_t *p_tile_data, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_tile_position, uint32_t *p_tile_pattern, uint32_t *p_source_data, uint32_t *p_carry_data, uint32_t *p_sound_data);
+void player_update_scroll_phases(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_tile_index, uint32_t *p_sprite_flags, uint32_t *p_scroll_offset, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_result_carry);
 void draw_foreground_scroll_layer(uint8_t scroll_flags, uint32_t scroll_object, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_tile_position, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_result_carry, uint32_t *p_carry);
 uint32_t apply_object_velocity(uint32_t speed, uint32_t object);
-void boss_scroll_timer_update(uint32_t boss, uint32_t *p_scroll_speed, uint32_t *p_tile_data, uint32_t *p_sprite_flags, uint32_t *p_tile_offset, uint32_t *p_tile_position, uint32_t *p_source_data, uint32_t *p_sound_data, uint32_t *p_source_data_2);
+void player_scroll_timer_update(uint32_t player, uint32_t *p_scroll_speed, uint32_t *p_tile_data, uint32_t *p_sprite_flags, uint32_t *p_tile_offset, uint32_t *p_tile_position, uint32_t *p_source_data, uint32_t *p_sound_data, uint32_t *p_source_data_2);
 void horse_rider_countdown_check(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_y_position, uint32_t *p_sprite_data, uint32_t *p_sprite_flags, uint32_t *p_sound_number, uint32_t *p_source_data, uint32_t *p_sound_data);
-void boss_stage_enter_action(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_count, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_sound_number, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_result_carry);
-void boss_fire_projectile(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_projectile_slot);
+void player_stage_enter_action(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_count, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_sound_number, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_result_carry);
+void player_fire_projectile(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_projectile_slot);
 void step_horse_rider_timer(uint32_t horse_rider, uint32_t *p_timer_low, uint32_t *p_output_1, uint32_t *p_output_2, uint32_t *p_output_3, uint32_t *p_output_4, uint32_t *p_output_5, uint32_t *p_output_6);
-void boss_update_vertical_movement(uint32_t boss, uint32_t *p_vertical_speed, uint32_t *p_sprite_flags);
-void boss_fire_attack(uint32_t boss, uint32_t *p_result_flags, uint32_t *p_result_action, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_projectile_count, uint32_t *p_object_slot, uint32_t *p_projectile_slot);
-void boss_group_movement_step(uint32_t boss, uint32_t *p_sprite_flags, uint32_t *p_speed, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_result_data, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data);
+void player_update_vertical_movement(uint32_t player, uint32_t *p_vertical_speed, uint32_t *p_sprite_flags);
+void player_fire_attack(uint32_t player, uint32_t *p_result_flags, uint32_t *p_result_action, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_projectile_count, uint32_t *p_object_slot, uint32_t *p_projectile_slot);
+void player_group_movement_step(uint32_t player, uint32_t *p_sprite_flags, uint32_t *p_speed, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_result_data, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data);
 uint32_t apply_group_vertical_speed(uint32_t speed, uint32_t group);
 uint32_t set_group_vertical_speed(uint16_t group_index, uint32_t speed, uint32_t group);
 void set_object_vertical_speed(uint32_t object, uint32_t *p_vertical_speed, uint32_t *p_carry);
-void boss_group_spawn_on_timer(uint32_t boss, uint32_t *p_speed, uint32_t *p_count, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_result_carry);
-void boss_tick_group_timer(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
-void boss_countdown_or_move(uint32_t boss, uint32_t *p_remaining_time, uint32_t *p_speed, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_result_data, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data);
-void boss_group_spawn_on_byte_timer(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_count, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_result_carry);
-void boss_update_group_timer(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
+void player_group_spawn_on_timer(uint32_t player, uint32_t *p_speed, uint32_t *p_count, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_result_carry);
+void player_tick_group_timer(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
+void player_countdown_or_move(uint32_t player, uint32_t *p_remaining_time, uint32_t *p_speed, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_result_data, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data);
+void player_group_spawn_on_byte_timer(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_count, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_result_carry);
+void player_update_group_timer(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
 void noop_placeholder(void);
-void boss_run_group_timer(uint32_t boss, uint32_t *p_timer_result, uint32_t *p_sprite_index, uint32_t *p_tile_index, uint32_t *p_sprite_flags, uint32_t *p_screen_y, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_result_carry);
-void boss_clear_flag_spawn_group(uint32_t boss, uint32_t *p_scroll_flags, uint32_t *p_action_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data, uint32_t *p_sound_data, uint32_t *p_source_data_2);
-void boss_spawn_group_and_face_right(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
-void boss_scroll_spawn_reset(uint32_t boss, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_sound_data, uint32_t *p_source_data_2);
-void boss_spawn_group_and_scroll(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_tile_offset, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
-void boss_enter_from_left(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
-void boss_enter_right_check(uint32_t boss, uint32_t *p_movement_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data);
-void boss_spawn_group_on_ready(uint32_t boss, uint32_t *p_scroll_offset, uint32_t *p_sprite_index, uint32_t *p_vertical_speed, uint32_t *p_tile_data, uint32_t *p_tile_pattern, uint32_t *p_sound_data, uint32_t *p_spawn_carry);
+void player_run_group_timer(uint32_t player, uint32_t *p_timer_result, uint32_t *p_sprite_index, uint32_t *p_tile_index, uint32_t *p_sprite_flags, uint32_t *p_screen_y, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_result_carry);
+void player_clear_flag_spawn_group(uint32_t player, uint32_t *p_scroll_flags, uint32_t *p_action_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data, uint32_t *p_sound_data, uint32_t *p_source_data_2);
+void player_spawn_group_and_face_right(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
+void player_scroll_spawn_reset(uint32_t player, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_sound_data, uint32_t *p_source_data_2);
+void player_spawn_group_and_scroll(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_tile_offset, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
+void player_enter_from_left(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
+void player_enter_right_check(uint32_t player, uint32_t *p_movement_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data);
+void player_spawn_group_on_ready(uint32_t player, uint32_t *p_scroll_offset, uint32_t *p_sprite_index, uint32_t *p_vertical_speed, uint32_t *p_tile_data, uint32_t *p_tile_pattern, uint32_t *p_sound_data, uint32_t *p_spawn_carry);
 void horse_rider_check_spawn_flags(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_y_position, uint32_t *p_sprite_data, uint32_t *p_sprite_flags, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_sound_data);
-void boss_group_start_walk(uint32_t boss_group, uint32_t *p_state, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
-void boss_group_init_walk(uint32_t boss, uint32_t *p_state, uint32_t *p_count, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data_2);
-void boss_horse_rider_step(uint32_t boss, uint32_t *p_velocity_x, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_result_data, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data);
-void step_boss_group_action_timer(uint32_t boss_group, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_flags, uint32_t *p_carry_state, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data);
+void player_group_start_walk(uint32_t player_group, uint32_t *p_state, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
+void player_group_init_walk(uint32_t player, uint32_t *p_state, uint32_t *p_count, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data_2);
+void player_horse_rider_step(uint32_t player, uint32_t *p_velocity_x, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_result_data, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data);
+void step_player_group_action_timer(uint32_t player_group, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_flags, uint32_t *p_carry_state, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data);
 void decrement_timer_if_positive(uint32_t object);
-void dispatch_boss_group_action(uint32_t *p_action_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_flags_2, uint32_t *p_carry_state, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_boss_group, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
-void boss_fire_when_idle(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_spawn_result);
-void check_boss_group_timer(uint32_t boss, uint32_t *p_state_word, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
-void boss_group_spawn_projectile(uint32_t boss, uint32_t *p_state, uint32_t *p_count, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
-void boss_group_step_timer(uint32_t boss, uint32_t *p_state, uint32_t *p_count, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
-void boss_group_check_land(uint32_t boss, uint32_t *p_state, uint32_t *p_count, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count_3, uint32_t *p_count_2, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
+void dispatch_player_group_action(uint32_t *p_action_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_flags_2, uint32_t *p_carry_state, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_player_group, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
+void player_fire_when_idle(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_spawn_result);
+void check_player_group_timer(uint32_t player, uint32_t *p_state_word, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
+void player_group_spawn_projectile(uint32_t player, uint32_t *p_state, uint32_t *p_count, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
+void player_group_step_timer(uint32_t player, uint32_t *p_state, uint32_t *p_count, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
+void player_group_check_land(uint32_t player, uint32_t *p_state, uint32_t *p_count, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count_3, uint32_t *p_count_2, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
 void group_countdown_check(uint32_t group, uint32_t *p_player_index, uint32_t *p_member_count, uint32_t *p_end_address);
 void clear_group_state(uint32_t group, uint32_t *p_player_index, uint32_t *p_count, uint32_t *p_end_address, uint32_t *p_carry);
-void boss_set_jump_velocity(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
-void boss_group_check_goal_and_fire(uint32_t boss, uint32_t *p_state_word, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
+void player_set_jump_velocity(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void player_group_check_goal_and_fire(uint32_t player, uint32_t *p_state_word, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
 void decrement_group_timer(uint32_t group, uint32_t *p_count, uint32_t *p_end_address);
-void boss_group_check_jump(uint32_t boss, uint32_t *p_state, uint32_t *p_count, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
+void player_group_check_jump(uint32_t player, uint32_t *p_state, uint32_t *p_count, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2);
 void decrement_timer_wrap_counter(uint32_t object);
-void advance_boss_countdown_spawn_group(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void advance_player_countdown_spawn_group(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
 void group_clear_when_inactive(uint32_t group, uint32_t *p_player_index, uint32_t *p_member_count, uint32_t *p_end_address);
-void boss_spawn_group_on_timer(uint32_t boss, uint32_t *p_scroll_offset, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_count_3, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_end_address);
-void boss_spawn_group_facing_right(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void player_spawn_group_on_timer(uint32_t player, uint32_t *p_scroll_offset, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_count_3, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_end_address);
+void player_spawn_group_facing_right(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
 void clamp_object_x_to_minimum(uint32_t object);
-void boss_spawn_group_with_thrown_item(uint32_t boss, uint32_t *p_scroll_offset, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_projectile_type, uint32_t *p_screen_y, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_end_address);
-void boss_spawn_group_with_projectile(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
-void boss_spawn_group_on_scroll(uint32_t *p_scroll_offset, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_count_3, uint32_t *p_group, uint32_t *p_boss, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_end_address);
-void boss_spawn_group_with_scroll(uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_scroll_offset, uint32_t *p_group, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_end_address);
+void player_spawn_group_with_thrown_item(uint32_t player, uint32_t *p_scroll_offset, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_projectile_type, uint32_t *p_screen_y, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_end_address);
+void player_spawn_group_with_projectile(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void player_spawn_group_on_scroll(uint32_t *p_scroll_offset, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_count_3, uint32_t *p_group, uint32_t *p_player, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_end_address);
+void player_spawn_group_with_scroll(uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_scroll_offset, uint32_t *p_group, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_end_address);
 void update_group_scroll_position(uint32_t *p_player_index, uint32_t *p_scroll_offset, uint32_t *p_group, uint32_t *p_end_address);
-void check_boss_group_scroll_threshold(uint32_t *p_scroll_offset, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_threshold, uint32_t *p_count_3, uint32_t *p_group, uint32_t *p_boss, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_end_address);
-void boss_spawn_group_with_mount(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_member_counter, uint32_t *p_sound_number, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
-void boss_spawn_group_with_horse(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_member_counter, uint32_t *p_sound_number, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void check_player_group_scroll_threshold(uint32_t *p_scroll_offset, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_threshold, uint32_t *p_count_3, uint32_t *p_group, uint32_t *p_player, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_end_address);
+void player_spawn_group_with_mount(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_member_counter, uint32_t *p_sound_number, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void player_spawn_group_with_horse(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_member_counter, uint32_t *p_sound_number, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
 void clear_group_on_timer_expiry(uint32_t group, uint32_t *p_player_index, uint32_t *p_scroll_offset, uint32_t *p_end_address);
 void clear_object_slots(uint32_t object, uint32_t *p_count, uint32_t *p_end_address);
-void dispatch_boss_rider_state(uint16_t speed_byte, uint32_t scroll_base, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_source_data, uint32_t *p_object, uint32_t *p_object_slot);
+void dispatch_player_rider_state(uint16_t speed_byte, uint32_t scroll_base, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_source_data, uint32_t *p_object, uint32_t *p_object_slot);
 void horse_rider_aim_and_spawn_group(uint32_t horse_rider, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_flags_2, uint32_t *p_carry_state, uint32_t *p_object_slot);
-void boss_aim_and_spawn_rider_group(uint32_t boss, uint32_t *p_facing, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_speed, uint32_t *p_object_slot);
-void boss_aim_and_spawn_group(uint32_t x_component, uint32_t y_component, uint32_t boss, uint32_t *p_facing, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_direction, uint32_t *p_speed, uint32_t *p_object_slot);
-void boss_spawn_group_set_facing(uint32_t boss, uint32_t *p_facing, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_object_slot);
+void player_aim_and_spawn_rider_group(uint32_t player, uint32_t *p_facing, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_speed, uint32_t *p_object_slot);
+void player_aim_and_spawn_group(uint32_t x_component, uint32_t y_component, uint32_t player, uint32_t *p_facing, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_direction, uint32_t *p_speed, uint32_t *p_object_slot);
+void player_spawn_group_set_facing(uint32_t player, uint32_t *p_facing, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_object_slot);
 void toggle_object_flag_bit(uint32_t object);
-void boss_group_mount_horse(uint32_t boss, uint32_t *p_count, uint32_t *p_count_2, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_screen_data, uint32_t *p_source_data_2);
+void player_group_mount_horse(uint32_t player, uint32_t *p_count, uint32_t *p_count_2, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_screen_data, uint32_t *p_source_data_2);
 void read_object_offset_to_target(uint32_t object, uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_screen_data);
-void boss_enter_stage_fight(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_spawned_object);
-void spawn_rider_group_phase_four(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_spawned_object);
-void boss_countdown_spawn_riders(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_spawned_object);
-void spawn_followup_group_phase_five(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_spawned_object);
-void advance_rider_phase(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_source_data);
-void spawn_rider_group_phase_nine(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
-void boss_spawn_projectile_or_horse(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_spawn_result);
-void boss_horse_rider_timer_tick(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_object_slot);
-void boss_spawn_death_explosion(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_explosion_slot);
-void boss_horse_rider_enter_check(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_object_slot);
-void boss_horse_rider_enter(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_object_slot);
-void boss_horse_rider_reinforce(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_object_slot);
+void player_enter_stage_fight(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_spawned_object);
+void spawn_rider_group_phase_four(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_spawned_object);
+void player_countdown_spawn_riders(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_spawned_object);
+void spawn_followup_group_phase_five(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_spawned_object);
+void advance_rider_phase(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_source_data);
+void spawn_rider_group_phase_nine(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
+void player_spawn_projectile_or_horse(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_spawn_result);
+void player_horse_rider_timer_tick(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_object_slot);
+void player_spawn_death_explosion(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_explosion_slot);
+void player_horse_rider_enter_check(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_object_slot);
+void player_horse_rider_enter(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_object_slot);
+void player_horse_rider_reinforce(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_object_slot);
 void horse_rider_enter_with_scroll(uint32_t horse_rider, uint32_t *p_action_index, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_flags, uint32_t *p_carry_state, uint32_t *p_object_slot);
-void spawn_rider_boss(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_tile_offset, uint32_t *p_spawned_object);
+void spawn_rider_player(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_tile_offset, uint32_t *p_spawned_object);
 void set_object_default_direction(uint32_t object);
-void boss_spawn_wave_by_timer(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_spawned_object);
-void spawn_boss_group_with_offset(uint32_t object, uint32_t *p_scroll_offset, uint32_t *p_boss_index, uint32_t *p_count_2, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data_2, uint32_t *p_source_data);
+void player_spawn_wave_by_timer(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_spawned_object);
+void spawn_player_group_with_offset(uint32_t object, uint32_t *p_scroll_offset, uint32_t *p_player_index, uint32_t *p_count_2, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data_2, uint32_t *p_source_data);
 void initialize_object_position(uint32_t object);
-void check_rider_duel_or_advance(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
-void spawn_duel_if_flagged(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
-void spawn_boss_duel(uint32_t boss, uint32_t *p_state_word, uint32_t *p_direction_word, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
-void spawn_boss_group_facing_right(uint32_t object, uint32_t *p_sprite_index, uint32_t *p_count_2, uint32_t *p_count_3, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
+void check_rider_dismount_or_advance(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
+void dismount_rider_if_requested(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
+void player_dismount_horse(uint32_t player, uint32_t *p_state_word, uint32_t *p_direction_word, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
+void spawn_player_group_facing_right(uint32_t object, uint32_t *p_sprite_index, uint32_t *p_count_2, uint32_t *p_count_3, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
 void update_horse_rider_group(uint32_t horse_rider, uint32_t *p_state_word, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_tile_offset, uint32_t *p_source_data);
-void boss_update_and_spawn_next(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_spawned_object);
-void boss_respawn_from_parent(uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_boss, uint32_t *p_spawned_object);
-void spawn_boss_group_positioned(uint16_t direction_word, uint32_t boss, uint32_t *p_next_state, uint32_t *p_direction_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_object_slot);
+void player_update_and_spawn_next(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_spawned_object);
+void player_respawn_from_parent(uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_player, uint32_t *p_spawned_object);
+void spawn_player_group_positioned(uint16_t direction_word, uint32_t player, uint32_t *p_next_state, uint32_t *p_direction_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_object_slot);
 void check_rider_vertical_entry(uint32_t horse_rider, uint32_t *p_vertical_result, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_flags, uint32_t *p_object_slot);
 void set_object_scroll_base(uint32_t object, uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_position_table);
 void fetch_scroll_line_with_direction(uint32_t object, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_tile_pattern_table, uint32_t *p_no_scroll_line);
 void update_group_speed(uint32_t group);
 void check_rider_horizontal_entry(uint32_t horse_rider, uint32_t *p_x_position, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_flags, uint32_t *p_object_slot);
-void boss_rider_enter_with_combat(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data_2);
+void player_rider_enter_with_combat(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data_2);
 void boss_rider_set_combat_state_and_enter(uint32_t spawn_param, uint32_t boss);
 void set_object_facing_direction(uint32_t object);
-void decrement_group_spawn_counter(uint32_t boss, uint32_t *p_state_word, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
-void spawn_mounted_boss_group_facing(uint32_t object, uint32_t *p_sprite_index, uint32_t *p_count_2, uint32_t *p_count_3, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data_2, uint32_t *p_source_data);
+void decrement_group_spawn_counter(uint32_t player, uint32_t *p_state_word, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
+void spawn_mounted_player_group_facing(uint32_t object, uint32_t *p_sprite_index, uint32_t *p_count_2, uint32_t *p_count_3, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data_2, uint32_t *p_source_data);
 void rider_state_empty_handler(void);
 void boss_spawn_group_count_by_facing_direction(uint32_t sprite_attributes, uint32_t object);
 uint32_t read_stage_direction_table(void);
-void spawn_boss_rider_if_needed(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
-void boss_rider_simple_spawn(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data);
-void boss_init_and_spawn(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data);
-void boss_rider_aim_at_scroll_position(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_object_slot);
-void boss_respawn_clear_flag(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data);
+void spawn_player_rider_if_needed(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
+void player_rider_simple_spawn(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data);
+void player_init_and_spawn(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data);
+void player_rider_aim_at_scroll_position(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_object_slot);
+void player_respawn_clear_flag(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data);
 void skip_rider_state_noop(void);
-void boss_spawn_with_rider_source(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data);
-void spawn_boss_group_facing(uint32_t boss, uint32_t rider_source, uint32_t *p_next_state, uint32_t *p_direction_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_object_slot);
-void spawn_boss_group_on_approach(uint32_t object, uint32_t *p_scroll_offset, uint32_t *p_count_2, uint32_t *p_count_3, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
-void spawn_boss_group_on_countdown(uint32_t boss, uint32_t *p_next_state, uint32_t *p_direction_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sound_data);
+void player_spawn_with_rider_source(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data);
+void spawn_player_group_facing(uint32_t player, uint32_t rider_source, uint32_t *p_next_state, uint32_t *p_direction_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_object_slot);
+void spawn_player_group_on_approach(uint32_t object, uint32_t *p_scroll_offset, uint32_t *p_count_2, uint32_t *p_count_3, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
+void spawn_player_group_on_countdown(uint32_t player, uint32_t *p_next_state, uint32_t *p_direction_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sound_data);
 void horse_rider_countdown_and_spawn(uint32_t horse_rider, uint32_t *p_sprite_flags, uint32_t *p_spawn_flags, uint32_t *p_spawn_data_1, uint32_t *p_spawn_data_2, uint32_t *p_sprite_index, uint32_t *p_source_data);
-void spawn_boss_rider_group(uint32_t boss, uint32_t *p_next_state, uint32_t *p_direction_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_object_slot);
-void boss_rider_transition_timer(uint32_t boss, uint32_t *p_next_state, uint32_t *p_direction_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_source_data);
+void spawn_player_rider_group(uint32_t player, uint32_t *p_next_state, uint32_t *p_direction_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_object_slot);
+void player_rider_transition_timer(uint32_t player, uint32_t *p_next_state, uint32_t *p_direction_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_source_data);
 void decrement_object_counter(uint32_t object);
-void boss_position_check_spawn(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data);
+void player_position_check_spawn(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data);
 void check_group_position_threshold(uint32_t group);
 void check_object_position_threshold(uint32_t object, uint32_t *p_table_pointer, uint32_t *p_within_threshold);
-void advance_boss_rider_timer(uint32_t object);
-void enter_boss_rider_attack_state(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
-void update_boss_rider_countdown(uint32_t boss, uint32_t *p_next_state, uint32_t *p_y_position, uint32_t *p_sprite_data, uint32_t *p_sprite_flags, uint32_t *p_sound_data);
+void advance_player_rider_timer(uint32_t object);
+void enter_player_rider_attack_state(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
+void update_player_rider_countdown(uint32_t player, uint32_t *p_next_state, uint32_t *p_y_position, uint32_t *p_sprite_data, uint32_t *p_sprite_flags, uint32_t *p_sound_data);
 void horse_rider_step(uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_horse_rider, uint32_t *p_object_slot);
-void boss_countdown_spawn_reset(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data);
-void boss_rider_prepare_group(uint32_t source_data, uint32_t tile_data_table, uint32_t *p_direction_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_source_data_2, uint32_t *p_boss_rider, uint32_t *p_object_slot);
-void boss_rider_update_state(uint32_t source_data, uint32_t tile_data_table, uint32_t *p_direction_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_source_data_2, uint32_t *p_boss_rider, uint32_t *p_object_slot);
-void spawn_rider_attack_group(uint32_t *p_direction_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_source_data_2, uint32_t *p_boss_rider, uint32_t *p_object_slot);
-void boss_rider_attack_state(uint32_t *p_direction_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_source_data_2, uint32_t *p_boss_rider, uint32_t *p_object_slot);
+void player_countdown_spawn_reset(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data);
+void player_rider_prepare_group(uint32_t source_data, uint32_t tile_data_table, uint32_t *p_direction_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_source_data_2, uint32_t *p_player_rider, uint32_t *p_object_slot);
+void player_rider_update_state(uint32_t source_data, uint32_t tile_data_table, uint32_t *p_direction_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_source_data_2, uint32_t *p_player_rider, uint32_t *p_object_slot);
+void spawn_rider_attack_group(uint32_t *p_direction_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_source_data_2, uint32_t *p_player_rider, uint32_t *p_object_slot);
+void player_rider_attack_state(uint32_t *p_direction_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_source_data_2, uint32_t *p_player_rider, uint32_t *p_object_slot);
 void horse_rider_load_and_spawn(uint32_t horse_rider, uint32_t *p_sprite_index, uint32_t *p_count, uint32_t *p_count_3, uint32_t *p_sprite_count, uint32_t *p_source_data);
 void compute_direction_table_values(uint32_t object, uint32_t *p_x_result, uint32_t *p_y_result);
-void update_boss_rider_combat(uint32_t *p_speed, uint32_t *p_facing, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_boss_rider, uint32_t *p_source_data);
-void countdown_then_spawn_riders(uint32_t *p_speed, uint32_t *p_facing, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_boss_rider, uint32_t *p_source_data);
-void spawn_riders_and_advance(uint32_t *p_speed, uint32_t *p_facing, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_boss_rider, uint32_t *p_source_data);
-void update_rider_timer_and_spawn(uint32_t *p_speed, uint32_t *p_facing, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_boss_rider, uint32_t *p_source_data);
+void update_player_rider_combat(uint32_t *p_speed, uint32_t *p_facing, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_player_rider, uint32_t *p_source_data);
+void countdown_then_spawn_riders(uint32_t *p_speed, uint32_t *p_facing, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_player_rider, uint32_t *p_source_data);
+void spawn_riders_and_advance(uint32_t *p_speed, uint32_t *p_facing, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_player_rider, uint32_t *p_source_data);
+void update_rider_timer_and_spawn(uint32_t *p_speed, uint32_t *p_facing, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_player_rider, uint32_t *p_source_data);
 void spawn_horse_rider_with_sound(uint32_t horse_rider, uint32_t *p_state_word, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
-void countdown_set_state_spawn(uint16_t sound_number, uint32_t unused_data, uint32_t *p_speed, uint32_t *p_facing, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_boss_rider, uint32_t *p_source_data);
-void countdown_clear_flags_advance(uint32_t *p_speed, uint32_t *p_facing, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_boss_rider, uint32_t *p_source_data);
-void spawn_boss_rider_with_random(uint32_t random_seed, uint32_t boss, uint32_t *p_next_state, uint32_t *p_direction_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_object_slot);
-void initialize_boss_rider_spawn(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_extra_param, uint32_t *p_source_data);
-void boss_rider_check_distance(uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_sprite_index, uint32_t *p_sprite_y, uint32_t *p_sprite_data, uint32_t *p_boss_rider, uint32_t *p_source_data);
-void update_boss_rider_attack(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
-void boss_launch_group_after_delay(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_source_data);
-void boss_charge_forward(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_followup_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_spawn_data, uint32_t *p_source_data);
-void spawn_boss_group_on_vertical_match(uint32_t boss, uint32_t *p_vertical_result, uint32_t *p_spawn_flags, uint32_t *p_spawn_data_1, uint32_t *p_spawn_data_2, uint32_t *p_spawn_data_3, uint32_t *p_source_data);
-void boss_rider_tick_step_timer(uint32_t object);
-void boss_scroll_charge(uint32_t boss, uint32_t *p_direction_flag, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
-void spawn_boss_group_range_check(uint32_t boss, uint32_t *p_vertical_result, uint32_t *p_spawn_flags, uint32_t *p_spawn_data_1, uint32_t *p_spawn_data_2, uint32_t *p_source_data);
-void boss_slide_scroll(uint32_t boss, uint32_t *p_direction_flag, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
+void countdown_set_state_spawn(uint16_t sound_number, uint32_t unused_data, uint32_t *p_speed, uint32_t *p_facing, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_player_rider, uint32_t *p_source_data);
+void countdown_clear_flags_advance(uint32_t *p_speed, uint32_t *p_facing, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_player_rider, uint32_t *p_source_data);
+void spawn_player_rider_with_random(uint32_t random_seed, uint32_t player, uint32_t *p_next_state, uint32_t *p_direction_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_object_slot);
+void initialize_player_rider_spawn(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_extra_param, uint32_t *p_source_data);
+void player_rider_check_distance(uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_sprite_index, uint32_t *p_sprite_y, uint32_t *p_sprite_data, uint32_t *p_player_rider, uint32_t *p_source_data);
+void update_player_rider_attack(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
+void player_launch_group_after_delay(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_source_data);
+void player_charge_forward(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_followup_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_spawn_data, uint32_t *p_source_data);
+void spawn_player_group_on_vertical_match(uint32_t player, uint32_t *p_vertical_result, uint32_t *p_spawn_flags, uint32_t *p_spawn_data_1, uint32_t *p_spawn_data_2, uint32_t *p_spawn_data_3, uint32_t *p_source_data);
+void player_rider_tick_step_timer(uint32_t object);
+void player_scroll_charge(uint32_t player, uint32_t *p_direction_flag, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
+void spawn_player_group_range_check(uint32_t player, uint32_t *p_vertical_result, uint32_t *p_spawn_flags, uint32_t *p_spawn_data_1, uint32_t *p_spawn_data_2, uint32_t *p_source_data);
+void player_slide_scroll(uint32_t player, uint32_t *p_direction_flag, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_source_data);
 void set_timer_on_threshold(uint32_t object);
-void update_boss_rider_phases(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_extra_param, uint32_t *p_source_data);
+void update_player_rider_phases(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_extra_param, uint32_t *p_source_data);
 void set_object_position_from_table(uint32_t object);
 void set_flag_and_run_shared_handler(uint32_t object, uint32_t *p_speed_word, uint32_t *p_sub_speed, uint32_t *p_direction, uint32_t *p_animation_state, uint32_t *p_source_data);
-void boss_rider_countdown_then_spawn(uint32_t boss, uint32_t *p_action_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data);
-void boss_rider_charge_timer(uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_sprite_index, uint32_t *p_sprite_y, uint32_t *p_sprite_data, uint32_t *p_boss_rider, uint32_t *p_source_data);
-void boss_spawn_group_while_moving(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_source_data);
+void player_rider_countdown_then_spawn(uint32_t player, uint32_t *p_action_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data);
+void player_rider_charge_timer(uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_sprite_index, uint32_t *p_sprite_y, uint32_t *p_sprite_data, uint32_t *p_player_rider, uint32_t *p_source_data);
+void player_spawn_group_while_moving(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_source_data);
 void update_object_position_from_parent(uint32_t object);
-void boss_group_spawn_when_stage_ready(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_y_position, uint32_t *p_tile_data, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_source_data);
-void boss_rider_spawn_group(uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_sprite_index, uint32_t *p_sprite_y, uint32_t *p_sprite_data, uint32_t *p_boss_rider, uint32_t *p_source_data);
-void boss_draw_scroll_layer(uint32_t boss, uint32_t *p_scroll_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_source_data);
+void player_group_spawn_when_stage_ready(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_y_position, uint32_t *p_tile_data, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_source_data);
+void player_rider_spawn_group(uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_sprite_index, uint32_t *p_sprite_y, uint32_t *p_sprite_data, uint32_t *p_player_rider, uint32_t *p_source_data);
+void player_draw_scroll_layer(uint32_t player, uint32_t *p_scroll_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_source_data);
 uint32_t apply_group_speed_with_flag(uint32_t speed, uint32_t group);
-void boss_rider_spawn_or_charge(uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_sprite_index, uint32_t *p_sprite_y, uint32_t *p_sprite_data, uint32_t *p_boss_rider, uint32_t *p_source_data);
-void boss_reset_rider_on_timer(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_source_data);
-void boss_spawn_group_and_reset_rider(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_source_data);
+void player_rider_spawn_or_charge(uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_sprite_index, uint32_t *p_sprite_y, uint32_t *p_sprite_data, uint32_t *p_player_rider, uint32_t *p_source_data);
+void player_reset_rider_on_timer(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_source_data);
+void player_spawn_group_and_reset_rider(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_source_data);
 void handle_upward_movement(uint32_t object, uint32_t *p_speed_word, uint32_t *p_sub_speed, uint32_t *p_direction, uint32_t *p_animation_state, uint32_t *p_source_data);
 void handle_downward_movement(uint32_t object, uint32_t *p_speed_word, uint32_t *p_sub_speed, uint32_t *p_direction, uint32_t *p_animation_state, uint32_t *p_source_data);
-void boss_rider_spawn_with_sound(uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_sprite_index, uint32_t *p_sprite_y, uint32_t *p_sprite_data, uint32_t *p_boss_rider, uint32_t *p_source_data);
-void boss_rider_charge_only(uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_sprite_index, uint32_t *p_sprite_y, uint32_t *p_sprite_data, uint32_t *p_boss_rider, uint32_t *p_source_data);
-void boss_incremental_group_spawn(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_source_data);
+void player_rider_spawn_with_sound(uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_sprite_index, uint32_t *p_sprite_y, uint32_t *p_sprite_data, uint32_t *p_player_rider, uint32_t *p_source_data);
+void player_rider_charge_only(uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_sprite_index, uint32_t *p_sprite_y, uint32_t *p_sprite_data, uint32_t *p_player_rider, uint32_t *p_source_data);
+void player_incremental_group_spawn(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_source_data);
 void set_object_active_flag(uint32_t object);
 void horse_rider_scroll_and_direction(uint32_t horse_rider, uint32_t *p_size_result, uint32_t *p_direction_flags, uint32_t *p_tile_offset, uint32_t *p_tile_position, uint32_t *p_tile_data);
 
@@ -1725,18 +1725,18 @@ void move_boss_part_up(uint32_t object, uint32_t *p_x_position, uint32_t *p_y_po
 uint32_t handle_boss_part_state(uint32_t return_value, uint16_t state, uint32_t object);
 uint32_t spawn_boss_part_simple(uint32_t object);
 void grow_boss_part_or_clear_slots(uint32_t object);
-void update_boss_projectiles(uint32_t count, uint32_t priority_flags, uint32_t sprite_index, uint32_t sprite_flags, uint32_t base_y, uint32_t final_y, uint32_t unused);
+void update_player_shots(uint32_t count, uint32_t priority_flags, uint32_t sprite_index, uint32_t sprite_flags, uint32_t base_y, uint32_t final_y, uint32_t unused);
 void clear_object_records(uint32_t object, uint32_t *p_pointer, uint32_t *p_count, uint32_t *p_no_parts_left);
 uint32_t check_object_bit_clear(uint32_t object);
-void load_next_boss_sprite_frame(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags);
-void load_boss_sprite_data(uint32_t boss_object, uint32_t sprite_data_source, uint32_t *p_updated_sprite_index, uint32_t *p_sprite_flags);
+void load_next_player_sprite_frame(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_sprite_flags);
+void load_player_sprite_data(uint32_t player_object, uint32_t sprite_data_source, uint32_t *p_updated_sprite_index, uint32_t *p_sprite_flags);
 uint32_t scale_object_size(uint32_t object);
-void dispatch_boss_projectile(uint32_t count, uint32_t *p_priority_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_final_y, uint32_t *p_projectile, uint32_t *p_unused);
-void update_boss_sprite_and_movement(uint32_t *p_scroll_offset, uint32_t *p_sprite_flags, uint32_t *p_updated_sprite_index, uint32_t *p_updated_speed, uint32_t *p_updated_x_velocity, uint32_t *p_updated_y_velocity, uint32_t *p_boss_object, uint32_t *p_data_pointer, uint32_t *p_tile_pattern_table, uint32_t *p_vector_table, uint32_t *p_not_finished);
-void update_boss_movement_vector(uint32_t boss_object, uint32_t *p_updated_speed, uint32_t *p_x_velocity, uint32_t *p_y_velocity, uint32_t *p_vector_table, uint32_t *p_timer_wrapped);
-void spawn_boss_projectile_by_state(uint32_t boss, uint32_t spawn_offset, uint32_t *p_speed_x, uint32_t *p_wave_state, uint32_t *p_speed_y, uint32_t *p_count, uint32_t *p_projectile, uint32_t *p_carry);
-void spawn_boss_projectile_shot(uint8_t direction, uint32_t boss, uint32_t spawn_offset, uint32_t *p_speed_x, uint32_t *p_wave_state, uint32_t *p_speed_y, uint32_t *p_count, uint32_t *p_projectile);
-void spawn_boss_projectile_child(uint8_t speed_x, uint8_t direction, uint32_t boss, uint32_t sprite_data_source, uint32_t animation_table, uint32_t *p_x_position, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_projectile);
+void dispatch_player_shot(uint32_t count, uint32_t *p_priority_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_final_y, uint32_t *p_projectile, uint32_t *p_unused);
+void update_player_shot_sprite_and_movement(uint32_t *p_scroll_offset, uint32_t *p_sprite_flags, uint32_t *p_updated_sprite_index, uint32_t *p_updated_speed, uint32_t *p_updated_x_velocity, uint32_t *p_updated_y_velocity, uint32_t *p_player_object, uint32_t *p_data_pointer, uint32_t *p_tile_pattern_table, uint32_t *p_vector_table, uint32_t *p_not_finished);
+void update_player_shot_movement_vector(uint32_t player_object, uint32_t *p_updated_speed, uint32_t *p_x_velocity, uint32_t *p_y_velocity, uint32_t *p_vector_table, uint32_t *p_timer_wrapped);
+void spawn_player_projectile_by_state(uint32_t player, uint32_t spawn_offset, uint32_t *p_speed_x, uint32_t *p_wave_state, uint32_t *p_speed_y, uint32_t *p_count, uint32_t *p_projectile, uint32_t *p_carry);
+void spawn_player_shot_with_direction(uint8_t direction, uint32_t player, uint32_t spawn_offset, uint32_t *p_speed_x, uint32_t *p_wave_state, uint32_t *p_speed_y, uint32_t *p_count, uint32_t *p_projectile);
+void spawn_player_projectile_child(uint8_t speed_x, uint8_t direction, uint32_t player, uint32_t sprite_data_source, uint32_t animation_table, uint32_t *p_x_position, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_projectile);
 void refresh_scroll_object_line(uint32_t scroll_object, uint32_t *p_scroll_flags, uint32_t *p_map_base, uint32_t *p_tile_index, uint32_t *p_tile_line, uint32_t *p_tile_position, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table);
 void find_next_object_in_memory(uint32_t *p_count, uint32_t *p_object_record, uint32_t *p_no_object_found);
 void find_next_object_in_io(uint32_t object, uint32_t *p_count, uint32_t *p_object_record);
@@ -1744,25 +1744,25 @@ uint32_t check_object_below_threshold(uint32_t object);
 void check_sprite_row_collisions(uint32_t object, uint32_t *p_scan_pointer, uint32_t *p_row_pointer, uint32_t *p_carry);
 void boss_part_scan_sprite_rows_for_collision(uint32_t object);
 void handle_scroll_layer_transition(uint32_t scroll_object, uint32_t *p_scroll_flags, uint32_t *p_map_base, uint32_t *p_tile_index, uint32_t *p_tile_line, uint32_t *p_tile_position, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table);
-void advance_boss_sprite_phase(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags);
+void advance_player_sprite_phase(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_sprite_flags);
 void update_wave_object_state(uint32_t wave_object, uint32_t *p_screen_x, uint32_t *p_scroll_flags, uint32_t *p_map_base, uint32_t *p_tile_index, uint32_t *p_tile_line, uint32_t *p_tile_position, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_carry);
-void update_boss_sprite_projectile(uint32_t projectile, uint32_t *p_scroll_x, uint32_t *p_wave_state, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_projectile_gone);
-void update_timed_boss_projectile(uint32_t projectile, uint32_t *p_scroll_x, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_sprite_position, uint32_t *p_carry);
-void update_boss_sprite_child(uint32_t projectile, uint32_t *p_scroll_x, uint32_t *p_wave_state, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_carry);
-void update_boss_projectile_position(uint32_t boss, uint32_t *p_projectile_count, uint32_t *p_tile_value, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_projectile, uint32_t *p_boss_inactive);
-void spawn_boss_projectile_on_frame_change(uint32_t boss, uint32_t *p_tile_value, uint32_t *p_sprite_flags, uint32_t *p_screen_y, uint32_t *p_offset, uint32_t *p_projectile);
-void update_boss_projectile(uint32_t boss, uint32_t *p_screen_x, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_scale_value, uint32_t *p_carry);
-void update_boss_spawn_state(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_scale_value);
-void update_scaled_boss_projectile(uint32_t boss, uint32_t *p_screen_x, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_done);
-void update_boss_projectile_screen_pos(uint32_t projectile, uint32_t *p_x_position, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_off_screen);
-void spawn_boss_horse(uint32_t group, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_spawned_object, uint32_t *p_no_free_slot);
-void spawn_boss_rider(uint32_t group, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_spawned_object);
-void spawn_boss_rider_variant(uint32_t group, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_spawned_object);
-void spawn_boss_rider_third(uint32_t group, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_spawned_object);
+void update_player_shot_sprite(uint32_t projectile, uint32_t *p_scroll_x, uint32_t *p_wave_state, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_projectile_gone);
+void update_timed_player_shot(uint32_t projectile, uint32_t *p_scroll_x, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_sprite_position, uint32_t *p_carry);
+void update_player_shot_sprite_child(uint32_t projectile, uint32_t *p_scroll_x, uint32_t *p_wave_state, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_carry);
+void update_player_projectile_position(uint32_t player, uint32_t *p_projectile_count, uint32_t *p_tile_value, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_projectile, uint32_t *p_player_inactive);
+void spawn_player_projectile_on_frame_change(uint32_t player, uint32_t *p_tile_value, uint32_t *p_sprite_flags, uint32_t *p_screen_y, uint32_t *p_offset, uint32_t *p_projectile);
+void update_player_projectile(uint32_t player, uint32_t *p_screen_x, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_scale_value, uint32_t *p_carry);
+void update_player_spawn_state(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_scale_value);
+void update_scaled_player_shot(uint32_t player, uint32_t *p_screen_x, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_done);
+void update_player_projectile_screen_pos(uint32_t projectile, uint32_t *p_x_position, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_off_screen);
+void spawn_player_horse(uint32_t group, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_spawned_object, uint32_t *p_no_free_slot);
+void spawn_player_rider(uint32_t group, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_spawned_object);
+void spawn_player_rider_variant(uint32_t group, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_spawned_object);
+void spawn_player_rider_third(uint32_t group, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_spawned_object);
 void clear_or_flag_group_slot(uint32_t group);
 void check_group_slot_state(uint32_t group, uint32_t *p_count, uint32_t *p_carry);
-void spawn_boss_attack_variant(uint32_t boss_object, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_slot_count);
-void spawn_boss_variant_sprite(uint32_t source_object, uint32_t target_object, uint32_t *p_sprite_index, uint32_t *p_sprite_flags);
+void spawn_player_attack_variant(uint32_t player_object, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_slot_count);
+void spawn_player_variant_sprite(uint32_t source_object, uint32_t target_object, uint32_t *p_sprite_index, uint32_t *p_sprite_flags);
 
 /* bosses/richard_rose.c: Sir Richard Rose, the last boss */
 uint32_t dispatch_richard_rose_state(uint32_t return_value, uint16_t state_index, uint32_t boss);
@@ -1797,60 +1797,60 @@ void empty_stub_handler(void);
 uint32_t dispatch_object_spawn_command(uint32_t result, uint16_t command, uint32_t table);
 uint32_t spawn_type_minus_83(uint32_t table);
 void reset_enemy_slot_table(uint32_t table);
-void boss_spawn_on_clear(uint32_t boss, uint32_t *p_sprite_flags, uint32_t *p_animation_link, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_flags_2, uint32_t *p_source_data, uint32_t *p_source_data_2);
-void check_boss_spawn_ready(uint32_t boss, uint32_t *p_action_flags, uint32_t *p_sprite_flags, uint32_t *p_y_position, uint32_t *p_sprite_word, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
-void reset_boss_after_spawn(uint32_t boss, uint32_t *p_action_flags, uint32_t *p_sprite_flags, uint32_t *p_y_position, uint32_t *p_sprite_word, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
-void init_boss_from_spawn_params(uint32_t boss, uint32_t *p_action_type, uint32_t *p_sprite_word, uint32_t *p_y_position, uint32_t *p_sprite_flags, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
+void player_spawn_on_clear(uint32_t player, uint32_t *p_sprite_flags, uint32_t *p_animation_link, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_flags_2, uint32_t *p_source_data, uint32_t *p_source_data_2);
+void check_player_spawn_ready(uint32_t player, uint32_t *p_action_flags, uint32_t *p_sprite_flags, uint32_t *p_y_position, uint32_t *p_sprite_word, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
+void reset_player_after_spawn(uint32_t player, uint32_t *p_action_flags, uint32_t *p_sprite_flags, uint32_t *p_y_position, uint32_t *p_sprite_word, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
+void init_player_from_spawn_params(uint32_t player, uint32_t *p_action_type, uint32_t *p_sprite_word, uint32_t *p_y_position, uint32_t *p_sprite_flags, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2);
 void set_horse_y_from_stage_table(uint32_t object);
-void decrement_boss_timer_and_tick(uint32_t boss, uint32_t *p_timer, uint32_t *p_sprite_flags, uint32_t *p_y_position, uint32_t *p_sprite_word, uint32_t *p_unused_data, uint32_t *p_unused_data_a3, uint32_t *p_source_data, uint32_t *p_source_data_2);
+void decrement_player_timer_and_tick(uint32_t player, uint32_t *p_timer, uint32_t *p_sprite_flags, uint32_t *p_y_position, uint32_t *p_sprite_word, uint32_t *p_unused_data, uint32_t *p_unused_data_a3, uint32_t *p_source_data, uint32_t *p_source_data_2);
 void horse_rider_leave_mount(uint32_t horse_rider, uint32_t *p_dismount_type, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_table, uint32_t *p_sprite_data, uint32_t *p_sound_handle);
 void run_horse_rider_state_step(uint32_t *p_action_word, uint32_t *p_sprite_count, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_closest_distance, uint32_t *p_source_data_2, uint32_t *p_horse_rider, uint32_t *p_source_data, uint32_t *p_object_slot);
 void handle_horse_rider_frame(uint32_t horse_rider, uint32_t *p_facing_direction, uint32_t *p_action_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_pointer, uint32_t *p_carry);
 uint32_t horse_rider_set_mount_anim(uint32_t horse_rider);
 uint32_t reset_horse_anim_state(uint32_t object);
 void clamp_horse_anim_frame(uint8_t frame, uint32_t object);
-void spawn_boss_group_with_sprite_data(uint32_t boss, uint32_t *p_sprite_data, uint32_t *p_sprite_flags, uint32_t *p_count_out, uint32_t *p_sprite_attributes, uint32_t *p_count_3_2, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
+void spawn_player_group_with_sprite_data(uint32_t player, uint32_t *p_sprite_data, uint32_t *p_sprite_flags, uint32_t *p_count_out, uint32_t *p_sprite_attributes, uint32_t *p_count_3_2, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
 void horse_rider_update_state(uint32_t horse_rider, uint32_t *p_direction_flags, uint32_t *p_state_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_flags, uint32_t *p_sprite_count, uint32_t *p_source_data, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry_flag, uint32_t *p_carry);
 uint32_t horse_rider_reset_after_mount(uint32_t horse_rider);
-void spawn_boss_group_alt_sprite(uint32_t boss, uint32_t *p_sprite_data, uint32_t *p_sprite_flags, uint32_t *p_count_out, uint32_t *p_sprite_attributes, uint32_t *p_count_3_2, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
-void boss_turn_and_charge(uint32_t boss, uint32_t *p_frame_index, uint32_t *p_animation_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
-void boss_load_sprites_or_spawn(uint32_t boss, uint32_t *p_direction, uint32_t *p_flags, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_sprite_data, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_sprite_table, uint32_t *p_source_data, uint32_t *p_source_data_2);
-void load_boss_sprites_set_state(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
-void spawn_boss_group_6e_phase(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
-void spawn_boss_group_6e_direction(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
-void boss_spawn_group_6e(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
-void spawn_boss_group_6a_phase(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
-void spawn_boss_group_6a_direction(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
-void boss_spawn_group_6a(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
-void spawn_boss_group_72_phase(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
-void spawn_boss_phase_group(uint32_t boss, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_sprite_data, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_spawn_offset);
-void boss_spawn_group_72(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void spawn_player_group_alt_sprite(uint32_t player, uint32_t *p_sprite_data, uint32_t *p_sprite_flags, uint32_t *p_count_out, uint32_t *p_sprite_attributes, uint32_t *p_count_3_2, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
+void player_turn_and_charge(uint32_t player, uint32_t *p_frame_index, uint32_t *p_animation_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
+void player_load_sprites_or_spawn(uint32_t player, uint32_t *p_direction, uint32_t *p_flags, uint32_t *p_sprite_count, uint32_t *p_sprite_attributes, uint32_t *p_sprite_data, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_sprite_table, uint32_t *p_source_data, uint32_t *p_source_data_2);
+void load_player_sprites_set_state(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void spawn_player_group_6e_phase(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void spawn_player_group_6e_direction(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void player_spawn_group_6e(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void spawn_player_group_6a_phase(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void spawn_player_group_6a_direction(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void player_spawn_group_6a(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void spawn_player_group_72_phase(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
+void spawn_player_phase_group(uint32_t player, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_sprite_data, uint32_t *p_active_flag, uint32_t *p_object_slot, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_spawn_offset);
+void player_spawn_group_72(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_sprite_count, uint32_t *p_count, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot);
 void horse_rider_tick_if_dismounted(uint32_t horse_rider, uint32_t *p_state_byte, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_count, uint32_t *p_source_data, uint32_t *p_sprite_table, uint32_t *p_sprite_data, uint32_t *p_source_data_2, uint32_t *p_carry_flag, uint32_t *p_carry);
 void horse_rider_restore_ride_state_and_update(uint32_t horse_rider, uint32_t *p_state_byte, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_count, uint32_t *p_source_data, uint32_t *p_sprite_table, uint32_t *p_sprite_data, uint32_t *p_source_data_2, uint32_t *p_carry_flag, uint32_t *p_carry);
 void set_script_pointer_from_index(uint32_t object);
 uint32_t check_facing_and_stop_x_speed(uint8_t expected_direction, uint32_t direction, uint32_t object);
-void spawn_boss_group_from_direction(uint32_t boss, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data_2);
-void spawn_boss_group_wrap_direction(uint32_t boss, uint32_t *p_direction, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data_2);
-void spawn_boss_group_with_wraparound(uint32_t boss, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data_2);
+void spawn_player_group_from_direction(uint32_t player, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data_2);
+void spawn_player_group_wrap_direction(uint32_t player, uint32_t *p_direction, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data_2);
+void spawn_player_group_with_wraparound(uint32_t player, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_source_data_2);
 void draw_scroll_or_find_sprite(uint32_t scroll_object, uint32_t *p_tile_index, uint32_t *p_tile_offset, uint32_t *p_scroll_offset, uint32_t *p_tile_position, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_result_carry, uint32_t *p_carry);
-void boss_projectile_and_vertical_step(uint16_t direction, uint32_t boss, uint32_t *p_vertical_speed, uint32_t *p_attack_timer, uint32_t *p_sprite_flags, uint32_t *p_sound_data, uint32_t *p_source_data_2, uint32_t *p_carry);
-void boss_countdown_spawn_projectile(uint32_t boss, uint32_t *p_sprite_flags, uint32_t *p_sprite_priority, uint32_t *p_sound_number, uint32_t *p_sound_data);
+void player_projectile_and_vertical_step(uint16_t direction, uint32_t player, uint32_t *p_vertical_speed, uint32_t *p_attack_timer, uint32_t *p_sprite_flags, uint32_t *p_sound_data, uint32_t *p_source_data_2, uint32_t *p_carry);
+void player_countdown_spawn_projectile(uint32_t player, uint32_t *p_sprite_flags, uint32_t *p_sprite_priority, uint32_t *p_sound_number, uint32_t *p_sound_data);
 uint32_t advance_sprite_scroll(uint32_t object);
 uint32_t apply_scroll_speed_offset(uint32_t object);
-void spawn_boss_group_with_phase_data(uint32_t boss, uint32_t *p_sprite_data, uint32_t *p_sprite_flags, uint32_t *p_count_out, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
+void spawn_player_group_with_phase_data(uint32_t player, uint32_t *p_sprite_data, uint32_t *p_sprite_flags, uint32_t *p_count_out, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_source_data_2, uint32_t *p_carry);
 void set_sprite_flip_priority(uint16_t flags, uint32_t object);
-void boss_enter_right(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
-void boss_reappear_setup_group(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
-void boss_spawn_riders_if_ready(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
-void boss_spawn_riders_with_flags(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
-void set_direction_two_and_spawn(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
-void set_facing_left_and_spawn(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
-void clear_state_and_spawn_riders(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
-void spawn_riders_with_direction_check(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
-void boss_spawn_rider_group(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
-void set_direction_three_and_spawn(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
-void set_facing_right_and_spawn(uint32_t boss, uint32_t *p_spawn_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
-void boss_face_right_reappear(uint32_t boss, uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
+void player_enter_right(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
+void player_reappear_setup_group(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
+void player_spawn_riders_if_ready(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_animation_link, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_count_3, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_source_data_2, uint32_t *p_object_slot, uint32_t *p_carry);
+void player_spawn_riders_with_flags(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
+void set_direction_two_and_spawn(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
+void set_facing_left_and_spawn(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
+void clear_state_and_spawn_riders(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
+void spawn_riders_with_direction_check(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
+void player_spawn_rider_group(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
+void set_direction_three_and_spawn(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
+void set_facing_right_and_spawn(uint32_t player, uint32_t *p_spawn_flags, uint32_t *p_sprite_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_count, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
+void player_face_right_reappear(uint32_t player, uint32_t *p_x_position, uint32_t *p_y_position, uint32_t *p_spawn_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_attributes, uint32_t *p_active_flag, uint32_t *p_source_data, uint32_t *p_object_slot, uint32_t *p_carry_data, uint32_t *p_carry);
 void clear_object_walk_counter(uint32_t object);
 void update_boss_wave_state(uint32_t *p_wave_entity, uint32_t *p_spawn_delay, uint32_t *p_speed_x, uint32_t *p_speed_y, uint32_t *p_wave_table);
 void spawn_boss_wave_group(uint32_t *p_wave_entity, uint32_t *p_spawn_data, uint32_t *p_speed_x, uint32_t *p_speed_y, uint32_t *p_table_address);
@@ -2573,6 +2573,7 @@ void tick_group_hit_flash_timer(uint32_t entity, uint32_t *p_count, uint32_t *p_
 void check_group_hit_flash_phase(uint32_t entity, uint32_t *p_spawn_ready, uint32_t *p_spawn_index, uint32_t *p_spawn_flags);
 void set_entity_second_flash_colour(uint8_t enabled, uint32_t entity);
 void process_entity_hit(uint32_t entity);
+void CONSOLE_ORIGINAL(process_entity_hit)(uint32_t entity);
 void take_three_health_then_die_or_play_hurt_reaction(uint32_t entity);
 void play_hit_sound_and_flash_entity(uint32_t entity);
 void reset_entity_and_enqueue(uint32_t entity);
@@ -2699,6 +2700,7 @@ void advance_wave_spawner(uint32_t wave_controller, uint32_t *p_sub_state, uint3
 void spawn_wave_forward(uint32_t enemy_table, uint32_t wave_record, uint32_t *p_enemy_count, uint32_t *p_speed_x, uint32_t *p_speed_y, uint32_t *p_speed_z, uint32_t *p_wave_index, uint32_t *p_object_end, uint32_t *p_last_object, uint32_t *p_wave_spawned);
 void spawn_wave_backward(uint32_t base, uint32_t wave_data, uint32_t *p_count, uint32_t *p_fill_word_first, uint32_t *p_fill_word_second, uint32_t *p_fill_word_third, uint32_t *p_fill_word_fourth, uint32_t *p_object_pointer, uint32_t *p_table_address, uint32_t *p_spawned);
 void update_wave_entity(uint32_t entity, uint32_t *p_timer_count, uint32_t *p_spawn_ready, uint32_t *p_spawn_index, uint32_t *p_sub_entity_flags);
+void CONSOLE_ORIGINAL(update_wave_entity)(uint32_t entity, uint32_t *p_timer_count, uint32_t *p_spawn_ready, uint32_t *p_spawn_index, uint32_t *p_sub_entity_flags);
 void check_enemy_ground_collision(uint16_t x_position, uint32_t tile_number, uint32_t enemy, uint32_t *p_collision_tile, uint32_t *p_y_distance, uint32_t *p_y_position, uint32_t *p_target_slot);
 uint32_t check_vertical_proximity_with_timer(uint32_t vertical_distance, uint32_t object);
 uint32_t check_vertical_proximity_entry(uint32_t vertical_distance, uint32_t object);
@@ -2926,7 +2928,7 @@ uint32_t spawn_part_group_40(uint32_t object);
 void stop_speed_if_flag_set(uint32_t object);
 uint32_t run_group_script_step(uint32_t result, uint16_t script_step, uint32_t group);
 uint32_t spawn_part_group_470(uint32_t object);
-void store_object_and_advance_timer(uint32_t object);
+void store_player_carrier_object(uint32_t object);
 void match_type_and_stop_movement(uint32_t object);
 void set_object_frame_timer(uint32_t object);
 void play_action_sound_and_clear_motion(uint32_t object);
@@ -3025,17 +3027,17 @@ void check_heavy_explosion_hit(uint16_t x_position, uint32_t tile_number, uint32
 void check_explosion_hit_enemy_heavy(uint16_t x_position, uint16_t y_position, uint32_t tile_number, uint32_t enemy, uint32_t *p_collision_tile, uint32_t *p_collision_distance, uint32_t *p_result_y_position, uint32_t *p_target_slot);
 void check_enemy_foot_ground(uint16_t new_x, uint16_t new_y, uint16_t old_x, uint32_t tile_number, uint32_t enemy, uint32_t *p_tile, uint32_t *p_distance, uint32_t *p_final_y, uint32_t *p_target_slot);
 void check_enemy_body_hit(uint16_t x, uint16_t y, uint32_t tile_number, uint32_t enemy, uint32_t *p_tile, uint32_t *p_distance, uint32_t *p_final_y, uint32_t *p_target_slot);
-void clear_boss_projectile_type_a(uint32_t object);
-void clear_boss_projectile_type_b(uint32_t object);
-void spawn_boss_projectile_attack(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_projectile);
-void spawn_boss_projectile_type_a(uint32_t boss, uint32_t *p_tile_value, uint32_t *p_sprite_flags, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_offset, uint32_t *p_projectile);
-void spawn_boss_projectile_type_b(uint32_t boss, uint32_t *p_tile_value, uint32_t *p_sprite_flags, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_offset, uint32_t *p_projectile);
-void position_boss_projectile_relative(uint32_t boss, uint32_t sprite_data, uint32_t projectile, uint32_t *p_sprite_index, uint32_t *p_sprite_flags);
-void spawn_boss_projectile(uint16_t x_high_byte, uint16_t y_high_byte, uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_projectile_slot);
-void spawn_boss_projectile_type2(uint16_t x_high_byte, uint16_t y_high_byte, uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_projectile_slot);
-void find_free_boss_part_slot(uint32_t group, uint32_t *p_count, uint32_t *p_found_slot, uint32_t *p_no_free_slot);
-void spawn_boss_explosion(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_explosion_slot);
-void spawn_boss_projectile_slot(uint32_t boss_object, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_projectile_slot, uint32_t *p_no_free_slot);
+void clear_player_shot_type_a(uint32_t object);
+void clear_player_shot_type_b(uint32_t object);
+void spawn_player_projectile_attack(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_projectile);
+void spawn_player_shot_type_a(uint32_t player, uint32_t *p_tile_value, uint32_t *p_sprite_flags, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_offset, uint32_t *p_projectile);
+void spawn_player_shot_type_b(uint32_t player, uint32_t *p_tile_value, uint32_t *p_sprite_flags, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_offset, uint32_t *p_projectile);
+void position_player_shot_relative(uint32_t player, uint32_t sprite_data, uint32_t projectile, uint32_t *p_sprite_index, uint32_t *p_sprite_flags);
+void spawn_player_projectile(uint16_t x_high_byte, uint16_t y_high_byte, uint32_t player, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_projectile_slot);
+void spawn_player_projectile_type2(uint16_t x_high_byte, uint16_t y_high_byte, uint32_t player, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_projectile_slot);
+void find_free_player_part_slot(uint32_t group, uint32_t *p_count, uint32_t *p_found_slot, uint32_t *p_no_free_slot);
+void spawn_player_explosion(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_explosion_slot);
+void spawn_player_projectile_slot(uint32_t player_object, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_projectile_slot, uint32_t *p_no_free_slot);
 
 /* objects/types.c: the objects' kinds and their handlers */
 uint32_t dispatch_horse_rider_state(uint32_t sound_number, uint16_t state, uint32_t object);
@@ -4352,7 +4354,7 @@ void update_vertical_camera_scroll(uint32_t *p_scroll_position, uint32_t *p_vert
 void get_vertical_camera_speed(uint32_t speed_factor, uint8_t snap_flag, uint32_t *p_x_speed, uint32_t *p_y_speed);
 void load_stage_scroll_sprite(uint32_t object, uint32_t *p_scroll_flags, uint32_t *p_map_base, uint32_t *p_tile_index, uint32_t *p_tile_line, uint32_t *p_tile_position, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_carry);
 uint32_t reset_object_counters(uint32_t object);
-void clear_boss_records_on_end(uint32_t boss_object, uint32_t *p_updated_pointer, uint32_t *p_updated_count, uint32_t *p_not_ended);
+void clear_player_shot_records_on_end(uint32_t player_object, uint32_t *p_updated_pointer, uint32_t *p_updated_count, uint32_t *p_not_ended);
 void update_scroll_object_position(uint32_t object, uint32_t *p_count, uint32_t *p_carry);
 void update_stage_scroll_sprite(uint32_t object, uint32_t *p_speed_flags, uint32_t *p_scroll_flags, uint32_t *p_map_base, uint32_t *p_tile_index, uint32_t *p_tile_line, uint32_t *p_tile_position, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table, uint32_t *p_carry);
 void fetch_scroll_layer_line(uint32_t scroll_object, uint32_t *p_scroll_flags, uint32_t *p_map_base, uint32_t *p_tile_index, uint32_t *p_scroll_offset, uint32_t *p_tile_data, uint32_t *p_tile_data_table, uint32_t *p_tile_pattern_table);
@@ -4639,7 +4641,7 @@ void write_indexed_text_entry_to_tile_layer(uint16_t tile_index);
 void return_to_caller_by_indirect_jump(void);
 
 /* system/sound_editor.c: a sound and text editor left in the program: its scripts, font and entries */
-void advance_wave_from_index(uint8_t wave_index);
+void queue_game_options_cursor_jobs(uint8_t wave_index);
 void advance_wave_from_table(uint8_t index, uint32_t wave_table);
 void run_coin_options_page(void);
 void start_coin_options_page(void);
@@ -4784,7 +4786,7 @@ void draw_extra_life_line(uint8_t colour, uint8_t mode, uint32_t destination);
 uint32_t write_digits_blank_leading_zeros(uint8_t colour, uint32_t destination, uint32_t source);
 void draw_difficulty_line(uint8_t colour, uint16_t char_index, uint32_t destination);
 void skip_cabinet_type_value(void);
-void decode_font_character_by_index(uint8_t colour, uint16_t char_index, uint32_t destination);
+void unused_draw_cabinet_type_text(uint8_t colour, uint16_t char_index, uint32_t destination);
 void draw_screen_flip_value(uint8_t colour, uint8_t mode, uint32_t destination);
 void draw_sound_output_value(uint8_t colour, uint8_t alternate, uint32_t destination);
 void draw_attract_sound_value(uint8_t colour, uint8_t alternate, uint32_t destination);
@@ -5061,10 +5063,10 @@ void start_camera_axis_move(uint32_t axis_config);
 void set_camera_axis_table(uint8_t axis_and_sign, uint32_t register_address);
 void skip_camera_command(void);
 void stop_camera(void);
-void wake_riding_boss(void);
+void request_dismount_line_up(void);
 void set_go_prompt_ready(void);
 void update_scroll_layer_params(void);
-void request_boss_duel(void);
+void request_horse_dismount(void);
 void set_boss_active(void);
 void set_layer_scroll_high_flags(void);
 void clear_layer_a_high_flag_and_layer_b_low_flags(void);
@@ -5108,6 +5110,7 @@ void draw_large_glyph_text_with_priority_and_sections(uint8_t priority, uint32_t
 void clear_large_glyph_text_with_sections(uint32_t tile_ram, uint32_t text_data);
 void compute_layer_movement(void);
 void resolve_all_sprite_overlaps(void);
+void CONSOLE_ORIGINAL(resolve_all_sprite_overlaps)(void);
 void resolve_sprite_overlaps(void);
 void resolve_object_player_contact(uint32_t sprite, uint32_t related_sprite);
 void note_player_contact(uint8_t priority, uint32_t sprite, uint32_t sprite_ram);

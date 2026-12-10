@@ -89,7 +89,7 @@ void play_stage_music(void)
 	sound_number = stage_number;
 	if (game_on != 0u)
 	{
-		stage_music_number = TABLE16(data_00502e, (uint32_t)(int16_t)((uint32_t)(int8_t)sound_number << 1));
+		stage_music_number = TABLE16(stage_music_number_pairs, (uint32_t)(int16_t)((uint32_t)(int8_t)sound_number << 1));
 		stage_music = stage_music_number;
 		queue_or_play_sound(stage_music_number, 0u);
 		return;
@@ -447,7 +447,7 @@ void init_character_select_scene(void)
 
 	sound_byte = 0x98u;
 	queue_or_play_sound(sound_byte, 0u);
-	table_pointer = data_05df9a_ADDRESS;
+	table_pointer = character_select_display_list_ADDRESS;
 	fill_sprite_row_normal(table_pointer);
 	bonus_stage_timer = 0x4B0;
 	PLAYER_CHARACTER(PLAYER_CHARACTER_ADDRESS(0))->character = 0u;
@@ -471,7 +471,7 @@ void init_character_select_scene(void)
 		sprite_priority++;
 	} while (sprite_priority < 0x80u);
 	sprite_row_base = 0x180000u;
-	source_data = data_05d24c_ADDRESS;
+	source_data = character_select_portrait_sprite_offsets_ADDRESS;
 	source_offset = 0x94u;
 	x_position = 0x68u;
 	count = 3u;
@@ -545,7 +545,7 @@ void update_character_select_cursor(uint16_t map_index, uint8_t check_match, uin
 		selected_character = PLAYER_CHARACTER(direction_byte)->character & 3u;
 		y_position = (uint16_t)(selected_character * 0x48u + 0x94u);
 		x_position = 0xB4u;
-		source_data = data_05d25c_ADDRESS + (uint16_t)(map_index << 4) + (uint16_t)(selected_character << 2);
+		source_data = character_select_cursor_sprite_data_ADDRESS + (uint16_t)(map_index << 4) + (uint16_t)(selected_character << 2);
 		write_sprite_entry(y_position, x_position, source_data, sprite_ram);
 		refresh_character_select_sprites();
 		return;
@@ -570,12 +570,12 @@ void update_character_select_cursor(uint16_t map_index, uint8_t check_match, uin
 		selected_character = PLAYER_CHARACTER(direction_byte)->character & 3u;
 		y_position = (uint16_t)(selected_character * 0x48u + 0x94u);
 		x_position = 0xB4u;
-		source_data = data_05d25c_ADDRESS + (uint16_t)(map_index << 4) + (uint16_t)(selected_character << 2);
+		source_data = character_select_cursor_sprite_data_ADDRESS + (uint16_t)(map_index << 4) + (uint16_t)(selected_character << 2);
 		write_sprite_entry(y_position, x_position, source_data, sprite_ram);
 		refresh_character_select_sprites();
 		return;
 	}
-	sound_byte = data_05d1ec[PLAYER_CHARACTER(direction_byte)->character];
+	sound_byte = character_select_confirm_sounds[PLAYER_CHARACTER(direction_byte)->character];
 	queue_or_play_sound(sound_byte, sprite_ram);
 	object = 0x180000u + (int16_t)(PLAYER_CHARACTER(direction_byte)->character << 8);
 	OBJECT(object)->contact_mask |= 0x80u;
@@ -639,7 +639,7 @@ void refresh_character_select_sprites(void)
 	seconds_left = 0x3Cu == 0u ? seconds_left : seconds_left / 0x3Cu;
 	if (0x3Cu == 0u)
 		halt_forever();
-	digit_font_source_cursor = TABLE32(data_05dfe2, (uint32_t)(int16_t)(seconds_left << 2));
+	digit_font_source_cursor = TABLE32(character_select_countdown_digits, (uint32_t)(int16_t)(seconds_left << 2));
 	digit_font_write_cursor = mem_read32(digit_font_source_cursor);
 	digit_pattern_byte = digit_font_write_cursor;
 	digit_font_write_cursor++;

@@ -1357,7 +1357,7 @@ void load_layer_background(uint32_t object, uint32_t *p_column_count, uint32_t *
 	tile_offset = 0xA0u;
 	tile_index = (uint16_t)(0xFFD0u + OBJECT(object)->x);
 	load_map_block_tiles_and_attributes(tile_offset, source_pointer, &ignored, &ignored_2, &ignored_3, &ignored_4, &tile_index, &ignored_5);
-	source_pointer = data_02574e_ADDRESS;
+	source_pointer = layer_background_map_block_ADDRESS;
 	tile_offset = 0x80u;
 	tile_index = (uint16_t)(0xFFF0u + OBJECT(object)->x);
 	load_map_block_tiles_and_attributes(tile_offset, source_pointer, &ignored, &ignored_2, &ignored_3, &ignored_4, &tile_index, &ignored_5);
@@ -1390,7 +1390,7 @@ void load_stage_map_blocks(uint32_t object, uint32_t *p_column_count, uint32_t *
 	tile_offset = 0xA0u;
 	tile_index = (uint16_t)(0xFFD0u + OBJECT(object)->x);
 	load_map_block_tiles_and_attributes(tile_offset, source_pointer, &ignored, &ignored_2, &ignored_3, &ignored_4, &tile_index, &ignored_5);
-	source_pointer = data_02580c_ADDRESS;
+	source_pointer = stage_map_block_data_ADDRESS;
 	tile_offset = 0x80u;
 	tile_index = (uint16_t)(0xFFF0u + OBJECT(object)->x);
 	load_map_block_tiles_and_attributes(tile_offset, source_pointer, &ignored, &ignored_2, &ignored_3, &ignored_4, &tile_index, &ignored_5);
@@ -1438,7 +1438,7 @@ uint32_t part_scenery_step_handler(uint32_t result, uint16_t step, uint32_t obje
 		clear_enemy_position_if_hidden(object);
 		break;
 	}
-	bounds = box_01449e_ADDRESS;
+	bounds = spawn_group_bounds_box_ADDRESS;
 	check_group_bounds(object, bounds);
 	return result;
 }
@@ -1458,7 +1458,7 @@ uint32_t type_minus_97_step_handler(uint32_t result, uint16_t step, uint32_t obj
 		clear_enemy_position_if_hidden(object);
 		break;
 	}
-	bounds = box_01449e_ADDRESS;
+	bounds = spawn_group_bounds_box_ADDRESS;
 	check_group_bounds(object, bounds);
 	return result;
 }
@@ -2240,7 +2240,7 @@ void dispatch_scenery_state_table(uint32_t tile_number, uint16_t state, uint32_t
 		update_scenery_scroll_state(object);
 		break;
 	}
-	bounds = box_025e2c_ADDRESS;
+	bounds = scenery_state_bounds_box_ADDRESS;
 	check_group_bounds(object, bounds);
 }
 

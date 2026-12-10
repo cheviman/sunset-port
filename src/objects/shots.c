@@ -551,9 +551,9 @@ void check_enemy_body_hit(uint16_t x, uint16_t y, uint32_t tile_number, uint32_t
 	*p_final_y = (*p_final_y & 0xFFFF0000u) | (final_y & 0xFFFFu);
 }
 
-/* Disables the object five slots on (offset 0x280) from the boss when it holds part_animation 6 and is
+/* Disables the object five slots on (offset 0x280) from the player when it holds part_animation 6 and is
    active: its part_animation, flags and contact_mask are cleared. */
-void clear_boss_projectile_type_a(uint32_t object)
+void clear_player_shot_type_a(uint32_t object)
 {
 	uint32_t object_2 = 0;
 
@@ -569,9 +569,9 @@ void clear_boss_projectile_type_a(uint32_t object)
 	}
 }
 
-/* Disables the object three slots on (offset 0x180) from the boss when it holds part_animation 8 and is
-   active: its part_animation, flags and contact_mask are cleared. */
-void clear_boss_projectile_type_b(uint32_t object)
+/* Disables the object three slots on (offset 0x180) from the player when it holds part_animation 8 and
+   is active: its part_animation, flags and contact_mask are cleared. */
+void clear_player_shot_type_b(uint32_t object)
 {
 	uint32_t object_2 = 0;
 
@@ -584,23 +584,23 @@ void clear_boss_projectile_type_b(uint32_t object)
 	}
 }
 
-/* Finds a free slot in the boss's projectile group, loads sprite data into it, positions it relative to
-   the boss with a directional offset, and initialises its state as a new projectile. */
-void spawn_boss_projectile_attack(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_projectile)
+/* Finds a free slot in the player's projectile group, loads sprite data into it, positions it relative
+   to the player with a directional offset, and initialises its state as a new projectile. */
+void spawn_player_projectile_attack(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_projectile)
 {
 	uint32_t no_free_slot = 0;
 	uint16_t facing_offset = 0, x = 0, y = 0;
-	uint32_t boss_object = 0, object = 0, sprite_data_source = 0;
+	uint32_t object = 0, player_object = 0, sprite_data_source = 0;
 	uint32_t stack = 0;
 
-	find_free_boss_part_slot(boss, p_count, p_projectile, &no_free_slot);
+	find_free_player_part_slot(player, p_count, p_projectile, &no_free_slot);
 	if (no_free_slot == 0u)
 	{
 		clear_object_block(*p_projectile);
-		stack = boss;
-		boss_object = *p_projectile;
+		stack = player;
+		player_object = *p_projectile;
 		sprite_data_source = sprite_stream_0674da_ADDRESS;
-		load_boss_sprite_data(boss_object, sprite_data_source, p_sprite_index, p_sprite_flags);
+		load_player_sprite_data(player_object, sprite_data_source, p_sprite_index, p_sprite_flags);
 		object = stack;
 		x = OBJECT(object)->x;
 		y = OBJECT(object)->y;
@@ -622,67 +622,67 @@ void spawn_boss_projectile_attack(uint32_t boss, uint32_t *p_sprite_index, uint3
 	}
 }
 
-/* When the boss state is below six, clears a projectile slot, checks the screen boundary, and positions
-   a boss projectile relative to the boss. */
-void spawn_boss_projectile_type_a(uint32_t boss, uint32_t *p_tile_value, uint32_t *p_sprite_flags, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_offset, uint32_t *p_projectile)
+/* When the player state is below six, clears a projectile slot, checks the screen boundary, and
+   positions a player projectile relative to the player. */
+void spawn_player_shot_type_a(uint32_t player, uint32_t *p_tile_value, uint32_t *p_sprite_flags, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_offset, uint32_t *p_projectile)
 {
 	uint32_t screen_y = *p_screen_y;
 	uint32_t offset = *p_offset;
 	uint32_t inside_zone = 0;
 	uint32_t sprite_data = 0;
 
-	if (OBJECT(boss)->parts < 6u)
+	if (OBJECT(player)->parts < 6u)
 	{
-		*p_projectile = boss + 0x280u;
+		*p_projectile = player + 0x280u;
 		clear_object_block(*p_projectile);
 		OBJECT(*p_projectile)->sprite_zoom_y = 0x40u;
 		OBJECT(*p_projectile)->sprite_zoom_x = 0x40u;
 		OBJECT(*p_projectile)->part_animation = 6u;
 		screen_y = 0u;
 		fetch_x_offset_0_7 = 0u;
-		offset = OBJECT(boss + 0x80u)->tile_position;
-		check_screen_boundary(boss, p_tile_value, p_threshold, &screen_y, &offset, &inside_zone);
+		offset = OBJECT(player + 0x80u)->tile_position;
+		check_screen_boundary(player, p_tile_value, p_threshold, &screen_y, &offset, &inside_zone);
 		probe_tile_number_8_15 = *p_tile_value;
 		if (inside_zone)
 		{
 			*p_tile_value = (*p_tile_value & ~0xFF00u) | (probe_tile_number_8_15 & 0xFF00u);
-			OBJECT(boss + 0x80u)->box_offset_y = *p_tile_value;
-			OBJECT(boss)->terrain_flags = *p_tile_value;
+			OBJECT(player + 0x80u)->box_offset_y = *p_tile_value;
+			OBJECT(player)->terrain_flags = *p_tile_value;
 			OBJECT(*p_projectile)->link &= 0xFFFFu;
 			OBJECT(*p_projectile)->link = (OBJECT(*p_projectile)->link & 0xFFFF0000u) | 0x18u;
 			sprite_data = sprite_stream_0678a8_ADDRESS;
-			position_boss_projectile_relative(boss, sprite_data, *p_projectile, p_tile_value, p_sprite_flags);
+			position_player_shot_relative(player, sprite_data, *p_projectile, p_tile_value, p_sprite_flags);
 		}
 		else
 		{
 			OBJECT(*p_projectile)->link = (OBJECT(*p_projectile)->link & 0xFFFFu) | 0x280000u;
 			OBJECT(*p_projectile)->link = (OBJECT(*p_projectile)->link & 0xFFFF0000u) | 0x18u;
 			sprite_data = sprite_stream_0676cc_ADDRESS;
-			position_boss_projectile_relative(boss, sprite_data, *p_projectile, p_tile_value, p_sprite_flags);
+			position_player_shot_relative(player, sprite_data, *p_projectile, p_tile_value, p_sprite_flags);
 		}
 	}
 	*p_screen_y = (*p_screen_y & 0xFFFF0000u) | (screen_y & 0xFFFFu);
 	*p_offset = (*p_offset & 0xFFFF0000u) | (offset & 0xFFFFu);
 }
 
-/* When the boss state is below four, clears a projectile slot with larger dimensions, checks the screen
-   boundary, and positions a boss projectile relative to the boss. */
-void spawn_boss_projectile_type_b(uint32_t boss, uint32_t *p_tile_value, uint32_t *p_sprite_flags, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_offset, uint32_t *p_projectile)
+/* When the player state is below four, clears a projectile slot with larger dimensions, checks the
+   screen boundary, and positions a player projectile relative to the player. */
+void spawn_player_shot_type_b(uint32_t player, uint32_t *p_tile_value, uint32_t *p_sprite_flags, uint32_t *p_threshold, uint32_t *p_screen_y, uint32_t *p_offset, uint32_t *p_projectile)
 {
 	uint32_t screen_y = *p_screen_y;
 	uint32_t offset = *p_offset;
 	uint32_t inside_zone = 0;
 	uint32_t sprite_data = 0;
 
-	if (OBJECT(boss)->parts < 4u)
+	if (OBJECT(player)->parts < 4u)
 	{
-		*p_projectile = boss + 0x180u;
+		*p_projectile = player + 0x180u;
 		clear_object_block(*p_projectile);
 		OBJECT(*p_projectile)->part_animation = 8u;
 		screen_y = 0u;
 		fetch_x_offset_0_7 = 0u;
 		offset = 0xFFE7u;
-		check_screen_boundary(boss, p_tile_value, p_threshold, &screen_y, &offset, &inside_zone);
+		check_screen_boundary(player, p_tile_value, p_threshold, &screen_y, &offset, &inside_zone);
 		probe_tile_number_8_15 = *p_tile_value;
 		if (inside_zone)
 		{
@@ -691,7 +691,7 @@ void spawn_boss_projectile_type_b(uint32_t boss, uint32_t *p_tile_value, uint32_
 			OBJECT(*p_projectile)->sprite_zoom_y = 0x50u;
 			OBJECT(*p_projectile)->sprite_zoom_x = 0x50u;
 			sprite_data = sprite_stream_0678a8_ADDRESS;
-			position_boss_projectile_relative(boss, sprite_data, *p_projectile, p_tile_value, p_sprite_flags);
+			position_player_shot_relative(player, sprite_data, *p_projectile, p_tile_value, p_sprite_flags);
 		}
 		else
 		{
@@ -700,24 +700,24 @@ void spawn_boss_projectile_type_b(uint32_t boss, uint32_t *p_tile_value, uint32_
 			OBJECT(*p_projectile)->sprite_zoom_y = 0x40u;
 			OBJECT(*p_projectile)->sprite_zoom_x = 0x40u;
 			sprite_data = sprite_stream_0676cc_ADDRESS;
-			position_boss_projectile_relative(boss, sprite_data, *p_projectile, p_tile_value, p_sprite_flags);
+			position_player_shot_relative(player, sprite_data, *p_projectile, p_tile_value, p_sprite_flags);
 		}
 	}
 	*p_screen_y = (*p_screen_y & 0xFFFF0000u) | (screen_y & 0xFFFFu);
 	*p_offset = (*p_offset & 0xFFFF0000u) | (offset & 0xFFFFu);
 }
 
-/* Loads sprite data into a projectile slot and positions it relative to the boss's current coordinates,
-   then sets its state and links it back to the boss object. */
-void position_boss_projectile_relative(uint32_t boss, uint32_t sprite_data, uint32_t projectile, uint32_t *p_sprite_index, uint32_t *p_sprite_flags)
+/* Loads sprite data into a projectile slot and positions it relative to the player's current
+   coordinates, then sets its state and links it back to the player object. */
+void position_player_shot_relative(uint32_t player, uint32_t sprite_data, uint32_t projectile, uint32_t *p_sprite_index, uint32_t *p_sprite_flags)
 {
 	uint16_t x = 0, y = 0;
-	uint32_t boss_object = 0, object = 0;
+	uint32_t object = 0, player_object = 0;
 	uint32_t stack = 0;
 
-	stack = boss;
-	boss_object = projectile;
-	load_boss_sprite_data(boss_object, sprite_data, p_sprite_index, p_sprite_flags);
+	stack = player;
+	player_object = projectile;
+	load_player_sprite_data(player_object, sprite_data, p_sprite_index, p_sprite_flags);
 	object = stack;
 	x = (uint16_t)(OBJECT(object)->x - (uint16_t)(OBJECT(projectile)->link >> 16u));
 	y = (uint16_t)(OBJECT(object)->y - (uint16_t)OBJECT(projectile)->link);
@@ -731,16 +731,16 @@ void position_boss_projectile_relative(uint32_t boss, uint32_t sprite_data, uint
 	probe_y_0_15 = y & 0xFFu;
 }
 
-/* Spawns a boss projectile at the boss's position, loads its sprite data, offsets its position by the
+/* Spawns a player shot at the player's position, loads its sprite data, offsets its position by the
    facing direction, and sets it active. */
-void spawn_boss_projectile(uint16_t x_high_byte, uint16_t y_high_byte, uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_projectile_slot)
+void spawn_player_projectile(uint16_t x_high_byte, uint16_t y_high_byte, uint32_t player, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_projectile_slot)
 {
 	uint32_t no_free_slot = 0;
 	uint16_t facing_offset = 0, vertical_position_offset = 0, x = 0;
-	uint32_t boss_object = 0, object = 0, sprite_data_source = 0;
+	uint32_t object = 0, player_object = 0, sprite_data_source = 0;
 	uint32_t stack = 0;
 
-	find_free_boss_part_slot(boss, p_count, p_projectile_slot, &no_free_slot);
+	find_free_player_part_slot(player, p_count, p_projectile_slot, &no_free_slot);
 	if (no_free_slot == 0u)
 	{
 		clear_object_block(*p_projectile_slot);
@@ -749,10 +749,10 @@ void spawn_boss_projectile(uint16_t x_high_byte, uint16_t y_high_byte, uint32_t 
 		x_high_byte |= probe_x_8_15 & 0xFF00u;
 		OBJECT(*p_projectile_slot)->sprite_zoom_y = x_high_byte;
 		OBJECT(*p_projectile_slot)->sprite_zoom_x = x_high_byte;
-		stack = boss;
-		boss_object = *p_projectile_slot;
+		stack = player;
+		player_object = *p_projectile_slot;
 		sprite_data_source = sprite_stream_0674fc_ADDRESS;
-		load_boss_sprite_data(boss_object, sprite_data_source, p_sprite_index, p_sprite_flags);
+		load_player_sprite_data(player_object, sprite_data_source, p_sprite_index, p_sprite_flags);
 		object = stack;
 		x = OBJECT(object)->x;
 		vertical_position_offset = OBJECT(object)->y;
@@ -776,28 +776,28 @@ void spawn_boss_projectile(uint16_t x_high_byte, uint16_t y_high_byte, uint32_t 
 	}
 }
 
-/* Spawns a second type of boss projectile, copying the boss's direction byte, loading its sprite data,
-   and offsetting its position by the facing direction. */
-void spawn_boss_projectile_type2(uint16_t x_high_byte, uint16_t y_high_byte, uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_projectile_slot)
+/* Spawns a second type of player shot, copying the player's direction byte, loading its sprite data, and
+   offsetting its position by the facing direction. */
+void spawn_player_projectile_type2(uint16_t x_high_byte, uint16_t y_high_byte, uint32_t player, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_projectile_slot)
 {
 	uint32_t no_free_slot = 0;
 	uint16_t facing_offset = 0, x = 0, y = 0;
-	uint32_t boss_object = 0, object = 0, sprite_data_source = 0;
+	uint32_t object = 0, player_object = 0, sprite_data_source = 0;
 	uint32_t stack = 0;
 
-	find_free_boss_part_slot(boss, p_count, p_projectile_slot, &no_free_slot);
+	find_free_player_part_slot(player, p_count, p_projectile_slot, &no_free_slot);
 	if (no_free_slot == 0u)
 	{
 		clear_object_block(*p_projectile_slot);
-		OBJECT(*p_projectile_slot)->sprite_flags = (uint8_t)OBJECT(boss)->health;
+		OBJECT(*p_projectile_slot)->sprite_flags = (uint8_t)OBJECT(player)->health;
 		OBJECT(*p_projectile_slot)->y = y_high_byte;
 		x_high_byte |= probe_x_8_15 & 0xFF00u;
 		OBJECT(*p_projectile_slot)->sprite_zoom_y = x_high_byte;
 		OBJECT(*p_projectile_slot)->sprite_zoom_x = x_high_byte;
-		stack = boss;
-		boss_object = *p_projectile_slot;
-		sprite_data_source = boss_projectile_type_two_stream_ADDRESS;
-		load_boss_sprite_data(boss_object, sprite_data_source, p_sprite_index, p_sprite_flags);
+		stack = player;
+		player_object = *p_projectile_slot;
+		sprite_data_source = player_projectile_type_two_stream_ADDRESS;
+		load_player_sprite_data(player_object, sprite_data_source, p_sprite_index, p_sprite_flags);
 		object = stack;
 		x = OBJECT(object)->x;
 		y = OBJECT(object)->y;
@@ -819,9 +819,9 @@ void spawn_boss_projectile_type2(uint16_t x_high_byte, uint16_t y_high_byte, uin
 	}
 }
 
-/* Scans the boss's three part slots (offsets 0x280, 0x200 and 0x180) for one whose flags are zero,
+/* Scans the player's three part slots (offsets 0x280, 0x200 and 0x180) for one whose flags are zero,
    returning its address and the remaining count, and sets no_free_slot when none is free. */
-void find_free_boss_part_slot(uint32_t group, uint32_t *p_count, uint32_t *p_found_slot, uint32_t *p_no_free_slot)
+void find_free_player_part_slot(uint32_t group, uint32_t *p_count, uint32_t *p_found_slot, uint32_t *p_no_free_slot)
 {
 	uint16_t slots_remaining = 0;
 
@@ -841,26 +841,26 @@ void find_free_boss_part_slot(uint32_t group, uint32_t *p_count, uint32_t *p_fou
 	*p_no_free_slot = 1u;
 }
 
-/* Spawns a boss explosion effect at the boss's position, choosing the sprite stream by the boss's facing
-   direction, and sets its velocity and position offsets. */
-void spawn_boss_explosion(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_explosion_slot)
+/* Spawns a player explosion effect at the player's position, choosing the sprite stream by the player's
+   facing direction, and sets its velocity and position offsets. */
+void spawn_player_explosion(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_explosion_slot)
 {
 	uint16_t sprite_index = (uint16_t)*p_sprite_index;
 	uint32_t no_free_slot = 0;
 	uint16_t facing_offset = 0, x = 0, y = 0;
-	uint32_t boss_object = 0, ignored = 0, ignored_2 = 0, object = 0, sprite_data_source = 0;
+	uint32_t ignored = 0, ignored_2 = 0, object = 0, player_object = 0, sprite_data_source = 0;
 	uint32_t stack = 0;
 
-	find_free_boss_part_slot(boss, &ignored, p_explosion_slot, &no_free_slot);
+	find_free_player_part_slot(player, &ignored, p_explosion_slot, &no_free_slot);
 	if (no_free_slot == 0u)
 	{
 		clear_object_block(*p_explosion_slot);
-		stack = boss;
-		sprite_data_source = boss_explosion_stream_ADDRESS;
-		if ((OBJECT(boss)->health & 0x10u) != 0u)
-			sprite_data_source = boss_explosion_stream_mid_loop_entry_ADDRESS;
-		boss_object = *p_explosion_slot;
-		load_boss_sprite_data(boss_object, sprite_data_source, &ignored_2, p_sprite_flags);
+		stack = player;
+		sprite_data_source = player_explosion_stream_ADDRESS;
+		if ((OBJECT(player)->health & 0x10u) != 0u)
+			sprite_data_source = player_explosion_stream_mid_loop_entry_ADDRESS;
+		player_object = *p_explosion_slot;
+		load_player_sprite_data(player_object, sprite_data_source, &ignored_2, p_sprite_flags);
 		object = stack;
 		x = OBJECT(object)->x;
 		y = OBJECT(object)->y;
@@ -891,27 +891,27 @@ void spawn_boss_explosion(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_s
 	*p_sprite_index = (*p_sprite_index & 0xFFFF0000u) | sprite_index;
 }
 
-/* Finds a free projectile slot in the boss group, loads the boss sprite data into it, sets its position
-   below the boss, plays a sound, and returns the slot. */
-void spawn_boss_projectile_slot(uint32_t boss_object, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_projectile_slot, uint32_t *p_no_free_slot)
+/* Finds a free shot slot in the player group, loads the player sprite data into it, sets its position
+   below the player, plays a sound, and returns the slot. */
+void spawn_player_projectile_slot(uint32_t player_object, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_projectile_slot, uint32_t *p_no_free_slot)
 {
 	uint8_t sound_byte = 0;
 	uint16_t y = 0;
 	uint32_t ignored = 0, object = 0, sprite_data_source = 0;
-	uint32_t stack = 0, saved_boss_object = 0;
+	uint32_t stack = 0, saved_player_object = 0;
 
-	find_free_boss_part_slot(boss_object, &ignored, p_projectile_slot, p_no_free_slot);
+	find_free_player_part_slot(player_object, &ignored, p_projectile_slot, p_no_free_slot);
 	if (*p_no_free_slot == 0u)
 	{
 		clear_object_block(*p_projectile_slot);
-		saved_boss_object = boss_object;
+		saved_player_object = player_object;
 		stack = *p_projectile_slot;
-		sprite_data_source = boss_projectile_slot_stream_ADDRESS;
-		boss_object = *p_projectile_slot;
-		load_boss_sprite_data(boss_object, sprite_data_source, p_sprite_index, p_sprite_flags);
+		sprite_data_source = player_projectile_slot_stream_ADDRESS;
+		player_object = *p_projectile_slot;
+		load_player_sprite_data(player_object, sprite_data_source, p_sprite_index, p_sprite_flags);
 		sound_byte = 0x3Bu;
 		queue_or_play_sound(sound_byte, *p_projectile_slot);
-		object = saved_boss_object;
+		object = saved_player_object;
 		*p_projectile_slot = stack;
 		y = OBJECT(object)->y;
 		OBJECT(*p_projectile_slot)->x = OBJECT(object)->x;

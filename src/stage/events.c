@@ -682,7 +682,7 @@ void run_wave_entity_step_loop(uint32_t *p_spawn_flags, uint32_t *p_level_data_p
 			update_wave_entity(object, p_spawn_flags, p_level_data_ptr, p_level_flags, &wave_step_timer);
 			state_dispatch_index = (uint16_t)((uint32_t)(int8_t)OBJECT(object)->state << 2);
 			nearby_player = object + 0x80u;
-			jump_target = TABLE32(data_014f98, (uint32_t)(int16_t)((uint32_t)(int8_t)OBJECT(object)->kind << 2));
+			jump_target = TABLE32(wave_entity_state_dispatch_table, (uint32_t)(int16_t)((uint32_t)(int8_t)OBJECT(object)->kind << 2));
 			switch (jump_target)
 			{
 			case run_object_state_handler_ADDRESS:
@@ -3683,7 +3683,7 @@ void start_wave_loop(void)
 	value = 0x1940u;
 	enqueue_job_word(value);
 	wave_index = test_item_cursor;
-	advance_wave_from_index(wave_index);
+	queue_game_options_cursor_jobs(wave_index);
 }
 
 /* Object script command: counts down the object's countdown_byte; when it runs out, loads the map block
@@ -4082,15 +4082,15 @@ void load_stage_background(uint32_t object, uint32_t *p_column_count, uint32_t *
 	uint32_t ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, ignored_6 = 0, source_pointer = 0, tile_index = 0, tile_offset = 0;
 
 	OBJECT(featured_object)->link = (OBJECT(featured_object)->link & 0xFF00FFFFu) | 0x10000u;
-	source_pointer = data_024eca_ADDRESS;
+	source_pointer = stage_background_map_header_ADDRESS;
 	tile_index = 0xC8u;
 	tile_offset = 0x20u;
 	load_map_block_attributes_only(source_pointer, &ignored, &ignored_2, &ignored_3, &ignored_4, &ignored_5, &tile_index, &tile_offset, &ignored_6);
-	source_pointer = data_024ed4_ADDRESS;
+	source_pointer = stage_background_map_header_2_ADDRESS;
 	tile_index = 0xC8u;
 	tile_offset = 0xE0u;
 	load_map_block_attributes_only(source_pointer, &ignored, &ignored_2, &ignored_3, &ignored_4, &ignored_5, &tile_index, &tile_offset, &ignored_6);
-	source_pointer = data_024ed4_ADDRESS;
+	source_pointer = stage_background_map_header_2_ADDRESS;
 	*p_tile_offset = 0x128u;
 	tile_offset = 0xE0u;
 	load_map_block_attributes_only(source_pointer, &ignored, p_column_count, p_row_count, p_copy_flags, p_table_index, p_tile_offset, &tile_offset, p_source_data_pointer);
@@ -4278,11 +4278,11 @@ void start_wave_scroll_sequence(uint32_t wave, uint32_t *p_result, uint32_t *p_f
 	OBJECT(wave)->wait = wait - 1u;
 	if (wait != 1u)
 		return;
-	source_pointer = data_0250c2_ADDRESS;
+	source_pointer = wave_scroll_map_header_ADDRESS;
 	tile_offset_out = 0u;
 	tile_offset = 0x10u;
 	scroll_map_block(tile_offset, wave, source_pointer, &ignored, &ignored_2, &ignored_3, &tile_offset_out, &ignored_4);
-	source_pointer = data_0250d0_ADDRESS;
+	source_pointer = wave_map_block_header_ADDRESS;
 	*p_tile_offset = 0x60u;
 	tile_offset = 0xD0u;
 	load_wave_map_block(tile_offset, wave, &ignored_5, &ignored_6, &ignored, p_tile_index, p_tile_index_2, p_tile_offset, p_source_data, &source_pointer);
@@ -4420,7 +4420,7 @@ void countdown_load_scroll_map(uint32_t object, uint32_t *p_flash_result, uint32
 	OBJECT(object + 0x80u)->flags &= 0x7Fu;
 	OBJECT(object + 0x100u)->flags &= 0x7Fu;
 	OBJECT(object + 0x180u)->flags &= 0x7Fu;
-	source_pointer = data_02520a_ADDRESS;
+	source_pointer = countdown_scroll_map_header_ADDRESS;
 	tile_offset_out = palettes_00ff70_ADDRESS;
 	tile_offset = 0xC8u;
 	scroll_map_block(tile_offset, object, source_pointer, &ignored, &ignored_2, &ignored_3, &tile_offset_out, &ignored_4);
@@ -4574,11 +4574,11 @@ void spawn_wave_and_load_map(uint32_t object, uint32_t *p_column_count, uint32_t
 	table_address = map_wave_child_type_minus_91_ADDRESS;
 	entity = object;
 	spawn_wave_from_entity(entity, &ignored, &ignored_2, p_speed_x, &ignored_3, &ignored_4, &ignored_5, &ignored_6, &ignored_7, &table_address);
-	source_pointer = data_02542a_ADDRESS;
+	source_pointer = spawn_wave_scroll_map_header_ADDRESS;
 	tile_offset_out = 0xFFC0u;
 	tile_offset = 0x88u;
 	scroll_map_block_no_base(tile_offset, object, source_pointer, &ignored_8, &ignored_9, &ignored_2, &ignored_3, &tile_offset_out, &ignored_7);
-	source_pointer = data_02543e_ADDRESS;
+	source_pointer = spawn_wave_map_block_header_ADDRESS;
 	*p_tile_offset = 0xFFE0u;
 	tile_offset = 0x28u;
 	scroll_map_block_no_base(tile_offset, object, source_pointer, p_column_count, p_row_count, p_copy_flags, p_table_index, p_tile_offset, p_source_data);
@@ -6227,8 +6227,8 @@ void scale_object_by_height(uint32_t scroll_object)
 		ground_offset = 0x58u;
 		ground_distance_0_7 = 0x58u;
 	}
-	script_arguments = data_05caea_ADDRESS;
-	scale = TABLE8(data_05caea, (uint32_t)(int16_t)ground_offset);
+	script_arguments = scale_by_height_offset_ADDRESS;
+	scale = TABLE8(scale_by_height_offset, (uint32_t)(int16_t)ground_offset);
 	OBJECT(scroll_object)->scale = scale;
 	OBJECT(scroll_object + 0x80u)->scale = scale;
 	OBJECT(scroll_object + 0x100u)->scale = scale;

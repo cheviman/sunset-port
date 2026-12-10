@@ -361,7 +361,7 @@ uint32_t compute_palette_entry_address(void)
 {
 	uint32_t address = 0;
 
-	address = TABLE32(data_00b710, (uint32_t)(int16_t)(colour_editor_area << 2)) + (int16_t)(colour_editor_palette << 5) + (int16_t)(colour_editor_entry << 1);
+	address = TABLE32(colour_editor_area_base_addresses, (uint32_t)(int16_t)(colour_editor_area << 2)) + (int16_t)(colour_editor_palette << 5) + (int16_t)(colour_editor_entry << 1);
 	return address;
 }
 
@@ -384,36 +384,36 @@ void draw_colour_editor_values_blinking_the_selected_field(void)
 	if (colour_editor_page != 1u || (vblank_count & 7u) != 0u)
 	{
 		score_value = colour_editor_palette;
-		buffer_pointer = data_00b8b2;
+		buffer_pointer = colour_editor_palette_field_position;
 		write_two_digit_value_cells(score_value, buffer_pointer);
 	}
 	if (colour_editor_page != 2u || (vblank_count & 7u) != 0u)
 	{
 		digit = colour_editor_entry;
-		buffer_pointer = data_00b8b6;
+		buffer_pointer = colour_editor_entry_field_position;
 		write_one_digit_value_cell(digit, buffer_pointer);
 	}
 	if (colour_editor_page != 3u || (vblank_count & 7u) != 0u)
 	{
 		score_value = colour_editor_red;
-		buffer_pointer = data_00b8ba;
+		buffer_pointer = colour_editor_red_field_position;
 		write_two_digit_value_cells(score_value, buffer_pointer);
 	}
 	if (colour_editor_page != 4u || (vblank_count & 7u) != 0u)
 	{
 		score_value = colour_editor_green;
-		buffer_pointer = data_00b8be;
+		buffer_pointer = colour_editor_green_field_position;
 		write_two_digit_value_cells(score_value, buffer_pointer);
 	}
 	if (colour_editor_page != 5u || (vblank_count & 7u) != 0u)
 	{
 		score_value = colour_editor_blue;
-		buffer_pointer = data_00b8c2;
+		buffer_pointer = colour_editor_blue_field_position;
 		write_two_digit_value_cells(score_value, buffer_pointer);
 	}
 	if (colour_editor_area == 1u)
 	{
-		text_position = data_00b8c6;
+		text_position = colour_editor_test_label;
 		tile_ram_cursor = text_position;
 		fetch_x_offset_0_7 = (uint8_t)(colour_editor_palette << 5);
 		data_pointer = 0xB8CAu;
@@ -4731,7 +4731,7 @@ uint32_t draw_text_strings(uint16_t compressed_index)
 	compressed_index = (uint16_t)(compressed_index << 2);
 	if ((compressed_index & 0x200u) != 0u)
 	{
-		text_read_ptr = TABLE32(data_019ad2, compressed_index & 0x1FFu);
+		text_read_ptr = TABLE32(text_block_pointers, compressed_index & 0x1FFu);
 		for (;;)
 		{
 			tile_write_ptr = mem_read32(text_read_ptr);
@@ -4757,7 +4757,7 @@ uint32_t draw_text_strings(uint16_t compressed_index)
 			}
 		}
 	}
-	text_read_ptr = TABLE32(data_019ad2, compressed_index);
+	text_read_ptr = TABLE32(text_block_pointers, compressed_index);
 	for (;;)
 	{
 		tile_write_ptr = mem_read32(text_read_ptr);

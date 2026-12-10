@@ -642,7 +642,7 @@ void set_object_color_from_table(uint32_t object)
 {
 	uint8_t color_byte = 0;
 
-	color_byte = data_04175e[(uint8_t)vblank_count & 7u];
+	color_byte = object_color_cycle_values[(uint8_t)vblank_count & 7u];
 	OBJECT(object)->target = (OBJECT(object)->target & 0xFF00FFFFu) | ((color_byte & 0xFFu) << 16u);
 	fetch_x_offset_0_7 = color_byte;
 }
@@ -732,7 +732,7 @@ void dispatch_type_41_script_step(uint16_t script_step, uint32_t object, uint32_
 		countdown_timer_and_stop_speed(object);
 		break;
 	}
-	bounds = box_0144be_ADDRESS;
+	bounds = type_41_bounds_box_ADDRESS;
 	check_group_bounds(object, bounds);
 }
 
@@ -749,7 +749,7 @@ uint32_t spawn_part_group(uint32_t object)
 	timer = part_spawn_index;
 	part_spawn_index++;
 	OBJECT(object)->timer = timer;
-	OBJECT(object)->y += (int8_t)data_04246c[timer];
+	OBJECT(object)->y += (int8_t)part_group_y_offsets[timer];
 	data_pointer = type_54_parts_ADDRESS;
 	load_object_data_from_table(object, &spawn_data, &ignored, &data_pointer);
 	return spawn_data;
@@ -763,7 +763,7 @@ void wait_or_advance_object_timer(uint32_t object)
 		part_release_latch = 1u;
 	if (part_release_latch != 0u)
 	{
-		OBJECT(object)->timer = data_0424b6[OBJECT(object)->timer];
+		OBJECT(object)->timer = part_release_timer_reload_values[OBJECT(object)->timer];
 		OBJECT(object)->state++;
 		return;
 	}
@@ -885,7 +885,7 @@ uint32_t update_simple_part_group(uint32_t speed, uint16_t state, uint32_t group
 		stop_speed_if_flag_set(group);
 		break;
 	}
-	bounds = box_0144b6_ADDRESS;
+	bounds = simple_part_group_bounds_box_ADDRESS;
 	check_group_bounds(group, bounds);
 	return speed;
 }
@@ -926,7 +926,7 @@ uint32_t run_group_script_step(uint32_t result, uint16_t script_step, uint32_t g
 		result = spawn_part_group_470(group);
 		break;
 	case 4:
-		store_object_and_advance_timer(group);
+		store_player_carrier_object(group);
 		break;
 	case 8:
 		match_type_and_stop_movement(group);
@@ -941,7 +941,7 @@ uint32_t run_group_script_step(uint32_t result, uint16_t script_step, uint32_t g
 	OBJECT(group)->counter = 0u;
 	OBJECT(group)->link = (OBJECT(group)->link & 0xFFFFu) | ((OBJECT(group)->x_speed & 0xFFFFu) << 16u);
 	OBJECT(group)->link = (OBJECT(group)->link & 0xFFFF0000u) | (OBJECT(group)->y_speed & 0xFFFFu);
-	bounds = box_0144c6_ADDRESS;
+	bounds = script_group_bounds_box_ADDRESS;
 	check_group_bounds(group, bounds);
 	return result;
 }
@@ -960,11 +960,11 @@ uint32_t spawn_part_group_470(uint32_t object)
 
 /* When a global frame threshold is reached, stores the object pointer in a global and advances the
    object's animation timer frame. */
-void store_object_and_advance_timer(uint32_t object)
+void store_player_carrier_object(uint32_t object)
 {
 	if (layer_a_progress >= 0x9C0u)
 	{
-		boss_carrier_object = object;
+		player_carrier_object = object;
 		OBJECT(object)->state++;
 	}
 }
@@ -1039,7 +1039,7 @@ uint32_t update_animated_part_group(uint32_t speed, uint16_t state, uint32_t gro
 	OBJECT(group)->counter = 0u;
 	OBJECT(group)->link = (OBJECT(group)->link & 0xFFFFu) | ((OBJECT(group)->x_speed & 0xFFFFu) << 16u);
 	OBJECT(group)->link = (OBJECT(group)->link & 0xFFFF0000u) | (OBJECT(group)->y_speed & 0xFFFFu);
-	bounds = box_0144c6_ADDRESS;
+	bounds = script_group_bounds_box_ADDRESS;
 	check_group_bounds(group, bounds);
 	return speed;
 }

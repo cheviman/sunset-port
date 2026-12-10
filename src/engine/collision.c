@@ -17,7 +17,7 @@ void check_group_in_window(uint32_t group_object, uint32_t *p_x_position, uint32
 {
 	uint32_t region = 0;
 
-	region = box_04720e_ADDRESS;
+	region = screen_window_box_ADDRESS;
 	check_sprite_in_window(group_object, region, p_x_position, p_y_position, p_inside_window);
 }
 
@@ -37,7 +37,7 @@ void check_second_window_bounds(uint32_t object, uint32_t *p_x_position, uint32_
 {
 	uint32_t ignored = 0, region = 0;
 
-	region = box_04721e_ADDRESS;
+	region = screen_left_window_box_ADDRESS;
 	check_sprite_in_window(object, region, p_x_position, &ignored, p_inside_window);
 }
 

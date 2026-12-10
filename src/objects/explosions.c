@@ -731,7 +731,7 @@ void object_mirror_from_map_table_and_clear_on_timeout(uint16_t linked_index, ui
 	flip_bit_index = (uint16_t)sprite_flags;
 	sprite_flags = LINKED(sprite_flags, (uint16_t)sprite_flags >> 4);
 	sprite_flags = LINKED(sprite_flags, (uint16_t)(sprite_flags << 1));
-	sprite_flags = LINKED(sprite_flags, data_04b612[(uint16_t)sprite_flags / 2u]);
+	sprite_flags = LINKED(sprite_flags, explosion_flicker_bit_pattern[(uint16_t)sprite_flags / 2u]);
 	if ((sprite_flags & shl32(1u, (int)(flip_bit_index & 0xFu))) != 0u)
 	{
 		OBJECT(object)->flags |= 0x80u;
@@ -763,7 +763,7 @@ void init_explosion_object(uint32_t object)
 	if (OBJECT(object)->kind == 0x31u)
 		OBJECT(object)->table = explosion_object_kind_49_part_record_ADDRESS;
 	OBJECT(object)->terrain_flags &= 0xFFu;
-	OBJECT(object)->action_time_byte = TABLE8(data_015abc, (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
+	OBJECT(object)->action_time_byte = TABLE8(explosion_action_time_by_rank, (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
 	OBJECT(object)->wait = 0u;
 	OBJECT(object)->sub_step++;
 }
@@ -866,7 +866,7 @@ void start_explosion_state(uint32_t object)
 	{
 		OBJECT(object)->sub_step = 1u;
 		OBJECT(object)->wait = 0x10u;
-		OBJECT(object)->action_time_byte = TABLE8(data_015abc, 0x1u + (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
+		OBJECT(object)->action_time_byte = TABLE8(explosion_action_time_by_rank, 0x1u + (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
 		return;
 	}
 	OBJECT(object)->sub_step++;
@@ -995,7 +995,7 @@ void init_boss_wanted_object(uint32_t object)
 	if (OBJECT(object)->kind == 0x31u)
 		OBJECT(object)->table = boss_wanted_object_kind_49_part_record_ADDRESS;
 	OBJECT(object)->terrain_flags &= 0xFFu;
-	OBJECT(object)->action_time_byte = TABLE8(data_015abc, (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
+	OBJECT(object)->action_time_byte = TABLE8(explosion_action_time_by_rank, (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
 	OBJECT(object)->wait = 0u;
 	OBJECT(object)->sub_step++;
 }
@@ -1063,7 +1063,7 @@ void start_explosion_variant(uint32_t object)
 	{
 		OBJECT(object)->sub_step = 1u;
 		OBJECT(object)->wait = 0x10u;
-		OBJECT(object)->action_time_byte = TABLE8(data_015abc, 0x1u + (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
+		OBJECT(object)->action_time_byte = TABLE8(explosion_action_time_by_rank, 0x1u + (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
 		return;
 	}
 	OBJECT(object)->sub_step++;

@@ -86,6 +86,7 @@
 #ifdef SSRIDERS_CONSOLE
 #define TITLE               "Sunset Riders"
 #define FILE_NAME           "ssriders"
+#define SETTINGS_FILE       "ssriders.ini"          /* (the console's settings: console_settings_open, _save) */
 #else
 #define TITLE               "Sunset Riders Arcade"
 #define FILE_NAME           "ssriders-arcade"
@@ -120,9 +121,18 @@ static bool integer_scale;           /* F4: the picture a whole number of times 
 static uint64_t next_frame;          /* performance counter value the next frame waits for */
 static bool vsync_on;                /* the renderer shows each frame at the screen's refresh (apply_vsync) */
 static ssriders_script *script;
+#ifdef SSRIDERS_CONSOLE
+static uint8_t script_players[CONTROL_PLAYERS];    /* the board's inputs as the script left them */
+#endif
 static uint64_t script_frames;
 static bool fast;
 static bool service_held;            /* --service: the test switch on all along */
+#ifdef SSRIDERS_CONSOLE
+static bool pause_requested;         /* Escape, a controller's Back or START: the pause (run_pause) */
+static uint32_t actions_pressed;     /* the menu's actions the keys and buttons pressed since the last frame */
+static bool starts_held[CONTROL_PLAYERS];    /* CONTROL_START held at the last look: only a new press counts */
+#define FAST_FORWARD_SHOWN  8u       /* a frame in eight shown while the console runs fast */
+#endif
 static FILE *hashes;
 static FILE *video_hashes;
 static FILE *sound_hashes;
@@ -258,6 +268,31 @@ static int ios_side_inset(int out_width)
 }
 #endif
 
+#ifdef SSRIDERS_CONSOLE
+/* The console's picture: a row's length, and the columns shown. OPTIONS > VIDEO > WIDE (console/wide.c, the video's
+   wide frame) widens it by the setting's columns a side; the menus and the screens WIDE leaves alone are centred in
+   it, so the picture's size does not jump */
+#ifdef SSRIDERS_VIDEO_MAX_WIDTH
+#define PICTURE_STRIDE  SSRIDERS_VIDEO_MAX_WIDTH
+#else
+#define PICTURE_STRIDE  SSRIDERS_VIDEO_WIDTH
+#endif
+
+static int view_width(void)
+{
+#ifdef SSRIDERS_VIDEO_MAX_WIDTH
+	static const int sides[WIDE_KINDS] = { 0, 55, 105, 35 };    /* (console/wide.c's k_sides) */
+
+	return SSRIDERS_VIDEO_WIDTH + 2 * sides[console_wide_in_effect()];
+#else
+	return SSRIDERS_VIDEO_WIDTH;
+#endif
+}
+#define SHOWN_WIDTH     view_width()
+#else
+#define SHOWN_WIDTH     SSRIDERS_VIDEO_WIDTH
+#endif
+
 /* The picture in the window, as large as it fits with its proportions (INTEGER SCALE: a whole number of times) */
 static void present(void)
 {
@@ -272,20 +307,19 @@ static void present(void)
 		return;    /* (the app in the background: iOS refuses its GPU work there) */
 #endif
 	SDL_GetRenderOutputSize(renderer, &out_width, &out_height);
-	/* (console: WIDE chosen again as a phone's screen changes, tmnt-port's follow_screen; its wider view here) */
-	scale = SDL_min((double)out_width / SSRIDERS_VIDEO_WIDTH, (double)out_height / SSRIDERS_VIDEO_HEIGHT);
+	scale = SDL_min((double)out_width / SHOWN_WIDTH, (double)out_height / SSRIDERS_VIDEO_HEIGHT);
 #ifdef SDL_PLATFORM_IOS
 	{
 		/* (the picture between those sides: as wide as fits there) */
 		const int room = out_width - 2 * ios_side_inset(out_width);
 
 		if (room > 0)
-			scale = SDL_min(scale, (double)room / SSRIDERS_VIDEO_WIDTH);
+			scale = SDL_min(scale, (double)room / SHOWN_WIDTH);
 	}
 #endif
 	if (integer_scale_on() && scale >= 1.0)
 		scale = floor(scale);
-	frame.w = (int)(SSRIDERS_VIDEO_WIDTH * scale);
+	frame.w = (int)(SHOWN_WIDTH * scale);
 	frame.h = (int)(SSRIDERS_VIDEO_HEIGHT * scale);
 	frame.x = (out_width - frame.w) / 2;
 	frame.y = (out_height - frame.h) / 2;
@@ -299,7 +333,7 @@ static void present(void)
 	if (kind == 1 || kind == 3)
 	{
 		const int times = SDL_max(1, (int)scale);
-		const SDL_FRect whole = { 0.0f, 0.0f, (float)(SSRIDERS_VIDEO_WIDTH * times),
+		const SDL_FRect whole = { 0.0f, 0.0f, (float)(SHOWN_WIDTH * times),
 			(float)(SSRIDERS_VIDEO_HEIGHT * times) };
 
 		if (!scaled || scaled_times != times)
@@ -307,7 +341,7 @@ static void present(void)
 			if (scaled)
 				SDL_DestroyTexture(scaled);
 			scaled = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET,
-				SSRIDERS_VIDEO_WIDTH * times, SSRIDERS_VIDEO_HEIGHT * times);
+				SHOWN_WIDTH * times, SSRIDERS_VIDEO_HEIGHT * times);
 			if (scaled)
 			{
 				SDL_SetTextureScaleMode(scaled, SDL_SCALEMODE_LINEAR);
@@ -335,7 +369,6 @@ static void present(void)
 	}
 	else
 		SDL_RenderTexture(renderer, texture, NULL, &to);
-	/* (console: OPTIONS > FPS over the picture, tmnt-port's count_fps and draw_fps) */
 #ifdef SSRIDERS_TOUCH
 	touch_draw(renderer, out_width, out_height);
 #endif
@@ -343,12 +376,276 @@ static void present(void)
 		SDL_RenderPresent(renderer);
 }
 
+#ifdef SSRIDERS_CONSOLE
+static void apply_settings(void);
+
+/* ---- the CONTROLS page's keys and buttons: Kenney's Input Prompts Pixel (CC0, ports/sdl/prompts), 16 x 16 tiles,
+   as OutRunners' ---- */
+
+typedef struct
+{
+	int what;      /* an SDL_Scancode or an SDL_GamepadButton */
+	uint8_t row, column, tiles;    /* where in the sheet, and how many tiles wide */
+	uint8_t over;  /* a tile of the same row drawn over it (the rest of PlayStation's symbols), or 0 */
+} prompt;
+
+static const prompt key_prompts[] = {
+	{ SDL_SCANCODE_ESCAPE, 0, 17, 1 }, { SDL_SCANCODE_F1, 0, 18, 1 }, { SDL_SCANCODE_F2, 0, 19, 1 },
+	{ SDL_SCANCODE_F3, 0, 20, 1 }, { SDL_SCANCODE_F4, 0, 21, 1 }, { SDL_SCANCODE_F5, 0, 22, 1 },
+	{ SDL_SCANCODE_F6, 0, 23, 1 }, { SDL_SCANCODE_F7, 0, 24, 1 }, { SDL_SCANCODE_F8, 0, 25, 1 },
+	{ SDL_SCANCODE_F9, 0, 26, 1 }, { SDL_SCANCODE_F10, 0, 27, 1 }, { SDL_SCANCODE_F11, 0, 28, 1 },
+	{ SDL_SCANCODE_F12, 0, 29, 1 },
+	{ SDL_SCANCODE_1, 1, 17, 1 }, { SDL_SCANCODE_2, 1, 18, 1 }, { SDL_SCANCODE_3, 1, 19, 1 },
+	{ SDL_SCANCODE_4, 1, 20, 1 }, { SDL_SCANCODE_5, 1, 21, 1 }, { SDL_SCANCODE_6, 1, 22, 1 },
+	{ SDL_SCANCODE_7, 1, 23, 1 }, { SDL_SCANCODE_8, 1, 24, 1 }, { SDL_SCANCODE_9, 1, 25, 1 },
+	{ SDL_SCANCODE_0, 1, 26, 1 }, { SDL_SCANCODE_MINUS, 1, 27, 1 }, { SDL_SCANCODE_EQUALS, 1, 29, 1 },
+	{ SDL_SCANCODE_BACKSPACE, 1, 32, 2 },
+	{ SDL_SCANCODE_Q, 2, 17, 1 }, { SDL_SCANCODE_W, 2, 18, 1 }, { SDL_SCANCODE_E, 2, 19, 1 },
+	{ SDL_SCANCODE_R, 2, 20, 1 }, { SDL_SCANCODE_T, 2, 21, 1 }, { SDL_SCANCODE_Y, 2, 22, 1 },
+	{ SDL_SCANCODE_U, 2, 23, 1 }, { SDL_SCANCODE_I, 2, 24, 1 }, { SDL_SCANCODE_O, 2, 25, 1 },
+	{ SDL_SCANCODE_P, 2, 26, 1 }, { SDL_SCANCODE_LEFTBRACKET, 2, 27, 1 }, { SDL_SCANCODE_RIGHTBRACKET, 2, 28, 1 },
+	{ SDL_SCANCODE_BACKSLASH, 2, 31, 1 },
+	{ SDL_SCANCODE_A, 3, 18, 1 }, { SDL_SCANCODE_S, 3, 19, 1 }, { SDL_SCANCODE_D, 3, 20, 1 },
+	{ SDL_SCANCODE_F, 3, 21, 1 }, { SDL_SCANCODE_G, 3, 22, 1 }, { SDL_SCANCODE_H, 3, 23, 1 },
+	{ SDL_SCANCODE_J, 3, 24, 1 }, { SDL_SCANCODE_K, 3, 25, 1 }, { SDL_SCANCODE_L, 3, 26, 1 },
+	{ SDL_SCANCODE_APOSTROPHE, 3, 27, 1 }, { SDL_SCANCODE_SEMICOLON, 3, 30, 1 },
+	{ SDL_SCANCODE_RETURN, 3, 32, 2 }, { SDL_SCANCODE_KP_ENTER, 3, 32, 2 },
+	{ SDL_SCANCODE_Z, 4, 19, 1 }, { SDL_SCANCODE_X, 4, 20, 1 }, { SDL_SCANCODE_C, 4, 21, 1 },
+	{ SDL_SCANCODE_V, 4, 22, 1 }, { SDL_SCANCODE_B, 4, 23, 1 }, { SDL_SCANCODE_N, 4, 24, 1 },
+	{ SDL_SCANCODE_M, 4, 25, 1 }, { SDL_SCANCODE_COMMA, 4, 26, 1 }, { SDL_SCANCODE_PERIOD, 4, 27, 1 },
+	{ SDL_SCANCODE_SLASH, 4, 29, 1 },
+	{ SDL_SCANCODE_UP, 4, 30, 1 }, { SDL_SCANCODE_RIGHT, 4, 31, 1 }, { SDL_SCANCODE_DOWN, 4, 32, 1 },
+	{ SDL_SCANCODE_LEFT, 4, 33, 1 },
+	{ SDL_SCANCODE_LALT, 5, 17, 2 }, { SDL_SCANCODE_RALT, 5, 17, 2 }, { SDL_SCANCODE_TAB, 5, 19, 2 },
+	{ SDL_SCANCODE_DELETE, 5, 21, 2 }, { SDL_SCANCODE_END, 5, 23, 2 },
+	{ SDL_SCANCODE_LCTRL, 6, 17, 2 }, { SDL_SCANCODE_RCTRL, 6, 17, 2 }, { SDL_SCANCODE_CAPSLOCK, 6, 19, 2 },
+	{ SDL_SCANCODE_HOME, 6, 21, 2 }, { SDL_SCANCODE_PAGEUP, 6, 23, 2 }, { SDL_SCANCODE_PAGEDOWN, 6, 25, 2 },
+	{ SDL_SCANCODE_SPACE, 6, 32, 2 },
+	{ SDL_SCANCODE_LSHIFT, 7, 17, 2 }, { SDL_SCANCODE_RSHIFT, 7, 17, 2 }, { SDL_SCANCODE_INSERT, 7, 19, 2 },
+	{ SDL_SCANCODE_PAUSE, 7, 25, 2 },
+};
+
+static const prompt button_prompts[] = {
+#ifdef __SWITCH__
+	/* (a Switch's letters: B at the bottom, A at the right, Y at the left and X at the top, issue 68) */
+	{ SDL_GAMEPAD_BUTTON_SOUTH, 0, 5, 1 }, { SDL_GAMEPAD_BUTTON_EAST, 0, 4, 1 },
+	{ SDL_GAMEPAD_BUTTON_WEST, 0, 7, 1 }, { SDL_GAMEPAD_BUTTON_NORTH, 0, 6, 1 },
+#else
+	{ SDL_GAMEPAD_BUTTON_SOUTH, 0, 4, 1 }, { SDL_GAMEPAD_BUTTON_EAST, 0, 5, 1 },
+	{ SDL_GAMEPAD_BUTTON_WEST, 0, 6, 1 }, { SDL_GAMEPAD_BUTTON_NORTH, 0, 7, 1 },
+#endif
+	{ SDL_GAMEPAD_BUTTON_DPAD_UP, 1, 1, 1 }, { SDL_GAMEPAD_BUTTON_DPAD_RIGHT, 1, 2, 1 },
+	{ SDL_GAMEPAD_BUTTON_DPAD_DOWN, 1, 3, 1 }, { SDL_GAMEPAD_BUTTON_DPAD_LEFT, 1, 4, 1 },
+	{ SDL_GAMEPAD_BUTTON_BACK, 18, 4, 1 }, { SDL_GAMEPAD_BUTTON_START, 18, 5, 1 },
+	{ SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, 18, 7, 1 }, { SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, 18, 8, 1 },
+	{ CONTROL_LEFT_TRIGGER, 18, 9, 1 }, { CONTROL_RIGHT_TRIGGER, 18, 10, 1 },
+	{ SDL_GAMEPAD_BUTTON_LEFT_STICK, 12, 16, 1 }, { SDL_GAMEPAD_BUTTON_RIGHT_STICK, 14, 16, 1 },
+	{ SDL_GAMEPAD_BUTTON_GUIDE, 18, 2, 1 }, { SDL_GAMEPAD_BUTTON_MISC1, 18, 6, 1 },
+};
+
+/* A DualShock's or a DualSense's own, where they differ: cross, circle, square and triangle (each its button and
+   the tile with the rest of its symbol, as the sheet has them), L1, R1, L2 and R2 */
+static const prompt playstation_prompts[] = {
+	{ SDL_GAMEPAD_BUTTON_SOUTH, 16, 23, 1, 24 }, { SDL_GAMEPAD_BUTTON_EAST, 16, 19, 1, 20 },
+	{ SDL_GAMEPAD_BUTTON_WEST, 16, 21, 1, 22 }, { SDL_GAMEPAD_BUTTON_NORTH, 16, 17, 1, 18 },
+	{ SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, 18, 19, 1 }, { SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, 18, 20, 1 },
+	{ CONTROL_LEFT_TRIGGER, 18, 17, 1 }, { CONTROL_RIGHT_TRIGGER, 18, 18, 1 },
+};
+
+#define PROMPT_SIZE  16
+#define PROMPT_CLEAR 0xFFFF00FFu    /* magenta: the sheet's see-through */
+
+static SDL_Surface *prompt_sheet;    /* input_prompts.bmp beside the executable, as ARGB */
+
+static void load_prompts(const char *base)
+{
+	char path[1100];
+	SDL_Surface *loaded;
+
+	snprintf(path, sizeof(path), "%sinput_prompts.bmp", base ? base : "");
+	loaded = SDL_LoadBMP(path);
+	if (!loaded)
+	{
+		fprintf(stderr, "%s cannot be read: CONTROLS shows the names alone\n", path);
+		return;
+	}
+	prompt_sheet = SDL_ConvertSurface(loaded, SDL_PIXELFORMAT_ARGB8888);
+	SDL_DestroySurface(loaded);
+}
+
+static const prompt *find_prompt(const prompt *list, size_t count, int what)
+{
+	for (size_t index = 0; index < count; index++)
+		if (list[index].what == what)
+			return &list[index];
+	return NULL;
+}
+
+/* One prompt into the picture, its top left at (x, y) (the board's x: WIDE's sides past it): its tiles, and the one
+   over them where it has one */
+static void draw_prompt(console_picture *picture, const prompt *icon, int x, int y)
+{
+	const uint32_t *sheet = (const uint32_t *)prompt_sheet->pixels;
+	const int pitch = prompt_sheet->pitch / 4;
+
+	for (int layer = 0; layer < (icon->over ? 2 : 1); layer++)
+	{
+		const int from = layer == 0 ? icon->column : icon->over;
+
+		for (int row = 0; row < PROMPT_SIZE; row++)
+			for (int column = 0; column < PROMPT_SIZE * (layer == 0 ? icon->tiles : 1); column++)
+			{
+				const uint32_t colour = sheet[(icon->row * PROMPT_SIZE + row) * pitch + from * PROMPT_SIZE + column];
+
+				if ((colour | 0xFF000000u) == PROMPT_CLEAR || y + row < 0 || y + row >= SSRIDERS_VIDEO_HEIGHT
+					|| x + column < -picture->left || x + column >= SSRIDERS_VIDEO_WIDTH + picture->right)
+					continue;
+				picture->pixels[(y + row) * picture->stride + picture->left + x + column] = colour & 0xFFFFFFu;
+			}
+	}
+}
+
+/* The player's game controller's buttons as its own: PlayStation's symbols for a DualShock or a DualSense (SDL's
+   type of it), else the letters */
+static bool playstation_buttons(int player)
+{
+	SDL_GamepadType type;
+
+	if (player < 0 || player >= PLAYERS || !controllers[player])
+		return false;
+	type = SDL_GetGamepadType(controllers[player]);
+	return type == SDL_GAMEPAD_TYPE_PS3 || type == SDL_GAMEPAD_TYPE_PS4 || type == SDL_GAMEPAD_TYPE_PS5;
+}
+
+/* A key with no picture in the sheet (the keypad's, the rare ones): its name, cut to the room of one */
+static void draw_key_name(console_picture *picture, SDL_Scancode code, int x, int y)
+{
+	const char *name = SDL_GetScancodeName(code);
+	char text[5];
+
+	if (strncmp(name, "Keypad ", 7) == 0)
+		snprintf(text, sizeof(text), "NUM%s", name + 7);
+	else
+		snprintf(text, sizeof(text), "%s", name);
+	console_text(picture, x, y, text);
+}
+
+/* OPTIONS > CONTROLS: the shown player's keys and buttons of each control on its line, where console_controls_place
+   says (all of them: one that works and is not seen misleads) */
+static void draw_controls(console_picture *picture)
+{
+	const int player = console_controls_player();
+	const control_binding *bindings = control_bindings[player];
+	const bool playstation = playstation_buttons(player);
+
+	if (!prompt_sheet)
+		return;
+	for (int control = 0; control < CONTROLS; control++)
+	{
+		const prompt *icon, *first = NULL;
+		int shown = 0, x = 0, y = 0;
+
+		/* (the one waiting for its key shows PRESS..., the console's) */
+		if (control == console_controls_waiting() || !console_controls_place(control, &x, &y))
+			continue;
+		for (int key = 0; key < CONTROL_KEYS && shown < 2; key++)
+		{
+			const SDL_Scancode code = bindings[control].keys[key];
+
+			if (code == SDL_SCANCODE_UNKNOWN)
+				continue;
+			icon = find_prompt(key_prompts, SDL_arraysize(key_prompts), code);
+			if (!icon)
+			{
+				draw_key_name(picture, code, x + (shown++ ? CONSOLE_CONTROLS_SECOND_X : 0), y + 4);
+				continue;
+			}
+			if (first && first->row == icon->row && first->column == icon->column)
+				continue;    /* (the first key's picture: Enter and the keypad's) */
+			draw_prompt(picture, icon, x + (shown++ ? CONSOLE_CONTROLS_SECOND_X : 0), y);
+			first = first ? first : icon;
+		}
+		shown = 0;
+		for (int button = 0; button < CONTROL_BUTTONS; button++)
+		{
+			const int what = bindings[control].buttons[button];
+
+			icon = playstation ? find_prompt(playstation_prompts, SDL_arraysize(playstation_prompts), what) : NULL;
+			if (icon || (icon = find_prompt(button_prompts, SDL_arraysize(button_prompts), what)) != NULL)
+				draw_prompt(picture, icon, x + CONSOLE_CONTROLS_BUTTON_X + shown++ * CONSOLE_CONTROLS_BUTTON_STEP, y);
+		}
+	}
+}
+
+/* OPTIONS > VIDEO > FPS: the frames shown in the last second, at the picture's top right */
+static void draw_fps(console_picture *picture)
+{
+	static uint64_t since;
+	static int frames, shown = -1;
+	const uint64_t now = SDL_GetTicks();
+	char text[16];
+
+	frames++;
+	if (now - since >= 1000u)
+	{
+		shown = frames;
+		frames = 0;
+		since = now;
+	}
+	if (!console_settings.fps || shown < 0)
+		return;
+	snprintf(text, sizeof(text), "%d", shown);
+	console_text(picture, SSRIDERS_VIDEO_WIDTH + picture->right - 24, 4, text);
+}
+#endif
+
+#ifdef SSRIDERS_CONSOLE
+/* The frame drawn into 'into' (PICTURE_STRIDE a row, view_width() of it shown): WIDE's with its sides, or the
+   board's, in the middle, black around it; the console's picture over those columns */
+static console_picture take_frame(uint32_t *into)
+{
+	const int width = view_width();
+	const uint32_t *from = frame_drawn.pixels;
+	int stride = SSRIDERS_VIDEO_WIDTH, taken = SSRIDERS_VIDEO_WIDTH, board = 0, offset;
+#ifdef SSRIDERS_VIDEO_MAX_WIDTH
+	int wide_width = 0;
+	const uint32_t *wide = ssriders_video_wide_frame(&wide_width);
+
+	if (wide_width > SSRIDERS_VIDEO_WIDTH && wide_width <= width)
+	{
+		from = wide;
+		stride = SSRIDERS_VIDEO_MAX_WIDTH;
+		taken = wide_width;
+		board = ssriders_video_wide_left();
+	}
+#endif
+	offset = (width - taken) / 2;
+	for (int y = 0; y < SSRIDERS_VIDEO_HEIGHT; y++)
+	{
+		uint32_t *row = &into[y * PICTURE_STRIDE];
+
+		memset(row, 0, (size_t)width * sizeof(row[0]));
+		memcpy(row + offset, from + y * stride, (size_t)taken * sizeof(row[0]));
+	}
+	return (console_picture){ into, PICTURE_STRIDE, offset + board, width - SSRIDERS_VIDEO_WIDTH - offset - board };
+}
+#endif
+
 static void show_frame(void)
 {
 #ifdef SSRIDERS_CONSOLE
-	console_overlay(&frame_drawn);    /* (the console's picture over the board's: tmnt-port's show_frame) */
-#endif
+	static uint32_t pixels[PICTURE_STRIDE * SSRIDERS_VIDEO_HEIGHT];
+	console_picture picture;
+
+	apply_settings();    /* (first: the texture as wide as the picture) */
+	picture = take_frame(pixels);
+	console_overlay(&picture);
+	draw_controls(&picture);
+	draw_fps(&picture);
+	SDL_UpdateTexture(texture, NULL, pixels, PICTURE_STRIDE * (int)sizeof(uint32_t));
+#else
 	SDL_UpdateTexture(texture, NULL, frame_drawn.pixels, SSRIDERS_VIDEO_WIDTH * (int)sizeof(uint32_t));
+#endif
 	present();
 }
 
@@ -402,6 +699,85 @@ static void apply_vsync(void)
 #endif
 }
 
+#ifdef SSRIDERS_CONSOLE
+/* The WIDE a screen of 'width' by 'height' asks for: 2:1 and wider 20:9, 16:9, 16:10 from 3:2, none below */
+static int wide_for_screen(int width, int height)
+{
+	const int long_side = SDL_max(width, height), short_side = SDL_min(width, height);
+
+	if (long_side >= short_side * 2)
+		return WIDE_20_9;
+	if (long_side * 9 >= short_side * 16)
+		return WIDE_16_9;
+	return long_side * 2 >= short_side * 3 ? WIDE_16_10 : WIDE_OFF;
+}
+
+/* WIDE AUTO's, chosen again where the screen's shape changes: a window out of full screen goes by its monitor, full
+   screen and the devices by what they draw on. Not with a script, which plays as the headless does: it has no screen,
+   and WIDE changes the play */
+static void follow_screen(void)
+{
+	static int shape_width, shape_height;
+	const SDL_DisplayMode *mode = NULL;
+	int width = 0, height = 0;
+
+	if (script)
+		return;
+
+#if !defined(__SWITCH__) && !defined(__ANDROID__) && !defined(SDL_PLATFORM_IOS) && !defined(SSRIDERS_HANDHELD)
+	if (window && !(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN))
+		mode = SDL_GetDesktopDisplayMode(SDL_GetDisplayForWindow(window));
+#endif
+	if (mode)
+	{
+		width = mode->w;
+		height = mode->h;
+	}
+	else if (renderer)
+		SDL_GetRenderOutputSize(renderer, &width, &height);
+	if (width <= 0 || height <= 0 || (width == shape_width && height == shape_height))
+		return;
+	shape_width = width;
+	shape_height = height;
+	console_set_screen_wide(wide_for_screen(width, height));
+}
+
+/* The window as the settings say: full screen or not, and out of it the picture times window_scale; done again only
+   when they change, so a window sized by hand keeps its size otherwise */
+static void apply_settings(void)
+{
+	static int applied_scale = -1, applied_full = -1, applied_width = -1;
+	int width;
+
+	follow_screen();
+	width = view_width();
+	apply_vsync();
+	if (!window)
+		return;
+	if (applied_width != width && renderer)
+	{
+		/* (WIDE chosen: the picture's texture anew, present's smoothed one after it) */
+		SDL_DestroyTexture(texture);
+		texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING, width,
+			SSRIDERS_VIDEO_HEIGHT);
+		scaled_times = 0;
+	}
+	if (applied_scale == console_settings.window_scale && applied_full == (int)console_settings.full_screen
+		&& applied_width == width)
+		return;
+	applied_width = width;
+	applied_scale = console_settings.window_scale;
+	applied_full = (int)console_settings.full_screen;
+#if defined(__SWITCH__) || defined(__ANDROID__) || defined(SDL_PLATFORM_IOS) || defined(SSRIDERS_HANDHELD)
+	return;    /* (a device's screen, whole, already) */
+#endif
+	SDL_SetWindowFullscreen(window, console_settings.full_screen);
+	if (!console_settings.full_screen)
+		SDL_SetWindowSize(window, width * console_settings.window_scale,
+			SSRIDERS_VIDEO_HEIGHT * console_settings.window_scale);
+}
+#endif
+
 /* ---- the sound ---- */
 
 /* The board's two channels (the YM2151's and the K053260's, mixed: ssriders/sound_board.h) into a stream on the
@@ -445,7 +821,23 @@ static void queue_sound(void)
 	if (queued == 0)
 		for (int frames = 0; frames < 2; frames++)
 			SDL_PutAudioStreamData(audio, silence, (int)(bytes < sizeof(silence) ? bytes : sizeof(silence)));
-	/* (console: OPTIONS > VOLUME, tmnt-port's queue_sound) */
+#ifdef SSRIDERS_CONSOLE
+	/* (OPTIONS > VOLUME: 5 the board's own, 10 twice it, clipped) */
+	if (console_settings.volume != 5)
+	{
+		static int16_t loud[8192];
+		const size_t taken = count < sizeof(loud) / sizeof(loud[0]) ? count : sizeof(loud) / sizeof(loud[0]);
+
+		for (size_t index = 0; index < taken; index++)
+		{
+			const int value = samples[index] * console_settings.volume / 5;
+
+			loud[index] = (int16_t)(value > 32767 ? 32767 : (value < -32768 ? -32768 : value));
+		}
+		SDL_PutAudioStreamData(audio, loud, (int)(taken * sizeof(int16_t)));
+		return;
+	}
+#endif
 	SDL_PutAudioStreamData(audio, samples, (int)bytes);
 }
 
@@ -675,6 +1067,38 @@ static void pointer_frame(void)
 
 /* ---- the controls ---- */
 
+#ifdef SSRIDERS_CONSOLE
+/* The menus' actions a key stands for (the arrows, Enter, Escape or Backspace) */
+static void action_key(SDL_Keycode key)
+{
+	switch (key)
+	{
+		case SDLK_UP: actions_pressed |= ACTION_BIT(ACTION_UP); break;
+		case SDLK_DOWN: actions_pressed |= ACTION_BIT(ACTION_DOWN); break;
+		case SDLK_LEFT: actions_pressed |= ACTION_BIT(ACTION_LEFT); break;
+		case SDLK_RIGHT: actions_pressed |= ACTION_BIT(ACTION_RIGHT); break;
+		case SDLK_ESCAPE: case SDLK_BACKSPACE: case SDLK_AC_BACK:
+			actions_pressed |= ACTION_BIT(ACTION_BACK); break;
+		case SDLK_RETURN: case SDLK_KP_ENTER: actions_pressed |= ACTION_BIT(ACTION_START); break;
+		default: break;
+	}
+}
+
+/* The button or trigger pressed on game controller 'which' for the control CONTROLS waits for, when it is the shown
+   player's */
+static void bind_button(SDL_JoystickID which, SDL_GamepadButton button)
+{
+	const int player = console_controls_player();
+
+	if (player >= 0 && player < CONTROL_PLAYERS && controllers[player]
+		&& SDL_GetJoystickID(SDL_GetGamepadJoystick(controllers[player])) == which)
+	{
+		controls_bind_button(player, console_controls_waiting(), button);
+		console_controls_bound();
+	}
+}
+#endif
+
 static void read_events(void)
 {
 	SDL_Event event;
@@ -701,16 +1125,36 @@ static void read_events(void)
 				}
 				break;
 #endif
-			/* (console: the pause when the app goes to the background, CONTROLS waiting for a key or button, START,
-			   Back and the volume keys: tmnt-port's read_events) */
+#if defined(SSRIDERS_CONSOLE) && (defined(__ANDROID__) || defined(SDL_PLATFORM_IOS))
+			case SDL_EVENT_WILL_ENTER_BACKGROUND:
+				if (console_can_pause())
+					pause_requested = true;    /* (the system may end the app there: a game waits, paused) */
+				break;
+#endif
 			case SDL_EVENT_KEY_DOWN:
 				if (event.key.repeat)
 					break;
+#ifdef SSRIDERS_CONSOLE
+				if (console_controls_waiting() >= 0)
+				{
+					/* CONTROLS waits for a key: this one (Escape leaves the control as it was) */
+					if (event.key.key != SDLK_ESCAPE)
+						controls_bind_key(console_controls_player(), console_controls_waiting(),
+							event.key.scancode);
+					console_controls_bound();
+					break;
+				}
+				if (!(event.key.mod & SDL_KMOD_ALT))    /* (Alt+Enter: the full screen alone) */
+					action_key(event.key.key);
+				if ((event.key.key == SDLK_ESCAPE || event.key.key == SDLK_AC_BACK) && console_can_pause())
+					pause_requested = true;
+#else
 				if (event.key.key == SDLK_ESCAPE)
 				{
 					program_stop();
 					return;
 				}
+#endif
 				if (event.key.key == SDLK_F11
 					|| (event.key.key == SDLK_RETURN && (event.key.mod & SDL_KMOD_ALT)))
 					toggle_full_screen();
@@ -719,6 +1163,23 @@ static void read_events(void)
 				if (event.key.key == SDLK_F4)
 					toggle_integer_scale();
 				break;
+#ifdef SSRIDERS_CONSOLE
+			case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+				if (console_controls_waiting() >= 0)
+					bind_button(event.gbutton.which, (SDL_GamepadButton)event.gbutton.button);
+				else if (event.gbutton.button == SDL_GAMEPAD_BUTTON_BACK && console_can_pause() && !console_coins_on())
+					pause_requested = true;    /* (COINS INSERT: Back is the coin; START pauses) */
+				break;
+			case SDL_EVENT_GAMEPAD_AXIS_MOTION:
+				/* (one of its triggers, pressed halfway) */
+				if (console_controls_waiting() < 0 || event.gaxis.value < TRIGGER_PRESSED)
+					break;
+				if (event.gaxis.axis == SDL_GAMEPAD_AXIS_LEFT_TRIGGER)
+					bind_button(event.gaxis.which, CONTROL_LEFT_TRIGGER);
+				else if (event.gaxis.axis == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER)
+					bind_button(event.gaxis.which, CONTROL_RIGHT_TRIGGER);
+				break;
+#endif
 			case SDL_EVENT_JOYSTICK_ADDED:
 				log_joystick(event.jdevice.which);
 				break;
@@ -740,11 +1201,76 @@ static void read_events(void)
 	}
 }
 
+#ifdef SSRIDERS_CONSOLE
+/* Each player's controls as CONTROLS binds them (pressed: a set bit), and CONTROL_START newly pressed; none while
+   CONTROLS waits for a key or button. A CONTROL_COIN newly pressed goes to the console (COINS INSERT) */
+static void read_players(uint8_t players[CONTROL_PLAYERS], uint8_t *starts)
+{
+	static bool coins_held[CONTROL_PLAYERS];
+	const bool waiting = console_controls_waiting() >= 0;
+
+	*starts = 0;
+	for (int player = 0; player < CONTROL_PLAYERS; player++)
+	{
+		SDL_Gamepad *pad = controllers[player];
+		bool start = controls_holds(player, pad, CONTROL_START);
+		uint8_t pressed = 0;
+
+		pressed |= controls_holds(player, pad, CONTROL_LEFT) || stick(pad, SDL_GAMEPAD_AXIS_LEFTX, -1)
+			? SSRIDERS_LEFT : 0;
+		pressed |= controls_holds(player, pad, CONTROL_RIGHT) || stick(pad, SDL_GAMEPAD_AXIS_LEFTX, 1)
+			? SSRIDERS_RIGHT : 0;
+		pressed |= controls_holds(player, pad, CONTROL_UP) || stick(pad, SDL_GAMEPAD_AXIS_LEFTY, -1)
+			? SSRIDERS_UP : 0;
+		pressed |= controls_holds(player, pad, CONTROL_DOWN) || stick(pad, SDL_GAMEPAD_AXIS_LEFTY, 1)
+			? SSRIDERS_DOWN : 0;
+		pressed |= controls_holds(player, pad, CONTROL_SHOOT) ? SSRIDERS_BUTTON1 : 0;
+		pressed |= controls_holds(player, pad, CONTROL_JUMP) ? SSRIDERS_BUTTON2 : 0;
+#ifdef SSRIDERS_TOUCH
+		if (player == 0)
+		{
+			/* (a touch screen: player 1's controls) */
+			pressed |= touch_controls();
+			start = start || touch_start();
+		}
+#endif
+		if (start && !starts_held[player] && !waiting)
+			*starts |= (uint8_t)(1u << player);
+		starts_held[player] = start;
+		{
+			/* (a TV remote's Back is no coin) */
+			const bool coin = controls_holds(player, pad && is_remote(pad) ? NULL : pad, CONTROL_COIN);
+
+			if (coin && !coins_held[player] && !waiting)
+				console_coin(player);
+			coins_held[player] = coin;
+		}
+		players[player] = waiting ? 0 : pressed;
+	}
+}
+#endif
+
 /* the controls into the board's inputs, which it reads in the next frame (active low: a cleared bit is a pressed
    button): each player's keys and game controller (controls.ini), the left stick moving besides. The console version
    takes them its own way (tmnt-port's read_controls under TMNT_CONSOLE) */
 static void read_controls(void)
 {
+#ifdef SSRIDERS_CONSOLE
+	uint8_t players[CONTROL_PLAYERS], starts;
+
+	if (console_controls_defaults())
+		controls_defaults(console_controls_player());
+	read_players(players, &starts);
+	for (int player = 0; player < CONTROL_PLAYERS; player++)
+		if ((starts & (uint8_t)(1u << player)) && console_start_pauses(player))
+		{
+			starts &= (uint8_t)~(1u << player);
+			pause_requested = true;    /* (START of a player in the game: the pause, as a console's) */
+		}
+	console_actions(console_controls_waiting() >= 0 ? 0 : actions_pressed);
+	console_controls(players, starts);
+	actions_pressed = 0;
+#else
 	const bool *keys = SDL_GetKeyboardState(NULL);
 	uint8_t coins = 0xFF;
 
@@ -780,6 +1306,7 @@ static void read_controls(void)
 		coins &= (uint8_t)~SSRIDERS_SERVICE1;
 	ssriders_board.coins = coins;
 	ssriders_board.test_switch = keys[SDL_SCANCODE_F2] || service_held ? 0 : 1;    /* (active low: idle 1) */
+#endif
 }
 
 /* ---- the frames ---- */
@@ -814,16 +1341,178 @@ static void wait_for_frame(void)
 	}
 }
 
+#ifdef SSRIDERS_CONSOLE
+/* ---- the pause ---- */
+
+/* The pause's actions from the events since the last look: the arrows, Enter, Escape or Backspace (Android's back) and
+   a game controller's Back; WINDOW_CLOSED when the window was closed */
+#define PAUSE_BACK  ACTION_BIT(ACTION_BACK)
+#define WINDOW_CLOSED (1u << 31)
+
+static uint32_t pause_events(void)
+{
+	SDL_Event event;
+	uint32_t pressed = 0;
+
+	pointer_frame();
+	while (SDL_PollEvent(&event))
+	{
+		pointer_event(&event);
+		switch (event.type)
+		{
+			case SDL_EVENT_QUIT:
+				program_stop();
+				return WINDOW_CLOSED;
+			case SDL_EVENT_KEY_DOWN:
+				if (event.key.repeat)
+					break;
+				switch (event.key.key)
+				{
+					case SDLK_UP: pressed |= ACTION_BIT(ACTION_UP); break;
+					case SDLK_DOWN: pressed |= ACTION_BIT(ACTION_DOWN); break;
+					case SDLK_RETURN: case SDLK_KP_ENTER:
+						if (event.key.mod & SDL_KMOD_ALT)
+							toggle_full_screen();
+						else
+							pressed |= ACTION_BIT(ACTION_ACCEPT);
+						break;
+					case SDLK_ESCAPE: case SDLK_BACKSPACE: case SDLK_AC_BACK:
+						pressed |= PAUSE_BACK; break;
+					case SDLK_F11: toggle_full_screen(); break;
+					default: break;
+				}
+				break;
+			case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+				if (event.gbutton.button == SDL_GAMEPAD_BUTTON_BACK && !console_coins_on())
+					pressed |= PAUSE_BACK;    /* (the button that pauses, as Escape) */
+				break;
+			default:
+				break;
+		}
+	}
+	return pressed;
+}
+
+/* The pause's actions from every player's controls newly pressed, as the menus take them: up and down, SHOOT the line
+   chosen, JUMP or START go on. 'held': what each player held at the last look */
+static uint32_t players_pressed(uint8_t held[CONTROL_PLAYERS])
+{
+	uint8_t players[CONTROL_PLAYERS], starts;
+	uint32_t pressed = 0;
+
+	read_players(players, &starts);
+	for (int player = 0; player < CONTROL_PLAYERS; player++)
+	{
+		const uint8_t fresh = (uint8_t)(players[player] & ~held[player]);
+
+		pressed |= (fresh & SSRIDERS_UP) ? ACTION_BIT(ACTION_UP) : 0u;
+		pressed |= (fresh & SSRIDERS_DOWN) ? ACTION_BIT(ACTION_DOWN) : 0u;
+		pressed |= (fresh & SSRIDERS_BUTTON1) ? ACTION_BIT(ACTION_ACCEPT) : 0u;
+		pressed |= (fresh & SSRIDERS_BUTTON2) ? PAUSE_BACK : 0u;
+		held[player] = players[player];
+	}
+	return pressed | (starts ? PAUSE_BACK : 0u);
+}
+
+/* The game stopped, its sound too, the last picture under PAUSE: Escape, Backspace, a game controller's Back or a
+   player's JUMP or START goes on, as CONTINUE does; RESTART starts the same game again (console_restart_game), QUIT
+   GAME ends it, back to the menu (console_quit_game). It keeps the frames' pace (wait_for_frame), and what was held
+   over it is no new press after it */
+static void run_pause(void)
+{
+	static uint32_t frozen_pixels[PICTURE_STRIDE * SSRIDERS_VIDEO_HEIGHT];
+	static uint32_t shown_pixels[PICTURE_STRIDE * SSRIDERS_VIDEO_HEIGHT];
+	console_picture frozen;
+	int choice = CONSOLE_PAUSE_CONTINUE;
+	uint8_t players[CONTROL_PLAYERS], starts, held[CONTROL_PLAYERS];
+
+	pause_requested = false;
+	if (audio)
+		SDL_PauseAudioStreamDevice(audio);
+	read_players(held, &starts);    /* (what was held as the pause came: no new press after it) */
+	frozen = take_frame(frozen_pixels);
+	console_overlay(&frozen);    /* (WIDE's black columns) */
+	for (;;)
+	{
+		uint32_t pressed = pause_events();
+
+		pressed |= players_pressed(held);
+		if (pressed & WINDOW_CLOSED)
+			return;
+		if (pressed & ACTION_BIT(ACTION_UP))
+			choice = (choice + CONSOLE_PAUSE_ITEMS - 1) % CONSOLE_PAUSE_ITEMS;
+		if (pressed & ACTION_BIT(ACTION_DOWN))
+			choice = (choice + 1) % CONSOLE_PAUSE_ITEMS;
+		if (pressed & ACTION_BIT(ACTION_ACCEPT))
+		{
+			if (choice == CONSOLE_PAUSE_RESTART)
+				console_restart_game();
+			else if (choice == CONSOLE_PAUSE_QUIT)
+				console_quit_game();
+			break;
+		}
+		if (pressed & PAUSE_BACK)
+			break;
+		{
+			console_picture shown = frozen;
+
+			memcpy(shown_pixels, frozen_pixels, sizeof(shown_pixels));
+			shown.pixels = shown_pixels;
+			console_pause_overlay(&shown, choice);
+		}
+		SDL_UpdateTexture(texture, NULL, shown_pixels, PICTURE_STRIDE * (int)sizeof(uint32_t));
+		present();    /* (the line chosen, a window resized or put full screen meanwhile) */
+		wait_for_frame();
+	}
+	read_players(players, &starts);
+	console_controls_held(players);
+	actions_pressed = 0;
+	if (audio)
+		SDL_ResumeAudioStreamDevice(audio);
+	next_frame = 0;    /* (the pace from here) */
+}
+#endif
+
 static void on_frame_done(void)
 {
 	read_events();
+#ifdef SSRIDERS_CONSOLE
+	if (script)
+	{
+		/* (a script's controls are the players': the console puts them on their slots. They are kept apart from
+		   what the console put on the board over them, as the headless keeps them) */
+		uint8_t players[CONTROL_PLAYERS];
+
+		memcpy(ssriders_board.players, script_players, sizeof(script_players));
+		ssriders_script_apply(script, ssriders_board.frame);
+		memcpy(script_players, ssriders_board.players, sizeof(script_players));
+		for (int player = 0; player < CONTROL_PLAYERS; player++)
+			players[player] = (uint8_t)(~ssriders_board.players[player] & 0x3Fu);
+		console_controls(players, 0);
+	}
+	else
+		read_controls();
+	console_wide_frame();    /* (WIDE: from the next frame drawn) */
+#else
 	if (script)
 		ssriders_script_apply(script, ssriders_board.frame);
 	else
 		read_controls();
-	/* (console: a script's controls put on their slots, a LAN game's, WIDE for the next frame: tmnt-port's
-	   on_frame_done) */
+#endif
 	game_end_frame();
+#ifdef SSRIDERS_CONSOLE
+	if (console_fast_forward())
+	{
+		/* (the console hurrying through: a frame in eight shown, no sound) */
+		static unsigned skipped;
+
+		if (++skipped % FAST_FORWARD_SHOWN != 0u)
+			return;
+		next_frame = SDL_GetPerformanceCounter();    /* (the pace from here: wait_for_frame is not reached) */
+		show_frame();
+		return;
+	}
+#endif
 	queue_sound();
 	if (hashes)
 		fprintf(hashes, "%" PRIu64 " %016" PRIx64 "\n", ssriders_board.frame, ssriders_state_hash());
@@ -834,14 +1523,18 @@ static void on_frame_done(void)
 			ssriders_sound_samples_hash(), ssriders_sound_state_hash());
 	show_frame();
 #ifdef SSRIDERS_CONSOLE
+	if (pause_requested && console_can_pause())
+		run_pause();
+	pause_requested = false;
 	if (console_settings.changed)
 	{
 		console_settings.changed = false;
-		apply_vsync();    /* (and the window, the settings kept: tmnt-port's apply_settings and save_settings) */
+		console_settings_save();
+		apply_vsync();    /* (VSYNC as the settings say, the window kept) */
 	}
 	if (console_quit_requested())
 	{
-		program_stop();    /* (the pause, a LAN game's start and the boss rush's hurried frames: tmnt-port's here) */
+		program_stop();    /* (the menus' EXIT: the program ends) */
 		return;
 	}
 #endif
@@ -1273,7 +1966,18 @@ int main(int argc, char **argv)
 		SDL_free(saves);
 		controls_open(controls_path);
 	}
-	/* (console: its settings read here, tmnt-port's load_settings) */
+#ifdef SSRIDERS_CONSOLE
+	if (!script_path)
+	{
+		/* (the console's settings, before the window is made: its size and full screen come from them) */
+		char *saves = saves_folder();
+		char settings_path[1100];
+
+		snprintf(settings_path, sizeof(settings_path), "%s" SETTINGS_FILE, saves ? saves : "");
+		SDL_free(saves);
+		console_settings_open(settings_path);
+	}
+#endif
 #ifdef __ANDROID__
 	if ((problem = load_apk_pack()) != no_pack_in_apk)
 	{
@@ -1335,8 +2039,14 @@ int main(int argc, char **argv)
 	window = SDL_CreateWindow(TITLE, 1280, 720, SDL_WINDOW_FULLSCREEN | SDL_WINDOW_BORDERLESS
 		| SDL_WINDOW_HIGH_PIXEL_DENSITY);
 #else
+#ifdef SSRIDERS_CONSOLE
+	/* (the console's window: the picture as many times window_scale says, full screen put on after it is made) */
+	window = SDL_CreateWindow(TITLE, view_width() * console_settings.window_scale,
+		SSRIDERS_VIDEO_HEIGHT * console_settings.window_scale, SDL_WINDOW_RESIZABLE);
+#else
 	window = SDL_CreateWindow(TITLE, SSRIDERS_VIDEO_WIDTH * WINDOW_SCALE, SSRIDERS_VIDEO_HEIGHT * WINDOW_SCALE,
 		SDL_WINDOW_RESIZABLE);
+#endif
 #endif
 	/* (the platform's first renderer that starts, SDL's own in software the last of them: Direct3D 11 on Windows;
 	   SDL_RENDER_DRIVER in the environment still chooses, and the log says which one came) */
@@ -1344,7 +2054,7 @@ int main(int argc, char **argv)
 	if (renderer)
 		fprintf(stderr, "Renderer: %s\n", SDL_GetRendererName(renderer));
 	texture = renderer ? SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING,
-		SSRIDERS_VIDEO_WIDTH, SSRIDERS_VIDEO_HEIGHT) : NULL;
+		SHOWN_WIDTH, SSRIDERS_VIDEO_HEIGHT) : NULL;
 	if (!texture)
 	{
 		snprintf(message, sizeof(message), "The window cannot be opened: %s", SDL_GetError());
@@ -1375,12 +2085,22 @@ int main(int argc, char **argv)
 	program_vblank_end = on_vblank_end;
 	program_vblank_start = on_vblank_start;
 #ifdef SSRIDERS_CONSOLE
-	console_attach(SDL_GetBasePath());    /* (the menus' letters: tmnt-port's, and its prompts and apply_settings) */
+	{
+		/* (the splash's picture, beside the executable) */
+		const char *base = SDL_GetBasePath();
+
+		if (!console_attach(base))
+			fprintf(stderr, "%schevimanports.bmp cannot be read: the splash is left black\n", base ? base : "");
+		load_prompts(base);
+	}
 #endif
 	apply_vsync();
 	open_audio();
 	if (script)
 		ssriders_script_apply(script, 0);
+#ifdef SSRIDERS_CONSOLE
+	memcpy(script_players, ssriders_board.players, sizeof(script_players));
+#endif
 	program_frame_done = on_frame_done;
 	program_run();
 	/* (console: a LAN game's start, the board reset and program_run again: tmnt-port's) */

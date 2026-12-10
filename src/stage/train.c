@@ -334,8 +334,8 @@ void flash_palette_colour(uint32_t object, uint32_t *p_colour, uint32_t *p_carry
 	uint32_t colour_source = 0, palette_write_cursor = 0;
 	uint16_t palette_count = 0;
 
-	colour_source = data_02711c_ADDRESS;
-	*p_colour = data_02711c[(uint8_t)OBJECT(object)->countdown];
+	colour_source = palette_flash_colour_entries_ADDRESS;
+	*p_colour = palette_flash_colour_entries[(uint8_t)OBJECT(object)->countdown];
 	palette_write_cursor = PALETTE_RAM + 0xC00u;
 	count = 0x1Fu;
 	do

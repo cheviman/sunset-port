@@ -39,14 +39,16 @@ else()
 	target_compile_options(ssriders_console_game PRIVATE -fno-strict-aliasing)
 endif()
 
-# The pictures the console reads beside its executable: its splash, and the menus' letters (the window port's)
+# The pictures read beside the executable: the console's splash, and the window's font.bmp (its first run, before there
+# is a ROM set, ports/sdl; the console's own letters are the game's) and input_prompts.bmp (CONTROLS' keys and buttons)
 function(ssriders_console_files target)
 	set(pictures ${CMAKE_SOURCE_DIR}/console/art/chevimanports.bmp)
 	if(EXISTS ${CMAKE_SOURCE_DIR}/ports/sdl/font/font.bmp)
 		list(APPEND pictures ${CMAKE_SOURCE_DIR}/ports/sdl/font/font.bmp)
 	else()
-		message(WARNING "No ports/sdl/font/font.bmp (the window port's): the menus of ${target} have no letters")
+		message(WARNING "No ports/sdl/font/font.bmp (the window port's): the first run of ${target} has no letters")
 	endif()
+	list(APPEND pictures ${CMAKE_SOURCE_DIR}/ports/sdl/prompts/input_prompts.bmp)
 	add_custom_command(TARGET ${target} POST_BUILD
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different ${pictures} $<TARGET_FILE_DIR:${target}>)
 endfunction()
@@ -55,13 +57,12 @@ add_executable(ssriders_console_game_headless ports/headless/console_main.c)
 target_link_libraries(ssriders_console_game_headless PRIVATE ssriders_console_game)
 ssriders_console_files(ssriders_console_game_headless)
 
-# The window: the arcade's own (ports/sdl) built on the console's game. Not part of the default build until
-# ports/sdl takes the console's API (console.h): cmake --build ... --target ssriders_console
+# The window: the arcade's own (ports/sdl, its SSRIDERS_CONSOLE parts) built on the console's game
 if(TARGET ssriders)
 	get_target_property(SSRIDERS_WINDOW_SOURCES ssriders SOURCES)
 	get_target_property(SSRIDERS_WINDOW_LIBRARIES ssriders LINK_LIBRARIES)
 	list(TRANSFORM SSRIDERS_WINDOW_LIBRARIES REPLACE "^ssriders_game$" "ssriders_console_game")
-	add_executable(ssriders_console WIN32 MACOSX_BUNDLE EXCLUDE_FROM_ALL ${SSRIDERS_WINDOW_SOURCES})
+	add_executable(ssriders_console WIN32 MACOSX_BUNDLE ${SSRIDERS_WINDOW_SOURCES})
 	target_link_libraries(ssriders_console PRIVATE ${SSRIDERS_WINDOW_LIBRARIES})
 	ssriders_console_files(ssriders_console)
 	if(WIN32 AND NOT SSRIDERS_STATIC_SDL)

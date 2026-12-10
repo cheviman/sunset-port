@@ -317,11 +317,11 @@ void show_bounty_results_screen(uint32_t camera_x, uint32_t camera_y, uint32_t v
 		}
 		scene_step++;
 		winner_index = bounty_winner_bit & 0xFu;
-		record = tally_player_texts[data_0054e4[winner_index]];
+		record = tally_player_texts[bounty_winner_player_text_index[winner_index]];
 		draw_mixed_score_record(record, &ignored, &ignored_2);
 		winner_table_offset = bounty_winner_bit & 0xFu;
-		name_record_offset = (uint16_t)(data_0054e4[winner_table_offset] << 2);
-		record = tally_name_texts[((name_record_offset & ~0xFFu) | mem_read8(data_00552c[name_record_offset / 4u])) & 0x3FFFu];
+		name_record_offset = (uint16_t)(bounty_winner_player_text_index[winner_table_offset] << 2);
+		record = tally_name_texts[((name_record_offset & ~0xFFu) | mem_read8(bounty_winner_name_record_offset[name_record_offset / 4u])) & 0x3FFFu];
 		draw_mixed_score_record(record, &ignored, &ignored_2);
 		record = tally_reward_texts[stage_number];
 		draw_mixed_score_record(record, &ignored, &tile_row_cursor);
@@ -697,12 +697,12 @@ void start_initials_entry(void)
 		initials_entry_active |= 1u;
 		record = initials_1up_text_ADDRESS;
 		draw_mixed_score_record(record, &ignored, &ignored_2);
-		text_tile_position = data_00a768;
+		text_tile_position = p1_rank_label_tile_position;
 		tile_ram_cursor = text_tile_position;
 		record = ranking_texts[hiscore_rank_p1];
 		draw_mixed_digit_record(record, &text_tile_position, &ignored_2);
 		record = p1_score_ADDRESS;
-		label_tile_cursor = data_00a7dc;
+		label_tile_cursor = p1_score_display_tile_position;
 		tile_ram_cursor = label_tile_cursor;
 		draw_score_digits_with_glyphs(label_tile_cursor, record, &ignored_3, &ignored_4, &ignored_2);
 	}
@@ -711,12 +711,12 @@ void start_initials_entry(void)
 		initials_entry_active |= 2u;
 		record = initials_2up_text_ADDRESS;
 		draw_mixed_score_record(record, &ignored, &ignored_2);
-		rank_label_tile_position = data_00a76c;
+		rank_label_tile_position = p2_rank_label_tile_position;
 		tile_ram_cursor = rank_label_tile_position;
 		record = ranking_texts[hiscore_rank_p2];
 		draw_mixed_digit_record(record, &rank_label_tile_position, &ignored_2);
 		record = p2_score_ADDRESS;
-		a4 = data_00a7e0;
+		a4 = p2_score_display_tile_position;
 		tile_ram_cursor = a4;
 		draw_score_digits_with_glyphs(a4, record, &ignored_3, &ignored_4, &ignored_2);
 	}
@@ -725,12 +725,12 @@ void start_initials_entry(void)
 		initials_entry_active |= 4u;
 		record = initials_3up_text_ADDRESS;
 		draw_mixed_score_record(record, &ignored, &ignored_2);
-		a4 = data_00a770;
+		a4 = p3_rank_label_tile_position;
 		tile_ram_cursor = a4;
 		record = ranking_texts[hiscore_rank_p3];
 		draw_mixed_digit_record(record, &a4, &ignored_2);
 		record = p3_score_ADDRESS;
-		a4 = data_00a7e4;
+		a4 = p3_score_display_tile_position;
 		tile_ram_cursor = a4;
 		draw_score_digits_with_glyphs(a4, record, &ignored_3, &ignored_4, &ignored_2);
 	}
@@ -739,12 +739,12 @@ void start_initials_entry(void)
 		initials_entry_active |= 8u;
 		record = initials_4up_text_ADDRESS;
 		draw_mixed_score_record(record, &ignored, &ignored_2);
-		a4 = data_00a774;
+		a4 = p4_rank_label_tile_position;
 		tile_ram_cursor = a4;
 		record = ranking_texts[hiscore_rank_p4];
 		draw_mixed_digit_record(record, &a4, &ignored_2);
 		record = p4_score_ADDRESS;
-		a4 = data_00a7e8;
+		a4 = p4_score_display_tile_position;
 		tile_ram_cursor = a4;
 		draw_score_digits_with_glyphs(a4, record, &ignored_3, &ignored_4, &ignored_2);
 	}
@@ -774,7 +774,7 @@ void run_initials_entry(void)
 		update_initials_entry(character, up_buttons, down_buttons, initials_entry);
 		if (initials_entry_p1 < 0)
 			initials_entry_active &= ~1u;
-		label_tile_position = data_00aa6c;
+		label_tile_position = p1_initials_display_tile_position;
 		tile_ram_cursor = label_tile_position;
 		draw_initials_text(initials_entry, label_tile_position);
 	}
@@ -787,7 +787,7 @@ void run_initials_entry(void)
 		update_initials_entry(character, up_buttons, down_buttons, entry_record_pointer);
 		if (initials_entry_p2 < 0)
 			initials_entry_active &= ~2u;
-		initials_label_position = data_00aa70;
+		initials_label_position = p2_initials_display_tile_position;
 		tile_ram_cursor = initials_label_position;
 		draw_initials_text(entry_record_pointer, initials_label_position);
 	}
@@ -800,7 +800,7 @@ void run_initials_entry(void)
 		update_initials_entry(character, up_buttons, down_buttons, initials_entry_record);
 		if (initials_entry_p3 < 0)
 			initials_entry_active &= ~4u;
-		player_label_position = data_00aa74;
+		player_label_position = p3_initials_display_tile_position;
 		tile_ram_cursor = player_label_position;
 		draw_initials_text(initials_entry_record, player_label_position);
 	}
@@ -813,7 +813,7 @@ void run_initials_entry(void)
 		update_initials_entry(character, up_buttons, down_buttons, a0);
 		if (initials_entry_p4 < 0)
 			initials_entry_active &= ~8u;
-		a4 = data_00aa78;
+		a4 = p4_initials_display_tile_position;
 		tile_ram_cursor = a4;
 		draw_initials_text(a0, a4);
 	}
@@ -847,7 +847,7 @@ void run_initials_entry(void)
 	}
 	record = text_00aa5a_ADDRESS;
 	draw_mixed_score_record(record, &ignored, &ignored_2);
-	a4 = data_00aa68;
+	a4 = initials_countdown_display_tile_position;
 	tile_ram_cursor = a4;
 	score_value = (((uint32_t)subsubstep_timer << 8u) | scene_minor_step);
 	priority = 4u;
@@ -874,7 +874,7 @@ void update_initials_entry(uint8_t sound_table_index, uint8_t up_buttons, uint8_
 		INITIALS_ENTRY(object)->cursor++;
 		if (INITIALS_ENTRY(object)->cursor >= 3u)
 			INITIALS_ENTRY(object)->cursor = 0xFFu;
-		sound_byte = data_00aa52[sound_table_index & 3u];
+		sound_byte = initials_accept_sound_by_player[sound_table_index & 3u];
 		queue_or_play_sound(sound_byte, 0u);
 		return;
 	}
@@ -951,7 +951,7 @@ void draw_initials_text(uint32_t label_data, uint32_t vram_position)
 	count = 2u;
 	do
 	{
-		mem_write8(label_buffer_cursor, data_00aa7c[mem_read8(label_source_cursor)]);
+		mem_write8(label_buffer_cursor, initials_letter_font_map[mem_read8(label_source_cursor)]);
 		loop_counter = count - 1u;
 		count = loop_counter;
 		label_source_cursor++;
@@ -979,7 +979,7 @@ void finish_initials_entry(void)
 
 	record = text_00aa5a_ADDRESS;
 	draw_mixed_score_record(record, &ignored, &ignored_2);
-	label_tile_position = data_00aa68;
+	label_tile_position = initials_countdown_display_tile_position;
 	tile_ram_cursor = label_tile_position;
 	score_value = 0u;
 	priority = 4u;
@@ -988,7 +988,7 @@ void finish_initials_entry(void)
 	{
 		label_data = initials_entry_p1_ADDRESS;
 		initials_entry_p1 = -1;
-		initials_display_tile_position = data_00aa6c;
+		initials_display_tile_position = p1_initials_display_tile_position;
 		tile_ram_cursor = initials_display_tile_position;
 		draw_initials_text(label_data, initials_display_tile_position);
 	}
@@ -996,7 +996,7 @@ void finish_initials_entry(void)
 	{
 		label_data = initials_entry_p2_ADDRESS;
 		initials_entry_p2 = -1;
-		finish_label_tile_position = data_00aa70;
+		finish_label_tile_position = p2_initials_display_tile_position;
 		tile_ram_cursor = finish_label_tile_position;
 		draw_initials_text(label_data, finish_label_tile_position);
 	}
@@ -1004,7 +1004,7 @@ void finish_initials_entry(void)
 	{
 		label_data = initials_entry_p3_ADDRESS;
 		initials_entry_p3 = -1;
-		a4 = data_00aa74;
+		a4 = p3_initials_display_tile_position;
 		tile_ram_cursor = a4;
 		draw_initials_text(label_data, a4);
 	}
@@ -1012,7 +1012,7 @@ void finish_initials_entry(void)
 	{
 		label_data = initials_entry_p4_ADDRESS;
 		initials_entry_p4 = -1;
-		a4 = data_00aa78;
+		a4 = p4_initials_display_tile_position;
 		tile_ram_cursor = a4;
 		draw_initials_text(label_data, a4);
 	}
@@ -1079,7 +1079,7 @@ void store_initials_in_table(uint8_t entry_index, uint32_t score_data)
 	count = 2u;
 	do
 	{
-		mem_write8(entry_buffer_cursor, data_00aa7c[mem_read8(score_source_cursor)]);
+		mem_write8(entry_buffer_cursor, initials_letter_font_map[mem_read8(score_source_cursor)]);
 		loop_counter = count - 1u;
 		count = loop_counter;
 		score_source_cursor++;

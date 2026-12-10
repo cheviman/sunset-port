@@ -13,6 +13,16 @@
 /* (game/support.h's PAST_LEFT and PAST_RIGHT take them in a console build: wide.c's once it is here) */
 int screen_more_left, screen_more_right;
 
+void console_set_screen_wide(int kind)
+{
+	(void)kind;
+}
+
+int console_wide_in_effect(void)
+{
+	return WIDE_OFF;
+}
+
 void console_wide_sides(int *left, int *right)
 {
 	*left = 0;

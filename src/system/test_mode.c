@@ -302,7 +302,7 @@ void show_power_on_check_results(uint16_t score_low, uint32_t flags, uint16_t sc
 	} while (check_bits_remaining != 0xFFFFu);
 	if ((flags & 0x1Eu) != 0u)
 	{
-		cursor = data_001e80_ADDRESS;
+		cursor = rom_check_result_row_positions_ADDRESS;
 		value = first_rom_sum;
 		cursor = draw_hex_word(value, cursor);
 		value = second_rom_sum;
@@ -1190,7 +1190,7 @@ void clamp_colour_editor_palette(uint16_t scroll_index)
 {
 	uint16_t area_last_palette = 0;
 
-	area_last_palette = TABLE16(data_00b334, (uint32_t)(int16_t)(scroll_index << 1));
+	area_last_palette = TABLE16(colour_editor_area_last_palette, (uint32_t)(int16_t)(scroll_index << 1));
 	if (area_last_palette < colour_editor_palette)
 		colour_editor_palette = area_last_palette;
 }
@@ -1288,7 +1288,7 @@ void colour_editor_palette_increase(void)
 	uint16_t next_palette = 0;
 
 	next_palette = (uint16_t)(colour_editor_palette + 1u);
-	if (TABLE16(data_00b334, (uint32_t)(int16_t)(colour_editor_area << 1)) < next_palette)
+	if (TABLE16(colour_editor_area_last_palette, (uint32_t)(int16_t)(colour_editor_area << 1)) < next_palette)
 		next_palette = 0u;
 	colour_editor_palette = next_palette;
 	unpack_palette_colour_into_red_green_blue_editor_fields();
@@ -1305,7 +1305,7 @@ void colour_editor_palette_decrease(void)
 	current_palette = colour_editor_palette;
 	previous_palette = (uint16_t)(current_palette - 1u);
 	if (current_palette == 0u)
-		previous_palette = TABLE16(data_00b334, (uint32_t)(int16_t)(colour_editor_area << 1));
+		previous_palette = TABLE16(colour_editor_area_last_palette, (uint32_t)(int16_t)(colour_editor_area << 1));
 	colour_editor_palette = previous_palette;
 	unpack_palette_colour_into_red_green_blue_editor_fields();
 	draw_colour_editor_values_blinking_the_selected_field();
@@ -1921,7 +1921,7 @@ void draw_rom_check_countdown(void)
 		scene_timer--;
 		step_timer = 0x3Bu;
 	}
-	vram_base = data_00ca54;
+	vram_base = countdown_digit_vram_base;
 	bcd_count = scene_timer;
 	digit_value = 0u;
 	draw_two_digit_row_with_priority(digit_value, bcd_count, vram_base);
@@ -2063,16 +2063,16 @@ void draw_extra_life_line(uint8_t colour, uint8_t mode, uint32_t destination)
 	source = no_extra_life_text_ADDRESS;
 	if (mode != 3u)
 	{
-		source = data_01916c_ADDRESS;
+		source = first_extend_line_label_ADDRESS;
 		destination = decode_font_encoding(colour, destination, source);
 		destination -= 0x14u;
 		source = 0x10641Bu;
 		destination = write_digits_blank_leading_zeros(colour, destination, source);
 		destination += 0x66u;
-		source = data_01915a_ADDRESS;
+		source = second_extend_line_blank_marker_ADDRESS;
 		if (first_extend_score != 0xFFFFFFFFu)
 		{
-			source = data_01917e_ADDRESS;
+			source = second_extend_line_label_and_difficulty_names_ADDRESS;
 			destination = decode_font_encoding(colour, destination, source);
 			destination -= 0x14u;
 			source = 0x106417u;
@@ -2127,7 +2127,7 @@ void draw_difficulty_line(uint8_t colour, uint16_t char_index, uint32_t destinat
 {
 	uint32_t source = 0;
 
-	source = data_017ed0[char_index & 0x3FFFu];
+	source = difficulty_level_font_pointers[char_index & 0x3FFFu];
 	destination = decode_font_encoding(colour, destination, source);
 	destination -= 0x18u;
 	mem_write8(destination, colour | 1u);
@@ -2142,11 +2142,11 @@ void skip_cabinet_type_value(void)
 
 /* Never reached: draws the cabinet type value, the text for single control upright, dual control upright
    or table chosen by the index. */
-void decode_font_character_by_index(uint8_t colour, uint16_t char_index, uint32_t destination)
+void unused_draw_cabinet_type_text(uint8_t colour, uint16_t char_index, uint32_t destination)
 {
 	uint32_t source = 0;
 
-	source = TABLE32(data_017ef0, (uint32_t)(int16_t)(char_index << 2));
+	source = TABLE32(cabinet_type_text_pointers, (uint32_t)(int16_t)(char_index << 2));
 	decode_font_encoding(colour, destination, source);
 }
 
@@ -2170,7 +2170,7 @@ void draw_sound_output_value(uint8_t colour, uint8_t alternate, uint32_t destina
 {
 	uint32_t source = 0;
 
-	source = data_01925e_ADDRESS;
+	source = stereo_sound_label_ADDRESS;
 	if (alternate != 0u)
 	{
 		decode_font_encoding(colour, destination, source);
@@ -2346,22 +2346,22 @@ void move_option_cursor_up(void)
 	if (test_item_cursor == 3u)
 	{
 		test_item_cursor--;
-		advance_wave_from_index(wave_index);
+		queue_game_options_cursor_jobs(wave_index);
 		return;
 	}
 	if (test_item_cursor == 7u)
 	{
 		test_item_cursor--;
-		advance_wave_from_index(wave_index);
+		queue_game_options_cursor_jobs(wave_index);
 		return;
 	}
 	if (test_item_cursor == 8u)
 	{
 		test_item_cursor -= 2u;
-		advance_wave_from_index(wave_index);
+		queue_game_options_cursor_jobs(wave_index);
 		return;
 	}
-	advance_wave_from_index(wave_index);
+	queue_game_options_cursor_jobs(wave_index);
 }
 
 /* Moves the game options cursor down one line, wrapping from the last line to the first and stepping
@@ -2378,22 +2378,22 @@ void move_option_cursor_down(void)
 	if (test_item_cursor == 3u)
 	{
 		test_item_cursor++;
-		advance_wave_from_index(wave_index);
+		queue_game_options_cursor_jobs(wave_index);
 		return;
 	}
 	if (test_item_cursor == 7u)
 	{
 		test_item_cursor += 2u;
-		advance_wave_from_index(wave_index);
+		queue_game_options_cursor_jobs(wave_index);
 		return;
 	}
 	if (test_item_cursor == 8u)
 	{
 		test_item_cursor++;
-		advance_wave_from_index(wave_index);
+		queue_game_options_cursor_jobs(wave_index);
 		return;
 	}
-	advance_wave_from_index(wave_index);
+	queue_game_options_cursor_jobs(wave_index);
 }
 
 /* Does nothing: the common return of the game options screen's input handlers, also the table entry for
@@ -2447,7 +2447,7 @@ void step_extra_life_choice(uint8_t direction_flag, uint32_t unused)
 			extend_setting = 0u;
 	}
 	table_offset = (extend_setting & 3u) << 3;
-	next_extend_score = data_0180b4[table_offset / 4u];
+	next_extend_score = extend_setting_scores[table_offset / 4u];
 	first_extend_score = first_extend_score_by_setting[table_offset / 4u];
 }
 
@@ -2495,7 +2495,7 @@ void step_cabinet_type_choice(uint8_t flags, uint32_t context)
 		}
 		option_three_choice = 2u;
 		table_index = (option_three_choice & 3u) << 1;
-		option_three_value = data_01814c[table_index];
+		option_three_value = cabinet_type_option_values[table_index];
 		option_three_extra = fourth_option_extra_values[table_index];
 		return;
 	}
@@ -2507,7 +2507,7 @@ void step_cabinet_type_choice(uint8_t flags, uint32_t context)
 	}
 	option_three_choice = 0u;
 	table_index = (option_three_choice & 3u) << 1;
-	option_three_value = data_01814c[table_index];
+	option_three_value = cabinet_type_option_values[table_index];
 	option_three_extra = fourth_option_extra_values[table_index];
 }
 

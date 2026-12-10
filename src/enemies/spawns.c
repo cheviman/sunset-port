@@ -659,7 +659,7 @@ void set_entity_second_flash_colour(uint8_t enabled, uint32_t entity)
 /* Processes a hit on an entity: clears it at once when the boss has died, ignores it when nothing hit
    it, plays only a sound when its health is 65,535 (cannot be hurt), otherwise takes 2 off its health,
    retiring it when the health runs out or else playing the hit sound and flashing it. */
-void process_entity_hit(uint32_t entity)
+void CONSOLE_ORIGINAL(process_entity_hit)(uint32_t entity)
 {
 	uint8_t sound_byte = 0;
 	uint16_t health = 0;
@@ -1233,7 +1233,7 @@ uint32_t update_enemy_frame_bounds(uint32_t count, uint32_t enemy)
 	uint32_t bounds = 0;
 
 	count = reset_part_priorities(count, enemy);
-	bounds = box_01448e_ADDRESS;
+	bounds = enemy_group_bounds_box_ADDRESS;
 	check_group_bounds(enemy, bounds);
 	return count;
 }
@@ -2122,14 +2122,14 @@ void init_rider_spawn(uint32_t rider, uint32_t *p_sprite_index, uint32_t *p_coun
 	OBJECT(rider)->ride_state = 0u;
 	count = 0x153u;
 	probe_x_8_15 = 0x153u;
-	spawn_boss_group_plain(rider, &count, p_count, &ignored_3, p_sprite_attributes, p_source_data, &ignored_6, &ignored_7, &ignored_4, &ignored_5);
-	boss_group_spawn_facing_right(rider, p_sprite_index, p_sprite_flags, p_sprite_attributes, p_source_data, &ignored_6, &ignored_7, p_object_slot, &ignored_5, &ignored_8);
+	spawn_rider_group_plain(rider, &count, p_count, &ignored_3, p_sprite_attributes, p_source_data, &ignored_6, &ignored_7, &ignored_4, &ignored_5);
+	rider_group_spawn_facing_right(rider, p_sprite_index, p_sprite_flags, p_sprite_attributes, p_source_data, &ignored_6, &ignored_7, p_object_slot, &ignored_5, &ignored_8);
 	*p_sprite_index = IN_PAGE(*p_sprite_index, OBJECT(rider)->kind);
 	*p_sprite_index = LINKED(*p_sprite_index, *p_sprite_index & 3u);
 	*p_sprite_index = LINKED(*p_sprite_index, (uint16_t)(*p_sprite_index << 1));
 	probe_x_8_15 = *p_sprite_index;
-	nearby_player = data_0586b4_ADDRESS;
-	OBJECT(rider)->x = data_0586b4[(uint16_t)*p_sprite_index / 2u];
+	nearby_player = rider_spawn_x_by_kind_ADDRESS;
+	OBJECT(rider)->x = rider_spawn_x_by_kind[(uint16_t)*p_sprite_index / 2u];
 	OBJECT(rider)->y = 0x38u;
 	OBJECT(rider)->contact_mask &= 0xCFu;
 	OBJECT(rider)->contact_mask |= 0x10u;

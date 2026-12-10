@@ -716,7 +716,7 @@ void start_object_timer(uint32_t object)
 {
 	OBJECT(object)->table = object_timer_start_part_record_ADDRESS;
 	OBJECT(object)->step++;
-	OBJECT(object)->wait = TABLE8(data_0159fc, (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
+	OBJECT(object)->wait = TABLE8(object_timer_wait_by_rank, (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
 }
 
 /* Computes entity sprite speeds and positions, then either clears the object's timer and sets its state
@@ -802,7 +802,7 @@ void enemy_step_down_transition(uint32_t enemy)
 	if ((movement_flags_before_step & 0x10u) != 0u)
 	{
 		OBJECT(enemy)->step = 6u;
-		OBJECT(enemy)->wait = TABLE8(data_0159fc, 0x1u + (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
+		OBJECT(enemy)->wait = TABLE8(object_timer_wait_by_rank, 0x1u + (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
 		return;
 	}
 	OBJECT(enemy)->step++;
@@ -1418,7 +1418,7 @@ void find_nearest_sprite_target(uint32_t object, uint32_t *p_y_position, uint32_
 	OBJECT(object)->link = (OBJECT(object)->link & 0xFFFFu) | 0xFFFF0000u;
 	*p_vertical_distance = OBJECT(object)->timer;
 	*p_vertical_distance = (uint16_t)(*p_vertical_distance << 3);
-	x = (uint16_t)(OBJECT(object)->x + data_0225a0[*p_vertical_distance / 2u]);
+	x = (uint16_t)(OBJECT(object)->x + target_search_window_x[*p_vertical_distance / 2u]);
 	y_position = (uint16_t)(OBJECT(object)->y + target_search_window_offsets[*p_vertical_distance / 2u]);
 	x_offset = TABLE16(target_search_window_offsets, 0x2u + *p_vertical_distance);
 	y_offset = TABLE16(target_search_window_offsets, 0x4u + *p_vertical_distance);
@@ -1567,7 +1567,7 @@ void update_object_walk_frame(uint32_t object)
 	{
 		OBJECT(object)->action = 1u;
 		OBJECT(object)->step = 0u;
-		OBJECT(object)->countdown_byte = data_02269e[difficulty_rank];
+		OBJECT(object)->countdown_byte = walk_countdown_by_difficulty[difficulty_rank];
 	}
 }
 
@@ -1676,7 +1676,7 @@ void run_enemy_leap_state_handler(uint32_t enemy, uint32_t *p_y_position, uint32
 	uint32_t y_position = *p_y_position;
 	uint16_t facing_probe_offset = 0, forward_probe_x = 0, forward_y = 0;
 
-	forward_probe_x = data_02279a;
+	forward_probe_x = enemy_walk_fall_probe_x;
 	probe_x_8_15 = forward_probe_x;
 	probe_y_0_15 = enemy_walk_fall_probe_offsets[0];
 	facing_probe_offset = enemy_walk_fall_probe_offsets[1];
@@ -1909,7 +1909,7 @@ void run_enemy_hop_state_handler(uint32_t enemy, uint32_t *p_y_position, uint32_
 	uint32_t y_position = *p_y_position;
 	uint16_t facing_probe_offset = 0, forward_probe_x = 0, forward_y = 0;
 
-	forward_probe_x = data_02279a;
+	forward_probe_x = enemy_walk_fall_probe_x;
 	probe_x_8_15 = forward_probe_x;
 	probe_y_0_15 = enemy_walk_fall_probe_offsets[0];
 	facing_probe_offset = enemy_walk_fall_probe_offsets[1];
@@ -1974,7 +1974,7 @@ void run_boss_wave_state_handler(uint32_t boss, uint32_t *p_spawn_flag, uint32_t
 	uint32_t y_position = *p_y_position;
 	uint16_t sprite_x_offset = 0, y_position_2 = 0;
 
-	*p_spawn_flag = (*p_spawn_flag & ~0xFFFFu) | data_022a62;
+	*p_spawn_flag = (*p_spawn_flag & ~0xFFFFu) | boss_wave_probe_x;
 	probe_x_8_15 = *p_spawn_flag;
 	probe_y_0_15 = boss_wave_probe_offsets[0];
 	sprite_x_offset = boss_wave_probe_offsets[1];
@@ -2333,10 +2333,10 @@ uint32_t load_enemy_sprite_frame(uint32_t tile_data, uint32_t enemy)
 	tile_data = LINKED(tile_data, (uint16_t)tile_data >> 3);
 	tile_data = (tile_data & ~0xFFu) | mem_read8(enemy_aim_pattern_tables[action_time_byte & 0x3FFFu] + (uint16_t)tile_data);
 	tile_data = LINKED(tile_data, (uint16_t)(tile_data << 2));
-	sprite_data_base = data_0232a2[(uint16_t)tile_data / 4u];
+	sprite_data_base = enemy_sprite_frame_pointers[(uint16_t)tile_data / 4u];
 	tile_data = IN_PAGE(tile_data, OBJECT(enemy)->sub_step);
 	tile_data = LINKED(tile_data, tile_data & 7u);
-	aim_angle = data_0232de[mem_read8(sprite_data_base + (uint16_t)tile_data)];
+	aim_angle = enemy_aim_angle_lookup[mem_read8(sprite_data_base + (uint16_t)tile_data)];
 	OBJECT(enemy)->aim_angle = aim_angle;
 	OBJECT(enemy)->angle = aim_angle;
 	OBJECT(enemy + 0x80u)->angle = aim_angle;
@@ -2355,7 +2355,7 @@ uint32_t load_enemy_sprite_frame(uint32_t tile_data, uint32_t enemy)
 	tile_data = LINKED(tile_data, sub_step_index);
 	fetch_x_offset_0_7 = tile_data;
 	if (sub_step_index == 0u)
-		OBJECT(enemy)->terrain_flags = (OBJECT(enemy)->terrain_flags & 0xFF00u) | (TABLE8(data_015a9c, (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1)) & 0xFFu);
+		OBJECT(enemy)->terrain_flags = (OBJECT(enemy)->terrain_flags & 0xFF00u) | (TABLE8(enemy_terrain_flags_by_rank, (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1)) & 0xFFu);
 	OBJECT(enemy)->sub_step++;
 	OBJECT(enemy)->script_flags |= 0x10u;
 	return tile_data;
@@ -2597,7 +2597,7 @@ void init_enemy_from_pattern(uint32_t object)
 {
 	uint8_t pattern_angle = 0;
 
-	pattern_angle = data_0234ee[OBJECT(object)->sub_step & 7u];
+	pattern_angle = enemy_pattern_init_angles[OBJECT(object)->sub_step & 7u];
 	OBJECT(object)->aim_angle = pattern_angle;
 	OBJECT(object)->angle = pattern_angle;
 	OBJECT(object + 0x80u)->angle = pattern_angle;
@@ -3108,7 +3108,7 @@ uint32_t pick_random_x_range(uint32_t base_data, uint32_t seed, uint32_t object)
 
 	seed = generate_random_seed(seed);
 	seed = ((uint16_t)seed >> 1) & 0xEu;
-	base_data = (base_data & ~0xFFFFu) | data_0246c8[seed / 2u];
+	base_data = (base_data & ~0xFFFFu) | pick_random_x_range_base_values[seed / 2u];
 	range_end = random_x_band_ends[seed / 2u];
 	OBJECT(object + 0x80u)->link = (OBJECT(object + 0x80u)->link & 0xFFFFu) | ((base_data & 0xFFFFu) << 16u);
 	OBJECT(object + 0x80u)->link = (OBJECT(object + 0x80u)->link & 0xFFFF0000u) | (range_end & 0xFFFFu);
@@ -3399,10 +3399,10 @@ void set_brother_spawn_delay(uint32_t brother, uint32_t *p_spacing, uint32_t *p_
 	randomise_group_spacing(*p_scroll_tile, p_spacing, &wait_delay);
 	*p_scroll_tile = IN_PAGE(*p_scroll_tile, difficulty_rank);
 	*p_scroll_tile = LINKED(*p_scroll_tile, *p_scroll_tile & 0xFu);
-	*p_scroll_tile = (*p_scroll_tile & ~0xFFu) | data_02895e[(uint16_t)*p_scroll_tile];
+	*p_scroll_tile = (*p_scroll_tile & ~0xFFu) | brother_spawn_delay_table[(uint16_t)*p_scroll_tile];
 	OBJECT(brother)->wait = wait_delay - *p_scroll_tile;
 	OBJECT(brother)->step++;
-	nearby_player = data_02895e_ADDRESS;
+	nearby_player = brother_spawn_delay_table_ADDRESS;
 	fetch_x_offset_0_7 = *p_scroll_tile;
 }
 
@@ -4578,7 +4578,7 @@ void dispatch_enemy_action_state(uint32_t enemy, uint32_t *p_x_position, uint32_
 	uint16_t facing_offset = 0;
 	uint32_t left_caller = 0;
 
-	*p_x_position = (*p_x_position & ~0xFFFFu) | data_04afbe;
+	*p_x_position = (*p_x_position & ~0xFFFFu) | enemy_action_probe_x;
 	probe_x_8_15 = *p_x_position;
 	probe_y_0_15 = enemy_action_probe_offsets[0];
 	facing_offset = enemy_action_probe_offsets[1];
@@ -4887,7 +4887,7 @@ uint32_t check_cart_position_limit(uint32_t x_position, uint32_t cart)
 	{
 		OBJECT(cart)->table = cart_position_limit_part_record_ADDRESS;
 		OBJECT(cart)->terrain_flags &= 0xFFu;
-		OBJECT(cart)->action_time_byte = TABLE8(data_01599c, (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
+		OBJECT(cart)->action_time_byte = TABLE8(cart_position_limit_action_time_by_rank, (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
 		OBJECT(cart)->wait = 0u;
 		OBJECT(cart)->sub_step++;
 	}
@@ -4993,7 +4993,7 @@ void handle_object_action_state(uint32_t object)
 	{
 		OBJECT(object)->sub_step = 1u;
 		OBJECT(object)->wait = 0x10u;
-		OBJECT(object)->action_time_byte = TABLE8(data_01599c, 0x1u + (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
+		OBJECT(object)->action_time_byte = TABLE8(cart_position_limit_action_time_by_rank, 0x1u + (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
 		return;
 	}
 	OBJECT(object)->sub_step++;
@@ -5165,7 +5165,7 @@ void check_cart_position_limit_alt(uint32_t cart)
 	{
 		OBJECT(cart)->table = cart_position_limit_alt_part_record_ADDRESS;
 		OBJECT(cart)->terrain_flags &= 0xFFu;
-		OBJECT(cart)->action_time_byte = TABLE8(data_0159bc, (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
+		OBJECT(cart)->action_time_byte = TABLE8(cart_position_limit_alt_action_time_by_rank, (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
 		OBJECT(cart)->wait = 0u;
 		OBJECT(cart)->sub_step++;
 	}

@@ -149,9 +149,9 @@ void add_score_to_display(uint8_t score_flags, uint32_t *p_slot_index, uint32_t 
 	if (points_nibble == 0u)
 		return;
 	extend = 0u;
-	points_amount_pointer = data_009b8e[points_table_index & 0x3FFFu] - 1u;
+	points_amount_pointer = score_points_bcd_amounts[points_table_index & 0x3FFFu] - 1u;
 	least_significant_score_digit = mem_read8(points_amount_pointer);
-	player_score_pointer = TABLE32(data_0087b6, (uint32_t)(int16_t)(probe_tile_kind_0_15 << 2)) + 3u;
+	player_score_pointer = TABLE32(player_score_display_addresses, (uint32_t)(int16_t)(probe_tile_kind_0_15 << 2)) + 3u;
 	least_significant_display_digit = mem_read8(player_score_pointer);
 	least_significant_display_sum = m68k_abcd(least_significant_display_digit, least_significant_score_digit, extend);
 	extend = m68k_abcd_cy(least_significant_display_digit, least_significant_score_digit, extend);

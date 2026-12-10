@@ -80,7 +80,8 @@ conflict); each game keeps its regions, its loader's spans and its pack's name.
 - [x] `game_assets_loaded_spans`, `assets_layout.c` and its `--write-layout`, the ROM set's load,
       `ssriders_assets_check` (the pack written, read back and made from the ROM set: the same bytes); the 22
       scenarios from the folder and from the pack (`SSRIDERS_ASSETS`): 22 of 22 each; the pack 4,932,188 bytes.
-- [ ] simpsons-port on the shared module (the same pack, byte for byte).
+- [ ] simpsons-port on the shared module (the same pack, byte for byte). After Sunset (Sebas, 10-12-2026: "no
+      estamos haciendo el tmnt, estamos con el sunset").
 - [ ] tmnt-port on it: its `extract.c`, `extract_*.c`, `deflate.c` and `tools/extract_layout.py` go; the first run
       writes the pack, not the PNG folder (the folder stays for who runs the Python tools).
 
@@ -90,7 +91,8 @@ conflict); each game keeps its regions, its loader's spans and its pack's name.
       `embed.cmake`), a game controller before a TV's remote.
 - [x] The window's first run (`ports/sdl/first_run.c`, `letters.c`, the font), `.zip` and `.7z` (simpsons-port's
       `rom_set_7z.c` and the LZMA SDK). With `join.txt` the window's 7,001 frames are the headless's in state,
-      picture and sound. The console's window (`ssriders_console`) still calls TMNT's console API: block 2.
+      picture and sound. The console's window (`ssriders_console`) on Sunset's console API (block 2): its 7,001 frames
+      of `join.txt` are its headless's.
 - [ ] The EEPROM kept (`ssriders.nv`): the arcade's settings and high scores between sessions.
 - [ ] The icons from Sebas's pictures (`local/icon_cormano.png`, 256 x 256; the Android TV banner from
       `local/banner_cormano.jpg`, 473 x 300).
@@ -148,3 +150,17 @@ conflict); each game keeps its regions, its loader's spans and its pack's name.
   from the assets folder and from the pack, the static analysis 36,708 of 36,708, the window's 7,001 frames of
   `join.txt` the headless's, the console with nothing of its own the arcade's, and no executable with a stretch of
   the ROM set.
+- 10-12-2026, block 2: the decomp's object names (symbols.txt, tools/game_profile.py; sunset-decomp's src regenerated,
+  the same as this one's but for `CONSOLE_ORIGINAL`), WIDE's checks against block 1 (stage 1's objects taken away
+  in the wider sides: 16:10 129, 16:9 200, 20:9 220, from 2,659, 3,110 and 3,622) and the console: the Konami code,
+  the settings, CONTROLS with Kenney's prompts, the ChevimanPorts splash at half size (WIDE does not stretch it), the
+  attract left alone going on to the game's intro with its music. The 22 scenarios identical, the static analysis
+  36,708 of 36,708, the pack 4,932,188 bytes, both windows their headless's, the console with `--arcade-start` the
+  arcade.
+- 10-12-2026, block 3 (Sebas: "te pido que traigas cosas de los otros que nos funcionaron y las omitis"): who plays
+  whom as simpsons-port's characters.c (`console/riders.c`: the four riders on the game's own screen, LEFT and RIGHT
+  among the free ones, the "3P < STEVE >" line in a game, SAME RIDER), SOUND TEST as tmnt-port's (MUSIC, EFFECT,
+  STOP, by number: the assets name no song), the menus' move sound (`MOVE_SOUND`, effect 25, none on SOUND TEST),
+  WIDE AUTO by the screen's shape (the default; a script keeps it off, as the headless has no screen), EXIT under
+  `SSRIDERS_SYSTEM_EXIT`, and COINS UNLIMITED or INSERT (ARCADE as the cabinet: a coin, CONTROL_COIN, in the slot of
+  the player's rider).

@@ -53,8 +53,8 @@ void dispatch_screen_command(uint8_t command, uint32_t axis_value, uint32_t *p_p
 		case stop_camera_ADDRESS:
 			stop_camera();
 			break;
-		case wake_riding_boss_ADDRESS:
-			wake_riding_boss();
+		case request_dismount_line_up_ADDRESS:
+			request_dismount_line_up();
 			break;
 		case set_go_prompt_ready_ADDRESS:
 			set_go_prompt_ready();
@@ -62,8 +62,8 @@ void dispatch_screen_command(uint8_t command, uint32_t axis_value, uint32_t *p_p
 		case update_scroll_layer_params_ADDRESS:
 			update_scroll_layer_params();
 			break;
-		case request_boss_duel_ADDRESS:
-			request_boss_duel();
+		case request_horse_dismount_ADDRESS:
+			request_horse_dismount();
 			break;
 		case set_boss_active_ADDRESS:
 			set_boss_active();
@@ -162,8 +162,8 @@ void set_camera_axis_table(uint8_t axis_and_sign, uint32_t register_address)
 	uint8_t layer_select = 0;
 
 	camera_rate_target = (axis_and_sign & 0xFEu) << 1;
-	camera_table_base = data_04e430_ADDRESS;
-	camera_rate_step = data_04e430[camera_rate_target / 2u];
+	camera_table_base = camera_rate_step_by_axis_ADDRESS;
+	camera_rate_step = camera_rate_step_by_axis[camera_rate_target / 2u];
 	camera_rate_target_word = camera_rate_targets[camera_rate_target / 2u];
 	layer_select = axis_and_sign & 1u;
 	probe_y_0_15 = layer_select;
@@ -196,10 +196,10 @@ void stop_camera(void)
 	camera_stop_pending = 1u;
 }
 
-/* Sets boss_duel_request to 1, which wakes the riding boss. */
-void wake_riding_boss(void)
+/* Sets horse_dismount_request to 1: the riding players ride to their places to get off. */
+void request_dismount_line_up(void)
 {
-	boss_duel_request = 1u;
+	horse_dismount_request = 1u;
 }
 
 /* Sets go_prompt_ready to 1. */
@@ -218,10 +218,10 @@ void update_scroll_layer_params(void)
 	layer_a_scroll_flags &= ~4u;
 }
 
-/* Sets bit 7 of boss_duel_request, asking for the boss duel. */
-void request_boss_duel(void)
+/* Sets bit 7 of horse_dismount_request: the players jump off their horses. */
+void request_horse_dismount(void)
 {
-	boss_duel_request |= 0x80u;
+	horse_dismount_request |= 0x80u;
 }
 
 /* Sets boss_active to 1, marking the stage's boss as on the screen. */

@@ -18,10 +18,10 @@ void frame_command_set_two_part_base_offsets(uint32_t object, uint32_t *p_stream
 {
 	uint16_t stream_value = 0;
 
-	*p_table_pointer = data_023d54_ADDRESS;
+	*p_table_pointer = two_part_base_x_offsets_ADDRESS;
 	stream_value = (uint16_t)(mem_read16(*p_stream_pointer) << 1);
-	OBJECT(object + 0x80u)->base_offset_x = TABLE16(data_023d54, (uint32_t)(int16_t)stream_value);
-	OBJECT(object + 0x100u)->base_offset_x = TABLE16(data_023d54, (uint32_t)(int16_t)stream_value);
+	OBJECT(object + 0x80u)->base_offset_x = TABLE16(two_part_base_x_offsets, (uint32_t)(int16_t)stream_value);
+	OBJECT(object + 0x100u)->base_offset_x = TABLE16(two_part_base_x_offsets, (uint32_t)(int16_t)stream_value);
 	fetch_x_offset_0_7 = stream_value;
 	*p_stream_pointer += 2u;
 	*p_stream_value = (*p_stream_value & 0xFFFF0000u) | stream_value;
@@ -43,13 +43,13 @@ uint32_t set_draw_order_from_y(uint32_t object)
 	fetch_x_offset_16_31 = 5u;
 	do
 	{
-		if ((int16_t)TABLE16(data_023d94, 0x2u + (uint32_t)(int16_t)table_offset) <= (int16_t)y)
+		if ((int16_t)TABLE16(y_draw_order_limit_pairs, 0x2u + (uint32_t)(int16_t)table_offset) <= (int16_t)y)
 			break;
 		table_offset = (uint16_t)(table_offset + 4u);
 		rows_left = count - 1u;
 		count = rows_left;
 	} while (rows_left != 0xFFFFu);
-	draw_order = TABLE16(data_023d94, (uint32_t)(int16_t)table_offset);
+	draw_order = TABLE16(y_draw_order_limit_pairs, (uint32_t)(int16_t)table_offset);
 	OBJECT(object)->draw_order = draw_order;
 	OBJECT(object + 0x80u)->draw_order = draw_order;
 	OBJECT(object + 0x100u)->draw_order = draw_order;

@@ -20,7 +20,10 @@
  *    replay recorded controls, which moved edges would put out of step), a screen of its own (a stage's poster, a
  *    bounty card) or a flipped screen. The picture is as wide as WIDE says all the play. A side goes no further than
  *    the map does: at a map's end the picture takes the columns on the other side, panning there (the left one up to
- *    WIDE_MOST_LEFT), and what neither side has (a map narrower than the picture) is black, half at each side.
+ *    WIDE_MOST_LEFT), and what neither side has (a map narrower than the picture) is black, half at each side. A map
+ *    the game loops has no end, but it starts at its column 0 all the same. Stage 2's train is a thing on the ground,
+ *    not a place: it holds no side to its ends, only the left one back until it comes on. A stage starts with all the
+ *    extra columns on the right, and the picture stays put until the scroll has the board's screen in its middle.
  */
 #include "console_internal.h"
 
@@ -45,10 +48,21 @@
 #define CODE_PLACE              0x2000  /* and its codes there, past its colours */
 #define FLIP_REGISTER           0x1E80
 #define CANYON_STAGE            5u      /* (layer B's blank tile is another there, as write_blank_tile_entry) */
+#define STAGE_FIRST_VIEW        16      /* the map's pixel at the board's column 0 as every stage starts */
+#define TRAIN_STAGE             1u      /* stage 2: its layer B holds only the train, over the ground of layer A */
+#define TRAIN_LAYER             1
+#define TRAIN_GONE_VIEW         (-368)  /* its view once it has left, for the fight: 80 pixels right of the screen */
+#define SCENE_CARD              2u      /* the game_scene a stage's end goes to, the next one's card in it */
+#define SCENE_OPENING           3u      /* the stage's opening, before SCENE_STAGE */
+#define OPENING_SCREEN_UP       4u      /* its scene_step from which the stage's screen is up */
 #define NO_COLUMN               (-0x10000)
 #define OBJECTS                 128
 #define PLAYER_OBJECTS_FIRST    57      /* 181C80-18287F: the players' objects, their shots among them */
 #define PLAYER_OBJECTS_END      81
+#define SHOT_OBJECTS_FIRST      81      /* 182880-18387F: the players' shots, 8 a player */
+#define SHOT_OBJECTS_END        113
+#define PICTURE_TOP             0x10    /* the rows of the board's picture, as an object's y */
+#define PICTURE_BOTTOM          0xF0
 #define WIDE_LAYERS             2
 
 /* The columns each side takes, with square pixels: 398 x 224 is 16:9, 498 20:9 and 358 16:10 */
@@ -64,18 +78,20 @@ static const struct
 } k_boxes[] =
 {
 	{ entity_group_bounds_box_ADDRESS, false },
-	{ box_01448e_ADDRESS, false },
+	{ enemy_group_bounds_box_ADDRESS, false },
 	{ moving_scenery_bounds_box_ADDRESS, false },
-	{ box_01449e_ADDRESS, false },
-	{ box_0144a6_ADDRESS, false },
-	{ box_0144ae_ADDRESS, false },
-	{ box_0144b6_ADDRESS, false },
-	{ box_0144be_ADDRESS, false },
-	{ box_0144c6_ADDRESS, false },
-	{ box_0144ce_ADDRESS, false },
-	{ box_04720e_ADDRESS, false },
+	{ spawn_group_bounds_box_ADDRESS, false },
+	{ type_22_23_bounds_box_ADDRESS, false },
+	{ type_24_bounds_box_ADDRESS, false },
+	{ simple_part_group_bounds_box_ADDRESS, false },
+	{ type_41_bounds_box_ADDRESS, false },
+	{ script_group_bounds_box_ADDRESS, false },
+	{ seven_segment_group_bounds_box_ADDRESS, false },
+	{ scenery_part_bounds_box_ADDRESS, false },
+	{ scenery_state_bounds_box_ADDRESS, false },
+	{ screen_window_box_ADDRESS, false },
 	{ enemy_window_box_ADDRESS, false },
-	{ box_04721e_ADDRESS, true },
+	{ screen_left_window_box_ADDRESS, true },
 };
 #define BOXES   ((int)(sizeof(k_boxes) / sizeof(k_boxes[0])))
 
@@ -103,6 +119,7 @@ static bool g_menus;                                        /* this frame is a m
 static int g_ring_column[WIDE_LAYERS][RING_TILES_X];        /* the map's column each of the ring's holds */
 static int g_ring_top[WIDE_LAYERS], g_ring_height[WIDE_LAYERS], g_ring_dirty[WIDE_LAYERS];
 static int g_ring_view[WIDE_LAYERS];                        /* the map's pixel at the board's column 0, last frame */
+static bool g_train_gone;                                   /* the sides' columns of the train's layer are blank */
 static uint8_t g_box_original[sizeof(k_boxes) / sizeof(k_boxes[0])][4];    /* x_min and x_max as the program has them */
 static int g_boxes_left, g_boxes_right;                     /* what the boxes are widened by */
 static bool g_boxes_taken;
@@ -147,6 +164,12 @@ static wide_map read_map(int layer)
 		map.pixels = layer_b_tile_setting;
 	}
 	return map;
+}
+
+/* Whether the layer holds a thing that comes and goes over the ground, not a place: stage 2's train */
+static bool is_train(int layer)
+{
+	return layer == TRAIN_LAYER && stage_number == TRAIN_STAGE;
 }
 
 /* The map's row of tiles one above the screen's first (its row 0 the map's top) */
@@ -218,18 +241,38 @@ static bool shows_map(const wide_map *map, int *differ, int *cells)
 	return different * 2 <= count;
 }
 
-/* Whether WIDE is asked for and the game is in a play, whatever its screen shows */
+static int screen_wide;    /* WIDE AUTO's, as the port says the screen is (WIDE_OFF till it does) */
+
+void console_set_screen_wide(int kind)
+{
+	screen_wide = kind > WIDE_OFF && kind < WIDE_AUTO ? kind : WIDE_OFF;
+}
+
+int console_wide_in_effect(void)
+{
+	const int wide = console_settings.wide;
+
+	if (wide == WIDE_AUTO)
+		return console.arcade_test ? WIDE_OFF : screen_wide;    /* (the arcade's scenarios: WIDE changes the play) */
+	return wide > WIDE_OFF && wide < WIDE_AUTO ? wide : WIDE_OFF;
+}
+
+/* Whether WIDE is asked for and the game is in a play, whatever its screen shows: its scenes from the stage's on, and
+   the frames where the stage's screen is up in another one, which would be shown in the board's columns: its opening's
+   last, and the end's first, the sides kept till the game clears the screen */
 static bool in_play(void)
 {
-	return console_settings.wide > WIDE_OFF && console_settings.wide < WIDE_KINDS && game_mode == GAME_MODE_PLAY
-		&& game_scene >= SCENE_STAGE && !screen_building && !(ssriders_board.tile_ram[FLIP_REGISTER] & 0x01);
+	return console_wide_in_effect() > WIDE_OFF && game_mode == GAME_MODE_PLAY
+		&& (game_scene >= SCENE_STAGE || (game_scene == SCENE_OPENING && scene_step >= OPENING_SCREEN_UP)
+			|| (game_scene == SCENE_CARD && g_side))
+		&& !screen_building && !(ssriders_board.tile_ram[FLIP_REGISTER] & 0x01);
 }
 
 /* WIDE's columns a side now, 0 out of a play on the stage's map, and the columns of the map each side is to show:
    those, no further than the maps go, what one side cannot take going to the other */
 static int sides_target(int *left, int *right)
 {
-	int side, room_left = WIDE_MOST_LEFT, room_right = SSRIDERS_VIDEO_MAX_MORE;
+	int side, scrolled, room_left = WIDE_MOST_LEFT, room_right = SSRIDERS_VIDEO_MAX_MORE;
 
 	*left = *right = 0;
 	if (!in_play())
@@ -241,14 +284,27 @@ static int sides_target(int *left, int *right)
 
 		if (!shows_map(&map, NULL, NULL))
 			return 0;
-		if (!map.drawn || map.looping || !map.pixels)
-			continue;    /* (a map the game loops, or does not draw, has no ends) */
+		if (!map.drawn || !map.pixels)
+			continue;
+		if (is_train(layer))
+		{
+			/* (the train holds no side to its map's ends, only the left one back till it comes on: none while it
+			   waits, then no further than it has come) */
+			room_left = least(room_left, map.pixels > view ? map.pixels - view : 0);
+			continue;
+		}
+		/* (a map the game loops starts at its column 0 too, black left of it, and has no end) */
 		room_left = least(room_left, view < 0 ? 0 : view);
-		room_right = least(room_right, map.pixels - view - SSRIDERS_VIDEO_WIDTH < 0 ? 0
-			: map.pixels - view - SSRIDERS_VIDEO_WIDTH);
+		if (!map.looping)
+			room_right = least(room_right, map.pixels - view - SSRIDERS_VIDEO_WIDTH < 0 ? 0
+				: map.pixels - view - SSRIDERS_VIDEO_WIDTH);
 	}
-	side = k_sides[console_settings.wide];
-	*left = least(side, room_left);
+	side = k_sides[console_wide_in_effect()];
+	/* (a stage starts with the board's own left edge, all the extra on the right, and the picture stays put while it
+	   scrolls till the board's screen is in its middle: the left side takes what layer A, the ground, has scrolled
+	   since the start, and more only of what the right one cannot take) */
+	scrolled = read_map(0).position - BOARD_MAP_X - STAGE_FIRST_VIEW;
+	*left = least(side, least(room_left, scrolled > 0 ? scrolled : 0));
 	*right = least(side, room_right);
 	*right += least(2 * side - *left - *right, room_right - *right);
 	*left += least(2 * side - *left - *right, room_left - *left);
@@ -313,10 +369,17 @@ static void fill_sides(int layer)
 	int first = floor_divide(view - g_left - g_hidden_left + least(moved, 0), 8);
 	int last = floor_divide(view + SSRIDERS_VIDEO_WIDTH + g_right + g_hidden_right - 1 + (moved > 0 ? moved : 0), 8);
 	const int top = map_top(&map);
+	/* (gone for the fight, the train stands right of the board's screen: no side shows it) */
+	const bool gone = is_train(layer) && view <= TRAIN_GONE_VIEW;
 
 	g_ring_view[layer] = view;
 	if (!map.drawn)
 		return;
+	if (layer == TRAIN_LAYER && gone != g_train_gone)
+	{
+		g_train_gone = gone;
+		g_ring_dirty[layer] = 3;
+	}
 	if (last - first >= RING_TILES_X)
 	{
 		if (moved > 0)
@@ -351,7 +414,7 @@ static void fill_sides(int layer)
 			const int place = ring_place(&map, column, row);
 			uint8_t colour, code;
 
-			map_cell(&map, column, row, &colour, &code);
+			map_cell(&map, gone ? -1 : column, row, &colour, &code);    /* (left of the map: blank) */
 			ssriders_board.tile_ram[place] = colour;
 			ssriders_board.tile_ram[CODE_PLACE + place] = code;
 		}
@@ -435,7 +498,12 @@ void console_wide_frame(void)
 		return;
 	}
 	for (int layer = 0; layer < WIDE_LAYERS; layer++)
+	{
+		/* (the opening writes the stage's screen over the ring: the sides anew, and in the stage's first frames) */
+		if (game_scene == SCENE_OPENING)
+			g_ring_dirty[layer] = 3;
 		fill_sides(layer);
+	}
 	apply_sides();
 }
 
@@ -525,32 +593,47 @@ int console_wide_check(char *text, size_t size)
 	return columns[0] + columns[1];
 }
 
-/* The objects but the players' that are in use now and were not, or were and are not now ('appeared' false), with
-   their x in WIDE's sides. A shot or a burst born or ending there counts too: the text says which to look at */
-static int count_in_sides(int16_t *seen, bool appeared, const char *what, char *text, size_t size)
+/* What the check saw at its last call */
+typedef struct
 {
+	uint8_t life[OBJECTS];    /* 0 free, 1 in use and not drawn yet, 2 in use and drawn once */
+	int left, right;          /* the sides */
+} watched;
+
+/* The objects but the players' that are drawn (flags bits 0 and 7) for the first time since they are in use
+   ('appeared'), or are freed after being drawn (one that blinks does neither), on the picture's rows and in WIDE's
+   sides, then and now as they pan. The players' shots come at their player's gun, where that player stands, so only
+   their going counts. A hit's burst or a thing broken ending there counts too: the text says which to look at */
+static int count_in_sides(watched *seen, bool appeared, const char *what, char *text, size_t size)
+{
+	const int left = least(g_left, seen->left), right = least(g_right, seen->right);
 	int count = 0;
 	size_t length = 0;
 
 	if (size)
 		text[0] = '\0';
+	seen->left = g_left;
+	seen->right = g_right;
 	for (int index = 0; index < OBJECTS; index++)
 	{
 		const struct object *object = OBJECT(OBJECT_ADDRESS((uint32_t)index));
 		const bool in_use = (object->flags & 1u) != 0u;
-		const bool was_in_use = seen[index] != INT16_MIN;
-		const int position = appeared ? (int16_t)object->x : seen[index];
-		const bool changed = appeared ? in_use && !was_in_use : !in_use && was_in_use;
+		const bool shown = (object->flags & 0x81u) == 0x81u;
+		const uint8_t life = seen->life[index];
+		const bool changed = appeared ? shown && life != 2u : !in_use && life == 2u;
+		/* (an object taken away keeps where it was: the program's removals clear its flags) */
+		const int x = (int16_t)object->x, y = (int16_t)object->y;
 
-		seen[index] = in_use ? (int16_t)object->x : INT16_MIN;
-		if (!changed || (index >= PLAYER_OBJECTS_FIRST && index < PLAYER_OBJECTS_END))
+		seen->life[index] = (uint8_t)(shown || (in_use && life == 2u) ? 2 : in_use);
+		if (!changed || (index >= PLAYER_OBJECTS_FIRST && index < PLAYER_OBJECTS_END)
+			|| (appeared && index >= SHOT_OBJECTS_FIRST && index < SHOT_OBJECTS_END)
+			|| y < PICTURE_TOP || y >= PICTURE_BOTTOM)
 			continue;
-		if ((position < SCREEN_LEFT && position >= SCREEN_LEFT - g_left)
-			|| (position >= SCREEN_RIGHT && position < SCREEN_RIGHT + g_right))
+		if ((x < SCREEN_LEFT && x >= SCREEN_LEFT - left) || (x >= SCREEN_RIGHT && x < SCREEN_RIGHT + right))
 		{
 			if (length < size)
-				length += (size_t)snprintf(text + length, size - length, "%s object %d %s at x %04X; ", count ? "" : "WIDE:",
-					index, what, (unsigned)position & 0xFFFFu);
+				length += (size_t)snprintf(text + length, size - length, "%s object %d %s at x %04X y %04X; ",
+					count ? "" : "WIDE:", index, what, (unsigned)x & 0xFFFFu, (unsigned)y & 0xFFFFu);
 			count++;
 		}
 	}
@@ -559,28 +642,14 @@ static int count_in_sides(int16_t *seen, bool appeared, const char *what, char *
 
 int console_wide_spawn_check(char *text, size_t size)
 {
-	static int16_t seen[OBJECTS];
-	static bool started;
+	static watched seen;
 
-	if (!started)
-	{
-		for (int index = 0; index < OBJECTS; index++)
-			seen[index] = INT16_MIN;
-		started = true;
-	}
-	return count_in_sides(seen, true, "put in sight", text, size);
+	return count_in_sides(&seen, true, "put in sight", text, size);
 }
 
 int console_wide_gone_check(char *text, size_t size)
 {
-	static int16_t seen[OBJECTS];
-	static bool started;
+	static watched seen;
 
-	if (!started)
-	{
-		for (int index = 0; index < OBJECTS; index++)
-			seen[index] = INT16_MIN;
-		started = true;
-	}
-	return count_in_sides(seen, false, "gone in sight", text, size);
+	return count_in_sides(&seen, false, "gone in sight", text, size);
 }

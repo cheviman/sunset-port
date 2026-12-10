@@ -280,7 +280,7 @@ uint32_t checksum_default_settings(uint32_t checksum)
 		count = test_count;
 		signature_cursor++;
 	} while (test_count != 0xFFFFu);
-	settings_byte_or_complement = data_019ad0;
+	settings_byte_or_complement = factory_defaults_last_word;
 	running_sum += settings_byte_or_complement;
 	last_byte_or_complement = eeprom_image_checksum_last_byte[0];
 	running_sum += last_byte_or_complement;
@@ -382,7 +382,7 @@ void write_indexed_text_entry_to_tile_layer(uint16_t tile_index)
 	tile_index = (uint16_t)(tile_index << 2);
 	if ((tile_index & 0x200u) != 0u)
 	{
-		block_table_cursor = TABLE32(data_019ad2, tile_index & 0x1FFu);
+		block_table_cursor = TABLE32(text_block_pointers, tile_index & 0x1FFu);
 		for (;;)
 		{
 			block_vram_cursor = mem_read32(block_table_cursor);
@@ -404,7 +404,7 @@ void write_indexed_text_entry_to_tile_layer(uint16_t tile_index)
 			}
 		}
 	}
-	entry_cursor = TABLE32(data_019ad2, (uint32_t)(int16_t)tile_index);
+	entry_cursor = TABLE32(text_block_pointers, (uint32_t)(int16_t)tile_index);
 	for (;;)
 	{
 		vram_destination = mem_read32(entry_cursor);

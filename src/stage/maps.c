@@ -40,7 +40,7 @@ void load_wave_tile_data(uint32_t *p_tile_data, uint32_t *p_source_data)
 			continue;
 		row_word = mem_read8(*p_source_data);
 		row_word = (uint8_t)(row_word << 2);
-		*p_tile_data = data_00c6c4[row_word / 4u];
+		*p_tile_data = tile_row_base_offsets[row_word / 4u];
 		(*p_source_data)++;
 		row_skip_count = mem_read8(*p_source_data);
 		tile_row_offset = row_skip_count;

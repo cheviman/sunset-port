@@ -61,24 +61,24 @@ uint32_t init_horse_rider_object(uint32_t object)
 	OBJECT(object)->animation = 0u;
 	OBJECT(object)->animation_flags = 0u;
 	angle_table_index = OBJECT(object)->target_angle;
-	colour_override = data_007b42[angle_table_index];
+	colour_override = horse_rider_colour_by_target_angle[angle_table_index];
 	OBJECT(object)->colour_override = colour_override;
 	OBJECT(object + 0x80u)->colour_override = colour_override;
 	angle_table_offset = OBJECT(object)->angle;
-	angle_colour_bits = data_007b46[angle_table_offset];
+	angle_colour_bits = horse_rider_colour_bits_by_angle[angle_table_offset];
 	OBJECT(object)->colour_override |= angle_colour_bits;
 	OBJECT(object + 0x80u)->colour_override |= angle_colour_bits;
-	OBJECT(object)->draw_order = data_007b4e[angle_table_offset];
-	OBJECT(object + 0x80u)->draw_order = data_007b4e[angle_table_offset];
-	status = data_007b56[angle_table_offset];
+	OBJECT(object)->draw_order = horse_rider_draw_order_by_angle[angle_table_offset];
+	OBJECT(object + 0x80u)->draw_order = horse_rider_draw_order_by_angle[angle_table_offset];
+	status = horse_rider_status_by_angle[angle_table_offset];
 	OBJECT(object)->status = status;
-	OBJECT(object)->scale = data_007b5e[status];
-	OBJECT(object + 0x80u)->scale = data_007b5e[status];
+	OBJECT(object)->scale = horse_rider_scale_by_status[status];
+	OBJECT(object + 0x80u)->scale = horse_rider_scale_by_status[status];
 	angle_table_offset = (uint16_t)(angle_table_offset << 1);
-	OBJECT(object)->y_speed = data_007b64[angle_table_offset / 2u];
+	OBJECT(object)->y_speed = horse_rider_y_speed_by_angle[angle_table_offset / 2u];
 	OBJECT(object)->timer = 0x10u;
 	angle_table_offset = (uint16_t)(angle_table_offset << 1);
-	OBJECT(object)->x = data_007b74[angle_table_offset / 2u];
+	OBJECT(object)->x = horse_rider_x_by_angle[angle_table_offset / 2u];
 	OBJECT(object)->y = horse_rider_start_y_by_angle[angle_table_offset / 2u];
 	OBJECT(object)->flags |= 0x80u;
 	OBJECT(object + 0x80u)->flags |= 0x80u;
@@ -104,7 +104,7 @@ uint32_t advance_horse_rider_phase(uint32_t default_result, uint32_t object)
 		default_result = OBJECT(object)->target_angle;
 		if (scene_subsubstep == 1u)
 			default_result = 3u;
-		OBJECT(object)->timer = data_007bd4[default_result];
+		OBJECT(object)->timer = horse_rider_phase_timers_by_angle[default_result];
 		probe_tile_kind_0_15 = default_result;
 		return default_result;
 	}
@@ -127,7 +127,7 @@ void start_horse_rider_walk(uint32_t object)
 		OBJECT(object)->state++;
 		OBJECT(object)->animation_flags &= ~4u;
 		OBJECT(object + 0x80u)->animation_flags &= ~4u;
-		OBJECT(object)->y_speed = 0u - data_007b64[OBJECT(object)->angle];
+		OBJECT(object)->y_speed = 0u - horse_rider_y_speed_by_angle[OBJECT(object)->angle];
 		OBJECT(object)->timer = 0x10u;
 	}
 }
@@ -917,7 +917,7 @@ uint32_t load_boss_and_check_bounds(uint32_t result, uint16_t command, uint32_t 
 		clear_object_if_flagged(object);
 		break;
 	}
-	bounds = box_01449e_ADDRESS;
+	bounds = spawn_group_bounds_box_ADDRESS;
 	check_group_bounds(object, bounds);
 	return result;
 }
@@ -978,7 +978,7 @@ uint32_t spawn_object_and_check_bounds(uint32_t result, uint16_t command, uint32
 		clear_object_if_flagged(object);
 		break;
 	}
-	bounds = box_01449e_ADDRESS;
+	bounds = spawn_group_bounds_box_ADDRESS;
 	check_group_bounds(object, bounds);
 	return result;
 }
@@ -1007,7 +1007,7 @@ uint32_t dispatch_load_type_16(uint32_t result, uint16_t type_index, uint32_t ob
 		idle_stub();
 		break;
 	}
-	bounds = box_01448e_ADDRESS;
+	bounds = enemy_group_bounds_box_ADDRESS;
 	check_group_bounds(object, bounds);
 	return result;
 }
@@ -1046,7 +1046,7 @@ uint32_t handle_state_a(uint32_t return_value, uint16_t state, uint32_t object)
 		return_value = set_object_sprite_set_a(object);
 		break;
 	}
-	bounds = box_01448e_ADDRESS;
+	bounds = enemy_group_bounds_box_ADDRESS;
 	check_group_bounds(object, bounds);
 	return return_value;
 }
@@ -1080,7 +1080,7 @@ uint32_t handle_state_b(uint32_t return_value, uint16_t state, uint32_t object)
 		return_value = set_object_sprite_set_b(object);
 		break;
 	}
-	bounds = box_01448e_ADDRESS;
+	bounds = enemy_group_bounds_box_ADDRESS;
 	check_group_bounds(object, bounds);
 	return return_value;
 }
@@ -1524,7 +1524,7 @@ uint32_t dispatch_state_handler(uint32_t result, uint16_t state_index, uint32_t 
 		return_zero_alt();
 		break;
 	}
-	bounds = box_01448e_ADDRESS;
+	bounds = enemy_group_bounds_box_ADDRESS;
 	check_group_bounds(object, bounds);
 	return result;
 }
@@ -1571,7 +1571,7 @@ uint32_t dispatch_type_35_state_a(uint32_t return_value, uint16_t state, uint32_
 		return_value = spawn_type_35_variant_a5(object);
 		break;
 	}
-	bounds = box_01448e_ADDRESS;
+	bounds = enemy_group_bounds_box_ADDRESS;
 	check_group_bounds(object, bounds);
 	return return_value;
 }
@@ -1605,7 +1605,7 @@ uint32_t dispatch_type_35_state_b(uint32_t return_value, uint16_t state, uint32_
 		return_value = spawn_type_35_variant_a6(object);
 		break;
 	}
-	bounds = box_01448e_ADDRESS;
+	bounds = enemy_group_bounds_box_ADDRESS;
 	check_group_bounds(object, bounds);
 	return return_value;
 }
@@ -1639,7 +1639,7 @@ uint32_t dispatch_type_35_state_c(uint32_t return_value, uint16_t state, uint32_
 		return_value = spawn_type_35_variant_a7(object);
 		break;
 	}
-	bounds = box_01448e_ADDRESS;
+	bounds = enemy_group_bounds_box_ADDRESS;
 	check_group_bounds(object, bounds);
 	return return_value;
 }
@@ -2161,7 +2161,7 @@ uint32_t update_type_22_object(uint32_t result, uint16_t part_index, uint32_t ob
 		no_op_handler();
 		break;
 	}
-	bounds = box_0144a6_ADDRESS;
+	bounds = type_22_23_bounds_box_ADDRESS;
 	check_group_bounds(object, bounds);
 	return result;
 }
@@ -2203,7 +2203,7 @@ uint32_t update_type_23_object(uint32_t result, uint16_t part_index, uint32_t ob
 		no_op_handler();
 		break;
 	}
-	bounds = box_0144a6_ADDRESS;
+	bounds = type_22_23_bounds_box_ADDRESS;
 	check_group_bounds(object, bounds);
 	return result;
 }
@@ -2239,7 +2239,7 @@ uint32_t update_type_24_object(uint32_t result, uint16_t part_index, uint32_t ob
 		blank_handler();
 		break;
 	}
-	bounds = box_0144ae_ADDRESS;
+	bounds = type_24_bounds_box_ADDRESS;
 	check_group_bounds(object, bounds);
 	return result;
 }
@@ -2870,7 +2870,7 @@ void check_group_in_bounds(uint32_t group)
 {
 	uint32_t bounds = 0;
 
-	bounds = box_0144b6_ADDRESS;
+	bounds = simple_part_group_bounds_box_ADDRESS;
 	check_group_bounds(group, bounds);
 }
 
@@ -3157,7 +3157,7 @@ void update_seven_segment_group(uint16_t state, uint32_t group, uint32_t *p_spee
 		set_group_formation(group, p_direction, p_formation);
 		break;
 	}
-	bounds = box_0144ce_ADDRESS;
+	bounds = seven_segment_group_bounds_box_ADDRESS;
 	check_group_bounds(group, bounds);
 }
 
@@ -3370,8 +3370,8 @@ void setup_object_with_data_table(uint32_t object)
 	OBJECT(object)->animations = projectile_types_0_1_5_first_animation_ADDRESS;
 	OBJECT(object)->draw_order = 0x40u;
 	OBJECT(object)->state++;
-	OBJECT(object)->flags = (uint8_t)(data_044af6 >> 8u);
-	OBJECT(object)->contact_mask = (uint8_t)data_044af6;
+	OBJECT(object)->flags = (uint8_t)(object_flags_and_contact_mask >> 8u);
+	OBJECT(object)->contact_mask = (uint8_t)object_flags_and_contact_mask;
 	OBJECT(object)->rest_y = table_setup_object_rest_y[0];
 	OBJECT(object)->attack = table_setup_object_attack[0];
 }

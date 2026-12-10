@@ -1901,67 +1901,67 @@ void draw_sprite_editor_fields(void)
 	if (sprite_editor_page != 0u || (vblank_count & 7u) != 0u)
 	{
 		score_value = sprite_editor_index;
-		buffer_pointer = data_00c2b8;
+		buffer_pointer = sprite_editor_index_field_position;
 		write_two_digit_value_cells(score_value, buffer_pointer);
 	}
 	if (sprite_editor_page != 1u || (vblank_count & 7u) != 0u)
 	{
 		score_value = sprite_editor_priority;
-		buffer_pointer = data_00c2bc;
+		buffer_pointer = sprite_editor_priority_field_position;
 		write_two_digit_value_cells(score_value, buffer_pointer);
 	}
 	if (sprite_editor_page != 2u || (vblank_count & 7u) != 0u)
 	{
 		score_value = sprite_editor_attributes;
-		buffer_pointer = data_00c2c0;
+		buffer_pointer = sprite_editor_attributes_field_position;
 		write_two_digit_value_cells(score_value, buffer_pointer);
 	}
 	if (sprite_editor_page != 3u || (vblank_count & 7u) != 0u)
 	{
 		score_value = sprite_editor_code;
-		buffer_pointer = data_00c2c4;
+		buffer_pointer = sprite_editor_code_field_position;
 		write_four_digit_value_cells(score_value, buffer_pointer);
 	}
 	if (sprite_editor_page != 4u || (vblank_count & 7u) != 0u)
 	{
 		score_value = sprite_editor_colour;
-		buffer_pointer = data_00c2c8;
+		buffer_pointer = sprite_editor_colour_field_position;
 		write_two_digit_value_cells(score_value, buffer_pointer);
 	}
 	if (sprite_editor_page != 5u || (vblank_count & 7u) != 0u)
 	{
 		score_value = sprite_editor_x;
-		buffer_pointer = data_00c2cc;
+		buffer_pointer = sprite_editor_x_field_position;
 		write_three_digit_value_cells(score_value, buffer_pointer);
 	}
 	if (sprite_editor_page != 6u || (vblank_count & 7u) != 0u)
 	{
 		score_value = sprite_editor_y;
-		buffer_pointer = data_00c2d0;
+		buffer_pointer = sprite_editor_y_field_position;
 		write_three_digit_value_cells(score_value, buffer_pointer);
 	}
 	if (sprite_editor_page != 7u || (vblank_count & 7u) != 0u)
 	{
 		score_value = sprite_editor_zoom_y;
-		buffer_pointer = data_00c2d4;
+		buffer_pointer = sprite_editor_zoom_y_field_position;
 		write_three_digit_value_cells(score_value, buffer_pointer);
 	}
 	if (sprite_editor_page != 8u || (vblank_count & 7u) != 0u)
 	{
 		score_value = sprite_editor_zoom_x;
-		buffer_pointer = data_00c2d8;
+		buffer_pointer = sprite_editor_zoom_x_field_position;
 		write_three_digit_value_cells(score_value, buffer_pointer);
 	}
 	if (sprite_editor_page != 9u || (vblank_count & 7u) != 0u)
 	{
 		digit = sprite_editor_effect;
-		buffer_pointer = data_00c2dc;
+		buffer_pointer = sprite_editor_effect_field_position;
 		write_one_digit_value_cell(digit, buffer_pointer);
 	}
 	if (sprite_editor_page != 0xAu || (vblank_count & 7u) != 0u)
 	{
 		score_value = sprite_editor_code_step;
-		buffer_pointer = data_00c2e0;
+		buffer_pointer = sprite_editor_code_step_field_position;
 		write_two_digit_value_cells(score_value, buffer_pointer);
 	}
 }

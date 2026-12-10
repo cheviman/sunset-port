@@ -13,11 +13,11 @@
 
 /* Queues the jobs of a cursor move on the game options page: the entry of its job table for the line the
    cursor left (the index) and for the line test_item_cursor now holds. */
-void advance_wave_from_index(uint8_t wave_index)
+void queue_game_options_cursor_jobs(uint8_t wave_index)
 {
 	uint32_t wave_table = 0;
 
-	wave_table = data_0193c4_ADDRESS;
+	wave_table = game_options_job_table_ADDRESS;
 	advance_wave_from_table(wave_index, wave_table);
 }
 
@@ -220,7 +220,7 @@ void draw_no_or_yes(uint8_t character, uint8_t variant, uint32_t destination)
 {
 	uint32_t source = 0;
 
-	source = data_01927a_ADDRESS;
+	source = yes_no_font_tiles_ADDRESS;
 	if (variant == 0u)
 	{
 		decode_font_encoding(character, destination, source);
@@ -263,7 +263,7 @@ void draw_premium_start_value(uint8_t character, uint8_t variant, uint32_t desti
 
 	if (sound_wave_block(0) != 0u || coin_slots_linked == 0u)
 		return;
-	source = data_01927a_ADDRESS;
+	source = yes_no_font_tiles_ADDRESS;
 	if (variant == 0u)
 	{
 		decode_font_encoding(character, destination, source);
@@ -287,7 +287,7 @@ void draw_coin_a_rate(uint8_t colour, uint32_t destination)
 
 	if (sound_wave_block(0) != 0u)
 		return;
-	source = data_01929c_ADDRESS;
+	source = coin_credit_font_tiles_ADDRESS;
 	destination = decode_font_encoding(colour, destination, source);
 	destination -= 0x22u;
 	coins_plural_tile = 0x10u;
@@ -324,7 +324,7 @@ void draw_coin_b_rate(uint8_t colour, uint32_t destination)
 
 	if (sound_wave_block(0) != 0u)
 		return;
-	source = data_01929c_ADDRESS;
+	source = coin_credit_font_tiles_ADDRESS;
 	destination = decode_font_encoding(colour, destination, source);
 	destination -= 0x22u;
 	coins_plural_tile = 0x10u;
@@ -363,7 +363,7 @@ void draw_coin_options_labels(void)
 	if (sound_wave_block(0) != 0u)
 	{
 		destination = TILE_RAM + 0x41Eu;
-		source = data_0192ac_ADDRESS;
+		source = coin_options_freeplay_labels_ADDRESS;
 		colour = 0u;
 		decode_font_encoding(colour, destination, source);
 		return;
@@ -377,7 +377,7 @@ void draw_coin_options_labels(void)
 	if (coin_slots_linked != 0u)
 	{
 		destination = TILE_RAM + 0x624u;
-		source = data_01934a_ADDRESS;
+		source = starting_label_ADDRESS;
 		colour = 0u;
 		if (test_item_cursor == 3u)
 			colour = 0x80u;
@@ -391,13 +391,13 @@ void draw_coin_options_labels(void)
 		return;
 	}
 	destination = TILE_RAM + 0x624u;
-	source = data_01932e_ADDRESS;
+	source = coin_slot1_label_ADDRESS;
 	colour = 0u;
 	if (test_item_cursor == 3u)
 		colour = 0x80u;
 	decode_font_encoding(colour, destination, source);
 	destination = TILE_RAM + 0x724u;
-	source = data_01933c_ADDRESS;
+	source = coin_slot2_label_ADDRESS;
 	colour = 0u;
 	if (test_item_cursor == 4u)
 		colour = 0x80u;
@@ -724,7 +724,7 @@ void step_coin_a_setting(uint8_t direction, uint32_t table)
 /* Sets coin slot A's coins and credits from the table entry of coin_a_setting, a pair of bytes. */
 void apply_coin_a_setting(uint32_t unused)
 {
-	AT16(coin_a_coins, -1) = data_01879e[coin_a_setting];
+	AT16(coin_a_coins, -1) = coin_setting_coins_credits[coin_a_setting];
 }
 
 /* Steps coin slot B's setting down or up through its 16 choices, wrapping at both ends, and sets its
@@ -765,7 +765,7 @@ void step_coin_b_setting(uint8_t direction, uint32_t table)
 		if (coin_b_setting >= 0x10u)
 			coin_b_setting = 0u;
 	}
-	AT16(coin_b_coins, -1) = data_01879e[coin_b_setting];
+	AT16(coin_b_coins, -1) = coin_setting_coins_credits[coin_b_setting];
 }
 
 /* Copies the first 16 bytes of the given table, the factory defaults, over the start of the settings
@@ -786,7 +786,7 @@ void queue_coin_cursor_jobs(uint32_t table_index)
 {
 	uint32_t new_line_job = 0, table = 0;
 
-	table = data_0193f4_ADDRESS;
+	table = coin_options_job_table_ADDRESS;
 	table_index = table_index & 0xFFu;
 	table_index = read_table_word_low(table_index, table);
 	enqueue_job_word(table_index);
@@ -1538,7 +1538,7 @@ void draw_joystick_picture(uint8_t pattern_index, uint32_t destination)
 {
 	uint32_t source_address = 0;
 
-	source_address = data_018c50[pattern_index & 0xFu];
+	source_address = joystick_pattern_tile_addresses[pattern_index & 0xFu];
 	io_write8(destination, mem_read8(source_address));
 	source_address++;
 	destination++;

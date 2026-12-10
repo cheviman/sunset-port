@@ -435,11 +435,11 @@ void CONSOLE_ORIGINAL(draw_join_now_text)(uint8_t string_index)
 	uint8_t font_index = 0, is_sprite = 0;
 	uint32_t data_stream = 0, ignored = 0, join_text_address = 0;
 
-	join_text_address = data_0049e8[string_index & 0x3FFFu];
+	join_text_address = player_join_text_tile_addresses[string_index & 0x3FFFu];
 	tile_ram_cursor = join_text_address;
 	is_sprite = 5u;
 	font_index = 0u;
-	data_stream = data_0049f8_ADDRESS;
+	data_stream = join_now_text_string_ADDRESS;
 	draw_mixed_digit_string(is_sprite, font_index, data_stream, &join_text_address, &ignored);
 }
 
@@ -449,10 +449,10 @@ void clear_sprite_digits_of_indexed_digit_table_entry(uint8_t digit_index)
 {
 	uint32_t data_stream = 0, join_text_address = 0;
 
-	join_text_address = data_0049e8[digit_index];
+	join_text_address = player_join_text_tile_addresses[digit_index];
 	tile_ram_cursor = join_text_address;
 	ground_distance_0_7 = 0u;
-	data_stream = data_0049f8_ADDRESS;
+	data_stream = join_now_text_string_ADDRESS;
 	clear_font_string(join_text_address, data_stream);
 }
 
@@ -1555,9 +1555,9 @@ void update_text_scroll_position(void)
 	OBJECT(SPRITE_RAM)->x_speed = -4;
 	OBJECT(SPRITE_RAM + 0x80u)->x_speed = -4;
 	OBJECT(SPRITE_RAM + 0x100u)->x_speed = -4;
-	text_command = data_06ad78_ADDRESS;
+	text_command = text_command_list_default_ADDRESS;
 	if (region_variant != 0u)
-		text_command = data_06ad26_ADDRESS;
+		text_command = text_command_list_region_variant_ADDRESS;
 	start_text_display(text_command);
 }
 

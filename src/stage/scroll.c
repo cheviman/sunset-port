@@ -949,7 +949,7 @@ void load_stage_scroll_sprite(uint32_t object, uint32_t *p_scroll_flags, uint32_
 	if (zero == 0u)
 	{
 		sprite_data_source = scroll_sprite_default_stream_ADDRESS;
-		load_boss_sprite_data(object, sprite_data_source, p_scroll_flags, p_map_base);
+		load_player_sprite_data(object, sprite_data_source, p_scroll_flags, p_map_base);
 		*p_carry = reset_object_counters(object);
 		return;
 	}
@@ -960,7 +960,7 @@ void load_stage_scroll_sprite(uint32_t object, uint32_t *p_scroll_flags, uint32_
 	if ((object_state_flags & 0x30u) != 0u)
 	{
 		sprite_data_source = scroll_sprite_terrain_stream_ADDRESS;
-		load_boss_sprite_data(object, sprite_data_source, p_scroll_flags, p_map_base);
+		load_player_sprite_data(object, sprite_data_source, p_scroll_flags, p_map_base);
 		*p_carry = reset_object_counters(object);
 		return;
 	}
@@ -973,13 +973,13 @@ void load_stage_scroll_sprite(uint32_t object, uint32_t *p_scroll_flags, uint32_
 	{
 		*p_tile_position = apply_speed_to_object_y(*p_tile_position, object);
 		sprite_data_source = sprite_stream_0674a8_ADDRESS;
-		load_boss_sprite_data(object, sprite_data_source, p_scroll_flags, p_map_base);
+		load_player_sprite_data(object, sprite_data_source, p_scroll_flags, p_map_base);
 		*p_carry = reset_object_counters(object);
 		return;
 	}
 	*p_tile_position = apply_speed_to_object_y(*p_tile_position, object);
 	sprite_data_source = horse_rider_scroll_sprite_stream_ADDRESS;
-	load_boss_sprite_data(object, sprite_data_source, p_scroll_flags, p_map_base);
+	load_player_sprite_data(object, sprite_data_source, p_scroll_flags, p_map_base);
 	*p_carry = reset_object_counters(object);
 }
 
@@ -999,16 +999,16 @@ uint32_t reset_object_counters(uint32_t object)
 	return counter_wrapped;
 }
 
-/* Clears the boss's object records if its state byte indicates the end of the sequence, otherwise leaves
-   the records unchanged. */
-void clear_boss_records_on_end(uint32_t boss_object, uint32_t *p_updated_pointer, uint32_t *p_updated_count, uint32_t *p_not_ended)
+/* Clears the player's object records if its state byte indicates the end of the sequence, otherwise
+   leaves the records unchanged. */
+void clear_player_shot_records_on_end(uint32_t player_object, uint32_t *p_updated_pointer, uint32_t *p_updated_count, uint32_t *p_not_ended)
 {
-	uint8_t boss_state = 0;
+	uint8_t player_state = 0;
 
-	boss_state = OBJECT(boss_object)->script_end;
-	*p_not_ended = boss_state < 0xFFu;
-	if (boss_state == 0xFFu)
-		clear_object_records(boss_object, p_updated_pointer, p_updated_count, p_not_ended);
+	player_state = OBJECT(player_object)->script_end;
+	*p_not_ended = player_state < 0xFFu;
+	if (player_state == 0xFFu)
+		clear_object_records(player_object, p_updated_pointer, p_updated_count, p_not_ended);
 }
 
 /* Finds the next object in memory from the object's source pointer and, if found, places this object at
@@ -1080,7 +1080,7 @@ void update_stage_scroll_sprite(uint32_t object, uint32_t *p_speed_flags, uint32
 	if (zero == 0u)
 	{
 		sprite_data_source = scroll_sprite_default_stream_ADDRESS;
-		load_boss_sprite_data(object, sprite_data_source, p_scroll_flags, p_map_base);
+		load_player_sprite_data(object, sprite_data_source, p_scroll_flags, p_map_base);
 		OBJECT(object)->scale = 0x20u;
 		reset_object_counters(object);
 		*p_speed_flags = (*p_speed_flags & ~0xFFFFu) | (uint16_t)(OBJECT(object)->table >> 16u);
@@ -1102,7 +1102,7 @@ void update_stage_scroll_sprite(uint32_t object, uint32_t *p_speed_flags, uint32
 	if (movement_type_bits != 0u)
 	{
 		sprite_data_source = sprite_stream_06781a_ADDRESS;
-		load_boss_sprite_data(object, sprite_data_source, p_scroll_flags, p_map_base);
+		load_player_sprite_data(object, sprite_data_source, p_scroll_flags, p_map_base);
 		OBJECT(object)->scale = 0x20u;
 		reset_object_counters(object);
 		*p_speed_flags = (*p_speed_flags & ~0xFFFFu) | (uint16_t)(OBJECT(object)->table >> 16u);
@@ -1124,7 +1124,7 @@ void update_stage_scroll_sprite(uint32_t object, uint32_t *p_speed_flags, uint32
 	{
 		*p_tile_position = apply_speed_to_object_y(*p_tile_position, object);
 		sprite_data_source = sprite_stream_0674a8_ADDRESS;
-		load_boss_sprite_data(object, sprite_data_source, p_scroll_flags, p_map_base);
+		load_player_sprite_data(object, sprite_data_source, p_scroll_flags, p_map_base);
 		OBJECT(object)->scale = 0x20u;
 		reset_object_counters(object);
 		*p_speed_flags = (*p_speed_flags & ~0xFFFFu) | (uint16_t)(OBJECT(object)->table >> 16u);
@@ -1139,7 +1139,7 @@ void update_stage_scroll_sprite(uint32_t object, uint32_t *p_speed_flags, uint32
 	}
 	*p_tile_position = apply_speed_to_object_y(*p_tile_position, object);
 	sprite_data_source = sprite_stream_0677e0_ADDRESS;
-	load_boss_sprite_data(object, sprite_data_source, p_scroll_flags, p_map_base);
+	load_player_sprite_data(object, sprite_data_source, p_scroll_flags, p_map_base);
 	OBJECT(object)->scale = 0x20u;
 	reset_object_counters(object);
 	*p_speed_flags = (*p_speed_flags & ~0xFFFFu) | (uint16_t)(OBJECT(object)->table >> 16u);

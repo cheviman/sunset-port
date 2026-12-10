@@ -112,6 +112,25 @@ static bool stampede(uint32_t t)
 	return any;
 }
 
+/* The layers' priorities, their scroll and no dimming as the attract's ranking leaves them to the logo
+   (set_up_ranking_screen): at power-on they are the boot's, layers A and B the other way round, and the logo is
+   drawn behind black */
+static void layers_before_the_logo(void)
+{
+	uint32_t ignored = 0, ignored_2 = 0;
+
+	io_write8(PRIORITY_5C0705, 0x24u);
+	io_write8(PRIORITY_5C0709, 0x34u);
+	io_write8(PRIORITY_5C0707, 0x2Cu);
+	io_write8(PRIORITY_5C070B, 0x26u);
+	io_write8(PRIORITY_5C0713, 4u);
+	io_write8(PRIORITY_5C0715, 0x25u);
+	board_output &= 0xFu;
+	io_write8(IO_1C0301, board_output);
+	init_scroll_state(&ignored, &ignored_2);
+	apply_screen_flip();
+}
+
 static void next_part(int part)
 {
 	show.part = part;
@@ -140,6 +159,7 @@ int presentation_frame(uint32_t actions)
 		show.region = region_variant;
 		region_variant = 0u;    /* (set, the attract skips the logo) */
 		demo_sounds = 1u;
+		layers_before_the_logo();
 		console_attract_step(ATTRACT_KONAMI);
 		next_part(PART_LOGO);
 		return PRESENTATION_GAME;

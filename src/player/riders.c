@@ -17,7 +17,7 @@ void run_rider_direction_handler(uint32_t object, uint32_t *p_x_position, uint32
 {
 	uint32_t position_data = 0;
 
-	position_data = box_01bdd0_ADDRESS;
+	position_data = rider_direction_probe_offsets_ADDRESS;
 	*p_code_table = code_table_01bdd8_ADDRESS;
 	run_rider_state_dispatch(object, position_data, p_x_position, p_tile_number, p_collision_tile, p_y_distance, p_target_slot, p_code_table);
 }
@@ -1080,7 +1080,7 @@ void run_rider_collision_handler(uint32_t object, uint32_t *p_tile_number, uint3
 {
 	uint32_t ignored = 0, position_data = 0;
 
-	position_data = box_01c4d0_ADDRESS;
+	position_data = rider_collision_probe_box_ADDRESS;
 	*p_code_table = code_table_01c4d8_ADDRESS;
 	run_rider_state_logic(object, position_data, &ignored, p_tile_number, p_collision_tile, p_y_distance, p_target_slot, p_code_table);
 }
@@ -1964,7 +1964,7 @@ void step_rider_with_probe_box(uint32_t object, uint32_t *p_text_number, uint32_
 
 	if (OBJECT(object + 0x80u)->action_time != 0u)
 		OBJECT(object + 0x80u)->action_time--;
-	position_data = box_01cb34_ADDRESS;
+	position_data = rider_state_probe_box_a_ADDRESS;
 	*p_code_table = code_table_01cb3c_ADDRESS;
 	run_rider_state_dispatch(object, position_data, p_text_number, p_box_flags, p_colour, p_text_position, p_extra_flags, p_code_table);
 }
@@ -6921,7 +6921,7 @@ void blink_out_object(uint16_t x_position, uint32_t tile_number, uint32_t object
 	visibility_bit_index = (uint16_t)updated_x;
 	updated_x = LINKED(updated_x, (uint16_t)updated_x >> 4);
 	updated_x = LINKED(updated_x, (uint16_t)(updated_x << 1));
-	updated_x = LINKED(updated_x, data_0203a2[(uint16_t)updated_x / 2u]);
+	updated_x = LINKED(updated_x, blink_visibility_mask[(uint16_t)updated_x / 2u]);
 	if ((updated_x & shl32(1u, (int)(visibility_bit_index & 0xFu))) != 0u)
 	{
 		OBJECT(object)->flags |= 0x80u;
@@ -7259,7 +7259,7 @@ void run_group_part_type_b_handler(uint32_t object, uint32_t *p_x_position, uint
 {
 	uint32_t position_data = 0;
 
-	position_data = box_0205d8_ADDRESS;
+	position_data = group_part_type_b_probe_offsets_ADDRESS;
 	*p_output_slot = code_table_0205e0_ADDRESS;
 	run_rider_state_logic(object, position_data, p_x_position, p_y_position, p_collision_tile, p_y_distance, p_target_slot, p_output_slot);
 }
@@ -8409,8 +8409,8 @@ void init_projectile_object(uint32_t sprite)
 	OBJECT(sprite)->timer = 0x1Au;
 	if (OBJECT(sprite)->kind == 4u)
 		OBJECT(sprite)->timer = 1u;
-	OBJECT(sprite)->flags = (uint8_t)(data_044d3a >> 8u);
-	OBJECT(sprite)->contact_mask = (uint8_t)data_044d3a;
+	OBJECT(sprite)->flags = (uint8_t)(projectile_flags_and_contact_mask >> 8u);
+	OBJECT(sprite)->contact_mask = (uint8_t)projectile_flags_and_contact_mask;
 	OBJECT(sprite)->rest_y = projectile_rest_y[0];
 	OBJECT(sprite)->attack = projectile_attack[0];
 	sound_byte = 0x51u;
@@ -8488,7 +8488,7 @@ void dispatch_rider_physics_state(uint32_t object, uint32_t *p_x_position, uint3
 {
 	uint16_t second_probe_offset_x = 0;
 
-	*p_x_position = (*p_x_position & ~0xFFFFu) | box_0459d6;
+	*p_x_position = (*p_x_position & ~0xFFFFu) | rider_physics_probe_x;
 	probe_x_8_15 = *p_x_position;
 	probe_y_0_15 = rider_physics_probe_offsets[0];
 	second_probe_offset_x = rider_physics_probe_offsets[1];
@@ -13232,7 +13232,7 @@ uint32_t start_group_timer_in_window(uint32_t x_position, uint32_t group_object)
 	check_group_in_window(group_object, &x_position, &ignored, &inside_window);
 	if (inside_window)
 	{
-		OBJECT(group_object)->action_time_byte = TABLE8(data_01597c, (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
+		OBJECT(group_object)->action_time_byte = TABLE8(group_window_action_time_by_rank, (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
 		OBJECT(group_object)->sub_step++;
 	}
 	return x_position;
@@ -13274,7 +13274,7 @@ void horse_spawn_wave_rider(uint32_t horse, uint32_t *p_spawn_flags, uint32_t *p
 	OBJECT(horse)->animation_flags &= ~4u;
 	OBJECT(horse + 0x80u)->animation_flags &= ~4u;
 	wait = (uint16_t)(int8_t)OBJECT(horse)->wait;
-	table_address = TABLE32(child_script_table_048f72, (uint32_t)(int16_t)(((wait & ~0xFFu) | TABLE8(data_048f6a, (uint32_t)(int16_t)wait)) << 2));
+	table_address = TABLE32(child_script_table_048f72, (uint32_t)(int16_t)(((wait & ~0xFFu) | TABLE8(rider_wave_script_low_bytes, (uint32_t)(int16_t)wait)) << 2));
 	initialise_wave_batch(horse, table_address, &ignored, p_y_position, p_speed_x, p_speed_y, p_speed_z, &ignored_2, &ignored_3, p_wave_data);
 	*p_spawn_flags = probe_x_0_7 & 0xFFu;
 	OBJECT(horse)->wait++;
@@ -13426,7 +13426,7 @@ void route_rider_collision_state(uint32_t rider, uint32_t *p_x_position, uint32_
 	uint32_t linked_object_base = 0, linked_object_pointer = 0;
 	uint32_t link = 0;
 
-	*p_x_position = (*p_x_position & ~0xFFFFu) | box_04912e;
+	*p_x_position = (*p_x_position & ~0xFFFFu) | rider_collision_probe_x;
 	probe_x_8_15 = *p_x_position;
 	probe_y_0_15 = rider_collision_probe_offsets[0];
 	second_probe_offset = rider_collision_probe_offsets[1];
@@ -16357,7 +16357,7 @@ void check_map_collision_on_surface(uint16_t tile_number, uint32_t target_object
 	flicker_phase = (uint16_t)tile_line;
 	tile_line = LINKED(tile_line, (uint16_t)tile_line >> 4);
 	tile_line = LINKED(tile_line, (uint16_t)(tile_line << 1));
-	tile_line = LINKED(tile_line, data_04ac88[(uint16_t)tile_line / 2u]);
+	tile_line = LINKED(tile_line, rider_flicker_bit_pattern[(uint16_t)tile_line / 2u]);
 	if ((tile_line & shl32(1u, (int)(flicker_phase & 0xFu))) != 0u)
 	{
 		OBJECT(self_object)->flags |= 0x80u;

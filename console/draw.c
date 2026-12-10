@@ -1,6 +1,6 @@
 /**
  *    Name:        draw.c
- *    Description: the console's own picture over the frame the video drew: the menu's letters from font.bmp with
+ *    Description: the console's own picture over the frame the video drew: the menu's letters (the game's own) with
  *                 their shadow, the ChevimanPorts splash, shaded and filled rectangles
  *    Version:     0.1.0
  *    Created:     10-12-2026
@@ -8,25 +8,18 @@
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
- *    The letters are Kenney Mini's (Kenney, CC0: font.bmp beside the executable), with a shadow a pixel down and to
- *    the right. The splash is chevimanports.bmp, drawn centred on the board's 288x224 over black. Nothing of the
- *    game's tiles, palette or sprites is drawn here.
+ *    The letters are the game's own two fonts, drawn from the tiles it loaded in its texts' palettes (nothing of
+ *    the ROM is in the executable), with a shadow a pixel down and to the right; "@cheviman" goes in small letters
+ *    of the console's own. The splash is chevimanports.bmp, drawn centred on the board's 288x224 over black.
  */
 #include "console_internal.h"
+#include "game/data.h"        /* game_tiles */
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define FONT_FILE       "font.bmp"
 #define SPLASH_FILE     "chevimanports.bmp"
-#define FONT_FIRST      0x20
-#define FONT_LAST       0x7E
-#define FONT_ROW        16          /* characters of a row in the picture */
-#define FONT_ROWS       6           /* rows of characters */
-#define FONT_CELL       16          /* pixels: a character's cell */
-#define FONT_SPACING    1           /* pixels between two characters, past the lit columns */
-#define SPACE_WIDTH     4
 #define SHADOW          0x000000u
 #define BITMAP_HEADER   54          /* BITMAPFILEHEADER and BITMAPINFOHEADER */
 
@@ -40,7 +33,7 @@
 #define PICTURE_FIRST(picture)   (-(picture)->left)
 #define PICTURE_END(picture)     (WIDTH + (picture)->right)
 
-/* ---- the BMPs ---- */
+/* ---- the splash's BMP ---- */
 
 static uint32_t read_le(const uint8_t *bytes, int count)
 {
@@ -105,95 +98,273 @@ done:
 	return pixels;
 }
 
-/* ---- font.bmp ---- */
+/* ---- the letters ---- */
 
-static struct
+/* The game's own two fonts, their pixels from the tiles it loaded (game_tiles):
+     small   the fixed layer's character set, 8 x 8: a character's tile is it less 30h, as the game's texts write
+             them (digits 00-09, A-Z 11-2A; ',' '-' '.' '?' '!' are the texts' ';' '<' '=' '>' '?', 0B-0F; the
+             apostrophe 2B). ':', '<' and '>' it has not: the console's own, in its manner (tmnt-port's)
+     big     font_0091b0, 16 x 16, for the headings: a table of the program from '0' on, 8 bytes a letter, its tiles
+             top left, bottom left, top right, bottom right as they go into the tile RAM, an attribute byte (bits 0-1:
+             the code's bits 8-9; the character bank is 0) and the code's low byte (draw_big_font_glyph)
+   Their pens: 1 to 7 the face, 8 its edge. Neither has lower case */
+#define SMALL_ADVANCE   8
+#define BIG_ADVANCE     16
+#define OWN_COLON       0x10000     /* (no tile: own_glyphs) */
+#define OWN_LESS        0x10001
+#define OWN_GREATER     0x10002
+#define EDGE_PEN        8
+#define APOSTROPHE      0x2B
+#define QUESTION        0x0E        /* '?', for a character the font has not (a key's name in CONTROLS) */
+
+/* One colour's shades by pen, in 256ths: 8 its edge, 1 to 7 its face from light to dark */
+static const int pen_shades[16] = { 0, 288, 272, 252, 228, 200, 176, 152, 48, 228, 228, 228, 228, 228, 228, 228 };
+
+/* ':', '<' and '>' in the font's manner: '1' the face, 'B' its edge */
+static const char *const own_glyphs[3][8] = {
+	{ "........", "..11....", "..11B...", "...BB...", "..11....", "..11B...", "...BB...", "........" },
+	{ "....11..", "...11BB.", "..11BB..", ".11BB...", "..11....", "...11...", "....11..", ".....BB." },
+	{ ".11.....", "..11....", "...11...", "....11..", "...11BB.", "..11BB..", ".11BB...", "..BB...." },
+};
+
+/* A colour of the palette RAM (xBGR 555), as the video turns it into the frame's */
+static uint32_t palette_colour(int entry)
 {
-	bool loaded;
-	uint8_t lit[FONT_ROWS * FONT_CELL][FONT_ROW * FONT_CELL];   /* the picture's pixels: a character's or not */
-	int widths[FONT_LAST - FONT_FIRST + 1];
-	int top;                    /* the first lit row of a capital, in its cell */
-} font;
+	const uint16_t raw = (uint16_t)(ssriders_board.palette[entry * 2] << 8 | ssriders_board.palette[entry * 2 + 1]);
+	uint32_t colour = 0u;
 
-bool draw_load_font(const char *folder)
-{
-	int width = 0, height = 0;
-	uint32_t *pixels = read_bmp(folder, FONT_FILE, FONT_ROW * FONT_CELL, FONT_ROWS * FONT_CELL, &width, &height);
-
-	if (!pixels)
-		return false;
-	memset(&font, 0, sizeof(font));
-	for (int y = 0; y < height; y++)
-		for (int x = 0; x < width; x++)
-			font.lit[y][x] = pixels[y * width + x] != 0u;
-	free(pixels);
-	/* each character as wide as its last lit column; the capitals' first lit row */
-	font.top = FONT_CELL;
-	for (int index = 0; index <= FONT_LAST - FONT_FIRST; index++)
+	for (int part = 0; part < 3; part++)
 	{
-		const int left = (index % FONT_ROW) * FONT_CELL, top = (index / FONT_ROW) * FONT_CELL;
+		const uint32_t value = (raw >> (part * 5)) & 0x1Fu;
 
-		for (int y = 0; y < FONT_CELL; y++)
-			for (int x = 0; x < FONT_CELL; x++)
-				if (font.lit[top + y][left + x])
-				{
-					if (x + 1 > font.widths[index])
-						font.widths[index] = x + 1;
-					if (index + FONT_FIRST >= 'A' && index + FONT_FIRST <= 'Z' && y < font.top)
-						font.top = y;
-				}
+		colour |= (value << 3 | value >> 2) << (16 - part * 8);
 	}
-	font.widths[0] = SPACE_WIDTH;
-	if (font.top == FONT_CELL)
-		font.top = 0;
-	font.loaded = true;
-	return true;
+	return colour;
 }
 
-int draw_text_width(const char *text, int scale)
+static uint32_t shaded(uint32_t colour, int shade)
 {
-	int width = 0;
+	uint32_t result = 0u;
 
-	if (!font.loaded)
-		return 0;
-	for (; *text; text++)
-		if (*text >= FONT_FIRST && *text <= FONT_LAST)
-			width += (font.widths[*text - FONT_FIRST] + FONT_SPACING) * scale;
-	return width > 0 ? width - FONT_SPACING * scale : 0;
-}
-
-static void letters(console_picture *picture, int x, int y, int scale, uint32_t colour, const char *text)
-{
-	for (; *text; text++)
+	for (int part = 16; part >= 0; part -= 8)
 	{
-		int index, left, top;
+		const uint32_t value = ((colour >> part) & 0xFFu) * (uint32_t)shade >> 8;
 
-		if (*text < FONT_FIRST || *text > FONT_LAST)
-			continue;
-		index = *text - FONT_FIRST;
-		left = (index % FONT_ROW) * FONT_CELL;
-		top = (index / FONT_ROW) * FONT_CELL;
-		for (int row = font.top; row < FONT_CELL; row++)
-			for (int column = 0; column < font.widths[index]; column++)
-				if (font.lit[top + row][left + column])
-					draw_fill(picture, x + column * scale, y + (row - font.top) * scale, scale, scale, colour);
-		x += (font.widths[index] + FONT_SPACING) * scale;
+		result |= (value > 0xFFu ? 0xFFu : value) << part;
+	}
+	return result;
+}
+
+/* A letter's pen in its ink: a palette's pen, or one colour shaded */
+static uint32_t ink_pen(uint32_t ink, int pen)
+{
+	if (ink & INK_PALETTE)
+	{
+		const int bank = (int)(ink & 0x7Fu);
+
+		/* (a palette not loaded, or faded to black: white) */
+		if (palette_colour(bank * 16 + 1) != 0u)
+			return palette_colour(bank * 16 + pen);
+		return shaded(0xFFFFFFu, pen_shades[pen]);
+	}
+	return shaded(ink, pen_shades[pen]);
+}
+
+/* A tile's pen, from the character ROM as the video reads it (four planes a row, bit 7 leftmost) */
+static int tile_pen(unsigned code, int x, int y)
+{
+	const uint8_t *row = &game_tiles[(size_t)code * 32u + (size_t)y * 4u];
+	int pen = 0;
+
+	for (int plane = 0; plane < 4; plane++)
+		pen |= ((row[plane] >> (7 - x)) & 1) << plane;
+	return pen;
+}
+
+/* 8 x 8 pixels at x, y: a tile of the fixed layer's, or one of own_glyphs; pen 0 left clear; in 'ink', or all black
+   (a letter's shadow) */
+static void draw_cell(console_picture *picture, int x, int y, unsigned code, uint32_t ink, bool shadow)
+{
+	for (int row = 0; row < 8; row++)
+		for (int column = 0; column < 8; column++)
+		{
+			int pen;
+
+			if (code >= OWN_COLON)
+			{
+				const char own = own_glyphs[code - OWN_COLON][row][column];
+
+				pen = own == '1' ? 2 : own == 'B' ? EDGE_PEN : 0;
+			}
+			else
+				pen = tile_pen(code, column, row);
+			if (pen)
+				draw_fill(picture, x + column, y + row, 1, 1, shadow ? SHADOW : ink_pen(ink, pen));
+		}
+}
+
+/* The small font's tile of a character; -1 for a space */
+static int small_code(char c)
+{
+	if (c >= 'a' && c <= 'z')
+		c = (char)(c - 'a' + 'A');
+	if ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z'))
+		return c - '0';
+	switch (c)
+	{
+	case ' ':
+		return -1;
+	case ',':
+		return 0x0B;
+	case '-':
+		return 0x0C;
+	case '.':
+		return 0x0D;
+	case '!':
+		return 0x0F;
+	case '\'':
+		return APOSTROPHE;
+	case ':':
+		return OWN_COLON;
+	case '<':
+		return OWN_LESS;
+	case '>':
+		return OWN_GREATER;
+	default:
+		return QUESTION;
 	}
 }
 
-void draw_text(console_picture *picture, int x, int y, int scale, uint32_t colour, const char *text)
+/* A heading's letter (capitals and digits; the others left blank) */
+static void draw_big_letter(console_picture *picture, int x, int y, char c, uint32_t ink, bool shadow)
 {
-	if (!font.loaded)
+	uint32_t entry;
+
+	if (c >= 'a' && c <= 'z')
+		c = (char)(c - 'a' + 'A');
+	if (!((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z')))
 		return;
-	letters(picture, x + 1, y + 1, scale, SHADOW, text);
-	letters(picture, x, y, scale, colour, text);
+	entry = font_0091b0_ADDRESS + (uint32_t)(c - '0') * 8u;
+	for (int tile = 0; tile < 4; tile++)
+	{
+		const uint32_t at = entry + (uint32_t)tile * 2u;
+		const unsigned code = (mem_read8(at) & 3u) << 8 | mem_read8(at + 1u);
+
+		draw_cell(picture, x + tile / 2 * 8, y + tile % 2 * 8, code, ink, shadow);
+	}
 }
 
-void draw_text_centred(console_picture *picture, int y, int scale, uint32_t colour, const char *text)
+int draw_text_width(const char *text, int size)
+{
+	return (int)strlen(text) * (size > 1 ? BIG_ADVANCE : SMALL_ADVANCE);
+}
+
+static void letters(console_picture *picture, int x, int y, bool big, uint32_t ink, bool shadow, const char *text)
+{
+	for (; *text; text++, x += big ? BIG_ADVANCE : SMALL_ADVANCE)
+	{
+		if (big)
+			draw_big_letter(picture, x, y, *text, ink, shadow);
+		else if (small_code(*text) >= 0)
+			draw_cell(picture, x, y, (unsigned)small_code(*text), ink, shadow);
+	}
+}
+
+void draw_text(console_picture *picture, int x, int y, int size, uint32_t ink, const char *text)
+{
+	letters(picture, x + 1, y + 1, size > 1, ink, true, text);
+	letters(picture, x, y, size > 1, ink, false, text);
+}
+
+void draw_text_centred(console_picture *picture, int y, int size, uint32_t ink, const char *text)
 {
 	const int visible = PICTURE_END(picture) - PICTURE_FIRST(picture);
 
-	draw_text(picture, PICTURE_FIRST(picture) + (visible - draw_text_width(text, scale)) / 2, y, scale, colour, text);
+	draw_text(picture, PICTURE_FIRST(picture) + (visible - draw_text_width(text, size)) / 2, y, size, ink, text);
+}
+
+/* ---- the signature's small letters ---- */
+
+/* A small font of the console's own, 5 pixels high, for "@cheviman" and the version under the title (tmnt-port's and
+   simpsons-port's): the letters they need, '#' lit; a shadow under them */
+static const struct
+{
+	char character;
+	const char *rows[5];
+} small_letters[] = {
+	{ '@', { ".###.", "#.#.#", "#.###", "#....", ".###." } },
+	{ 'c', { "...", ".##", "#..", "#..", ".##" } },
+	{ 'h', { "#..", "#..", "##.", "#.#", "#.#" } },
+	{ 'e', { "...", ".#.", "###", "#..", ".##" } },
+	{ 'v', { "...", "#.#", "#.#", "#.#", ".#." } },
+	{ 'i', { "#", ".", "#", "#", "#" } },
+	{ 'm', { ".....", "##.#.", "#.#.#", "#.#.#", "#.#.#" } },
+	{ 'a', { "...", ".##", "#.#", "#.#", ".##" } },
+	{ 'n', { "...", "##.", "#.#", "#.#", "#.#" } },
+	/* (the version after it: V0.1.0, and a testing build's -TEST and number) */
+	{ 'V', { "#.#", "#.#", "#.#", "#.#", ".#." } },
+	{ 'T', { "###", ".#.", ".#.", ".#.", ".#." } },
+	{ 'E', { "###", "#..", "##.", "#..", "###" } },
+	{ 'S', { ".##", "#..", ".#.", "..#", "##." } },
+	{ '0', { ".#.", "#.#", "#.#", "#.#", ".#." } },
+	{ '1', { ".#", "##", ".#", ".#", ".#" } },
+	{ '2', { "##.", "..#", ".#.", "#..", "###" } },
+	{ '3', { "##.", "..#", ".#.", "..#", "##." } },
+	{ '4', { "#.#", "#.#", "###", "..#", "..#" } },
+	{ '5', { "###", "#..", "##.", "..#", "##." } },
+	{ '6', { ".##", "#..", "##.", "#.#", ".#." } },
+	{ '7', { "###", "..#", ".#.", ".#.", ".#." } },
+	{ '8', { ".#.", "#.#", ".#.", "#.#", ".#." } },
+	{ '9', { ".#.", "#.#", ".##", "..#", "##." } },
+	{ '.', { ".", ".", ".", ".", "#" } },
+	{ '-', { "..", "..", "##", "..", ".." } },
+};
+
+static int small_letter(char character)
+{
+	for (int index = 0; index < (int)(sizeof(small_letters) / sizeof(small_letters[0])); index++)
+		if (small_letters[index].character == character)
+			return index;
+	return -1;
+}
+
+static int small_letters_width(const char *text)
+{
+	int width = 0;
+
+	for (; *text; text++)
+	{
+		const int index = small_letter(*text);
+
+		width += (index < 0 ? 2 : (int)strlen(small_letters[index].rows[0])) + 1;
+	}
+	return width > 0 ? width - 1 : 0;
+}
+
+void draw_small_letters_centred(console_picture *picture, int y, uint32_t colour, const char *text)
+{
+	const int visible = PICTURE_END(picture) - PICTURE_FIRST(picture);
+	int x = PICTURE_FIRST(picture) + (visible - small_letters_width(text)) / 2;
+
+	for (; *text; text++)
+	{
+		const int index = small_letter(*text);
+		int width;
+
+		if (index < 0)
+		{
+			x += 3;
+			continue;
+		}
+		width = (int)strlen(small_letters[index].rows[0]);
+		for (int pass = 0; pass < 2; pass++)
+			for (int row = 0; row < 5; row++)
+				for (int column = 0; column < width; column++)
+					if (small_letters[index].rows[row][column] == '#')
+						draw_fill(picture, x + column + (pass ? 0 : 1), y + row + (pass ? 0 : 1), 1, 1,
+							pass ? colour : SHADOW);
+		x += width + 1;
+	}
 }
 
 /* ---- rectangles ---- */
@@ -242,13 +413,29 @@ bool draw_load_splash(const char *folder)
 	return splash.pixels != NULL;
 }
 
+/* The splash at half its size (Sebas, 10-12-2026: whole, it took the screen), each of its pixels the four under it
+   averaged */
 void draw_splash(console_picture *picture, int brightness)
 {
+	const int width = splash.width / 2, height = splash.height / 2;
+
 	draw_fill(picture, PICTURE_FIRST(picture), 0, PICTURE_END(picture) - PICTURE_FIRST(picture), HEIGHT, 0x000000u);
 	if (!splash.pixels)
 		return;
-	for (int y = 0; y < splash.height; y++)
-		for (int x = 0; x < splash.width; x++)
-			PIXEL(picture, (WIDTH - splash.width) / 2 + x, (HEIGHT - splash.height) / 2 + y) =
-				dimmed(splash.pixels[y * splash.width + x], brightness);
+	for (int y = 0; y < height; y++)
+		for (int x = 0; x < width; x++)
+		{
+			const uint32_t *from = &splash.pixels[2 * y * splash.width + 2 * x];
+			const uint32_t four[4] = { from[0], from[1], from[splash.width], from[splash.width + 1] };
+			uint32_t red = 0, green = 0, blue = 0;
+
+			for (int pixel = 0; pixel < 4; pixel++)
+			{
+				red += (four[pixel] >> 16) & 0xFFu;
+				green += (four[pixel] >> 8) & 0xFFu;
+				blue += four[pixel] & 0xFFu;
+			}
+			PIXEL(picture, (WIDTH - width) / 2 + x, (HEIGHT - height) / 2 + y) =
+				dimmed((red / 4u) << 16 | (green / 4u) << 8 | blue / 4u, brightness);
+		}
 }

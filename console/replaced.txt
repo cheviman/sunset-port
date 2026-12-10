@@ -4,3 +4,6 @@
 dispatch_attract_step     # the console's front end in the attract mode: its presentation, its menu over the title (console/console.c)
 dispatch_game_mode_scene  # QUIT GAME and RESTART end the game inside its own frame, as its bonus stage leaves for the attract
 draw_join_now_text        # no coins at home: PRESS and START in turn where a player's box says JOIN NOW
+resolve_all_sprite_overlaps  # KONAMI CODE's INVINCIBLE: no hit lands on a rider (console/konami.c)
+process_entity_hit        # KONAMI CODE's 1 SHOT KILL: the hit that finds an enemy is its last (console/konami.c)
+update_wave_entity        # 1 SHOT KILL too: the bosses' parts and the others that take their hits here

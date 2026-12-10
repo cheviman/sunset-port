@@ -273,9 +273,9 @@ void grow_boss_part_or_clear_slots(uint32_t object)
 	}
 }
 
-/* Loops over all boss projectiles, updating each one's sprite, position, size and scroll offset,
+/* Loops over all player shot projectiles, updating each one's sprite, position, size and scroll offset,
    removing off-screen or expired ones. */
-void update_boss_projectiles(uint32_t count, uint32_t priority_flags, uint32_t sprite_index, uint32_t sprite_flags, uint32_t base_y, uint32_t final_y, uint32_t unused)
+void update_player_shots(uint32_t count, uint32_t priority_flags, uint32_t sprite_index, uint32_t sprite_flags, uint32_t base_y, uint32_t final_y, uint32_t unused)
 {
 	uint32_t carry = 0;
 	uint16_t x = 0;
@@ -306,10 +306,10 @@ void update_boss_projectiles(uint32_t count, uint32_t priority_flags, uint32_t s
 				}
 				else
 				{
-					dispatch_boss_projectile(count, &priority_flags, &sprite_index, &sprite_flags, &base_y, &final_y, &object, &unused);
+					dispatch_player_shot(count, &priority_flags, &sprite_index, &sprite_flags, &base_y, &final_y, &object, &unused);
 					if (OBJECT(object)->flags != 0u)
 					{
-						load_next_boss_sprite_frame(object, &sprite_index, &sprite_flags);
+						load_next_player_sprite_frame(object, &sprite_index, &sprite_flags);
 						OBJECT(object)->sprite_offset_x = OBJECT(object)->base_offset_x;
 						OBJECT(object)->sprite_offset_y = OBJECT(object)->base_offset_y;
 						scale_object_size(object);
@@ -366,7 +366,7 @@ void update_boss_projectiles(uint32_t count, uint32_t priority_flags, uint32_t s
 			}
 			else
 			{
-				update_timed_boss_projectile(object, &ignored, &base_y, &ignored_2, &final_y, &ignored_3, &carry);
+				update_timed_player_shot(object, &ignored, &base_y, &ignored_2, &final_y, &ignored_3, &carry);
 				if (carry)
 				{
 					OBJECT(object)->sprite_control = 0u;
@@ -444,27 +444,27 @@ uint32_t check_object_bit_clear(uint32_t object)
 	return zero;
 }
 
-/* Decrements the boss's sprite timer and, when it reaches zero, loads the next sprite command data to
-   update the boss's attributes and position. */
-void load_next_boss_sprite_frame(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags)
+/* Decrements the player's sprite timer and, when it reaches zero, loads the next sprite command data to
+   update the player's attributes and position. */
+void load_next_player_sprite_frame(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_sprite_flags)
 {
 	uint32_t frame = 0;
 	uint8_t frame_time = 0;
 
-	frame_time = OBJECT(boss)->frame_time;
-	OBJECT(boss)->frame_time = frame_time - 1u;
+	frame_time = OBJECT(player)->frame_time;
+	OBJECT(player)->frame_time = frame_time - 1u;
 	if (frame_time != 1u)
 	{
-		OBJECT(boss)->script_end = 0u;
+		OBJECT(player)->script_end = 0u;
 		return;
 	}
-	frame = OBJECT(boss)->frame;
-	load_boss_sprite_data(boss, frame, p_sprite_index, p_sprite_flags);
+	frame = OBJECT(player)->frame;
+	load_player_sprite_data(player, frame, p_sprite_index, p_sprite_flags);
 }
 
-/* Reads a sprite command stream from the source data to configure the boss's attributes, speed, and
+/* Reads a sprite command stream from the source data to configure the player's attributes, speed, and
    position, returning the new sprite index and flags. */
-void load_boss_sprite_data(uint32_t boss_object, uint32_t sprite_data_source, uint32_t *p_updated_sprite_index, uint32_t *p_sprite_flags)
+void load_player_sprite_data(uint32_t player_object, uint32_t sprite_data_source, uint32_t *p_updated_sprite_index, uint32_t *p_sprite_flags)
 {
 	uint8_t command_flags = 0, frame_time = 0, sprite_flag_bits = 0, sprite_flag_byte = 0;
 	uint16_t base_offset_y = 0;
@@ -478,7 +478,7 @@ void load_boss_sprite_data(uint32_t boss_object, uint32_t sprite_data_source, ui
 		sprite_data_source++;
 		if (sprite_flag_bits == 0xFFu)
 		{
-			OBJECT(boss_object)->script_end = 0xFFu;
+			OBJECT(player_object)->script_end = 0xFFu;
 			probe_y_0_15 = frame_time;
 			return;
 		}
@@ -486,21 +486,21 @@ void load_boss_sprite_data(uint32_t boss_object, uint32_t sprite_data_source, ui
 			break;
 		sprite_data_source = mem_read32(sprite_data_source);
 	}
-	OBJECT(boss_object)->frame_time = frame_time;
-	sprite_data = boss_object;
+	OBJECT(player_object)->frame_time = frame_time;
+	sprite_data = player_object;
 	command_stream_cursor = sprite_data_source;
 	command_flags = mem_read8(command_stream_cursor);
 	sprite_flag_byte = command_flags;
-	OBJECT(boss_object)->sprite_flags = (OBJECT(boss_object)->sprite_flags & ~0xFu & (command_flags >> 2) & 0x30u) | (sprite_flag_byte & 0xFu) | (sprite_flag_byte & 0x30u);
+	OBJECT(player_object)->sprite_flags = (OBJECT(player_object)->sprite_flags & ~0xFu & (command_flags >> 2) & 0x30u) | (sprite_flag_byte & 0xFu) | (sprite_flag_byte & 0x30u);
 	*p_sprite_flags = 0u;
 	command_stream_cursor++;
-	set_sprite_attributes(boss_object, sprite_data, p_updated_sprite_index, p_sprite_flags, &command_stream_cursor);
-	OBJECT(boss_object)->base_offset_x = (int8_t)mem_read8(command_stream_cursor);
+	set_sprite_attributes(player_object, sprite_data, p_updated_sprite_index, p_sprite_flags, &command_stream_cursor);
+	OBJECT(player_object)->base_offset_x = (int8_t)mem_read8(command_stream_cursor);
 	command_stream_cursor++;
 	base_offset_y = (uint16_t)(int8_t)mem_read8(command_stream_cursor);
-	OBJECT(boss_object)->base_offset_y = base_offset_y;
-	OBJECT(boss_object)->frame = command_stream_cursor + 1u;
-	OBJECT(boss_object)->script_end = 0u;
+	OBJECT(player_object)->base_offset_y = base_offset_y;
+	OBJECT(player_object)->frame = command_stream_cursor + 1u;
+	OBJECT(player_object)->script_end = 0u;
 	probe_x_8_15 = base_offset_y;
 	probe_y_0_15 = frame_time;
 }
@@ -519,7 +519,7 @@ uint32_t scale_object_size(uint32_t object)
 
 /* Reads the projectile's type byte and dispatches it to the appropriate per-type update routine through
    the jump table. */
-void dispatch_boss_projectile(uint32_t count, uint32_t *p_priority_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_final_y, uint32_t *p_projectile, uint32_t *p_unused)
+void dispatch_player_shot(uint32_t count, uint32_t *p_priority_flags, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_final_y, uint32_t *p_projectile, uint32_t *p_unused)
 {
 	uint32_t ignored_4 = 0;
 	uint32_t action_table = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
@@ -529,9 +529,9 @@ void dispatch_boss_projectile(uint32_t count, uint32_t *p_priority_flags, uint32
 	run_object_action_dispatch(action_table, &count, p_priority_flags, p_sprite_index, p_sprite_flags, p_base_y, &ignored, p_final_y, p_projectile, &ignored_2, p_unused, &ignored_3, &ignored_4);
 }
 
-/* Updates the boss's sprite state and movement each frame, loading sprite data, refreshing the scroll
+/* Updates the player's sprite state and movement each frame, loading sprite data, refreshing the scroll
    line, and computing the movement vector. */
-void update_boss_sprite_and_movement(uint32_t *p_scroll_offset, uint32_t *p_sprite_flags, uint32_t *p_updated_sprite_index, uint32_t *p_updated_speed, uint32_t *p_updated_x_velocity, uint32_t *p_updated_y_velocity, uint32_t *p_boss_object, uint32_t *p_data_pointer, uint32_t *p_tile_pattern_table, uint32_t *p_vector_table, uint32_t *p_not_finished)
+void update_player_shot_sprite_and_movement(uint32_t *p_scroll_offset, uint32_t *p_sprite_flags, uint32_t *p_updated_sprite_index, uint32_t *p_updated_speed, uint32_t *p_updated_x_velocity, uint32_t *p_updated_y_velocity, uint32_t *p_player_object, uint32_t *p_data_pointer, uint32_t *p_tile_pattern_table, uint32_t *p_vector_table, uint32_t *p_not_finished)
 {
 	uint32_t no_object_found = 0;
 	uint8_t direction_index = 0;
@@ -540,7 +540,7 @@ void update_boss_sprite_and_movement(uint32_t *p_scroll_offset, uint32_t *p_spri
 	uint32_t stack = 0, saved_sprite_stream_pointer = 0;
 	uint8_t script_end_state = 0;
 
-	table_entry_pointer = OBJECT(*p_boss_object)->source;
+	table_entry_pointer = OBJECT(*p_player_object)->source;
 	sprite_stream_table = table_entry_pointer;
 	script_arguments = sprite_stream_table;
 	if ((OBJECT(table_entry_pointer)->status & 0x200u) != 0u)
@@ -548,22 +548,22 @@ void update_boss_sprite_and_movement(uint32_t *p_scroll_offset, uint32_t *p_spri
 		find_next_object_in_memory(p_updated_x_velocity, &table_entry_pointer, &no_object_found);
 		if (no_object_found == 0u)
 		{
-			OBJECT(*p_boss_object)->flags &= 0x7Fu;
+			OBJECT(*p_player_object)->flags &= 0x7Fu;
 			*p_scroll_offset = (*p_scroll_offset & ~0xFFFFu) | OBJECT(sprite_stream_table)->x;
 			side_offset = 8u;
 			if ((OBJECT(sprite_stream_table)->health & 0x10u) != 0u)
 				side_offset = (uint16_t)(0u - side_offset);
 			*p_scroll_offset = (*p_scroll_offset & ~0xFFFFu) | (uint16_t)(*p_scroll_offset + side_offset);
 			box_width = 8u;
-			if (OBJECT(*p_boss_object)->sprite_code != 0u)
+			if (OBJECT(*p_player_object)->sprite_code != 0u)
 			{
 				*p_scroll_offset = (*p_scroll_offset & ~0xFFFFu) | OBJECT(table_entry_pointer)->sprite_x;
-				*p_scroll_offset = (*p_scroll_offset & ~0xFFFFu) | (uint16_t)(*p_scroll_offset + (uint16_t)(OBJECT(*p_boss_object)->link >> 16u));
+				*p_scroll_offset = (*p_scroll_offset & ~0xFFFFu) | (uint16_t)(*p_scroll_offset + (uint16_t)(OBJECT(*p_player_object)->link >> 16u));
 				box_width = 8u;
-				OBJECT(*p_boss_object)->flags |= 0x80u;
+				OBJECT(*p_player_object)->flags |= 0x80u;
 			}
-			OBJECT(*p_boss_object)->box_width = box_width;
-			OBJECT(*p_boss_object)->x = *p_scroll_offset;
+			OBJECT(*p_player_object)->box_width = box_width;
+			OBJECT(*p_player_object)->x = *p_scroll_offset;
 			*p_scroll_offset = (*p_scroll_offset & ~0xFFFFu) | OBJECT(sprite_stream_table)->y;
 			scroll_offset_step = 0x10u;
 			probe_y_0_15 = 0x10u;
@@ -578,79 +578,79 @@ void update_boss_sprite_and_movement(uint32_t *p_scroll_offset, uint32_t *p_spri
 			}
 			*p_scroll_offset = (*p_scroll_offset & ~0xFFFFu) | (uint16_t)(*p_scroll_offset + scroll_offset_step);
 			probe_x_8_15 = *p_scroll_offset;
-			if (OBJECT(*p_boss_object)->sprite_code != 0u)
+			if (OBJECT(*p_player_object)->sprite_code != 0u)
 			{
 				*p_scroll_offset = (*p_scroll_offset & ~0xFFFFu) | OBJECT(table_entry_pointer)->sprite_y;
-				*p_scroll_offset = (*p_scroll_offset & ~0xFFFFu) | (uint16_t)(*p_scroll_offset + (uint16_t)OBJECT(*p_boss_object)->link);
+				*p_scroll_offset = (*p_scroll_offset & ~0xFFFFu) | (uint16_t)(*p_scroll_offset + (uint16_t)OBJECT(*p_player_object)->link);
 				probe_x_8_15 = *p_scroll_offset;
 				box_width_2 = 8u;
 				second_probe_x_0_15 = box_width_2;
 			}
-			OBJECT(*p_boss_object)->y = *p_scroll_offset;
-			OBJECT(*p_boss_object)->box_width = box_width_2;
+			OBJECT(*p_player_object)->y = *p_scroll_offset;
+			OBJECT(*p_player_object)->box_width = box_width_2;
 		}
 	}
-	refresh_scroll_object_line(*p_boss_object, p_sprite_flags, p_updated_sprite_index, p_updated_speed, p_updated_x_velocity, p_updated_y_velocity, p_tile_pattern_table, p_vector_table);
-	if (OBJECT(*p_boss_object)->combat == 0u)
+	refresh_scroll_object_line(*p_player_object, p_sprite_flags, p_updated_sprite_index, p_updated_speed, p_updated_x_velocity, p_updated_y_velocity, p_tile_pattern_table, p_vector_table);
+	if (OBJECT(*p_player_object)->combat == 0u)
 	{
-		OBJECT(*p_boss_object)->state++;
+		OBJECT(*p_player_object)->state++;
 		sprite_data_source = scroll_sprite_terrain_stream_ADDRESS;
-		load_boss_sprite_data(*p_boss_object, sprite_data_source, p_sprite_flags, p_updated_sprite_index);
-		*p_not_finished = reset_object_counters(*p_boss_object);
+		load_player_sprite_data(*p_player_object, sprite_data_source, p_sprite_flags, p_updated_sprite_index);
+		*p_not_finished = reset_object_counters(*p_player_object);
 		return;
 	}
-	script_end_state = OBJECT(*p_boss_object)->script_end;
+	script_end_state = OBJECT(*p_player_object)->script_end;
 	*p_not_finished = script_end_state < 0xFFu;
 	if (script_end_state == 0xFFu)
 	{
-		if (OBJECT(*p_boss_object)->state != 4u)
+		if (OBJECT(*p_player_object)->state != 4u)
 		{
-			source_object = OBJECT(*p_boss_object)->source;
-			angle_streams_base = boss_angle_sprite_streams_ADDRESS;
+			source_object = OBJECT(*p_player_object)->source;
+			angle_streams_base = player_shot_angle_sprite_streams_ADDRESS;
 			if ((OBJECT(source_object)->target_angle & 1u) != 0u)
-				angle_streams_base = boss_angle_sprite_streams_alternate_ADDRESS;
-			angle_lookup = (((OBJECT(*p_boss_object)->angle | (probe_x_8_15 & 0xFF00u)) >> 4) & 0xFu) * 6u;
+				angle_streams_base = player_shot_angle_sprite_streams_alternate_ADDRESS;
+			angle_lookup = (((OBJECT(*p_player_object)->angle | (probe_x_8_15 & 0xFF00u)) >> 4) & 0xFu) * 6u;
 			angle_stream_record = angle_streams_base + angle_lookup;
 			*p_scroll_offset = ANGLE_SPRITE_STREAM(angle_stream_record)->sprite_flags;
 			probe_x_8_15 = *p_scroll_offset;
 			stream = ANGLE_SPRITE_STREAM(angle_stream_record)->stream;
-			OBJECT(*p_boss_object)->sprite_flags &= 0xCFu;
-			OBJECT(*p_boss_object)->sprite_flags |= *p_scroll_offset;
-			load_boss_sprite_data(*p_boss_object, stream, p_sprite_flags, p_updated_sprite_index);
-			OBJECT(*p_boss_object)->box_width = 2u;
-			OBJECT(*p_boss_object)->box_height = 2u;
+			OBJECT(*p_player_object)->sprite_flags &= 0xCFu;
+			OBJECT(*p_player_object)->sprite_flags |= *p_scroll_offset;
+			load_player_sprite_data(*p_player_object, stream, p_sprite_flags, p_updated_sprite_index);
+			OBJECT(*p_player_object)->box_width = 2u;
+			OBJECT(*p_player_object)->box_height = 2u;
 			script_arguments = angle_streams_base;
-			update_boss_movement_vector(*p_boss_object, p_updated_speed, p_updated_x_velocity, p_updated_y_velocity, p_vector_table, p_not_finished);
+			update_player_shot_movement_vector(*p_player_object, p_updated_speed, p_updated_x_velocity, p_updated_y_velocity, p_vector_table, p_not_finished);
 			return;
 		}
-		part_pose_offset = (((OBJECT(*p_boss_object)->angle | (probe_x_8_15 & 0xFF00u)) >> 5) & 7u) * 0xAu;
-		part_pose_record = boss_part_poses_ADDRESS + part_pose_offset;
-		*p_scroll_offset = BOSS_PART_POSE(part_pose_record)->sprite_flags;
+		part_pose_offset = (((OBJECT(*p_player_object)->angle | (probe_x_8_15 & 0xFF00u)) >> 5) & 7u) * 0xAu;
+		part_pose_record = player_shot_part_poses_ADDRESS + part_pose_offset;
+		*p_scroll_offset = PLAYER_SHOT_PART_POSE(part_pose_record)->sprite_flags;
 		stack = part_pose_record + 1u;
 		sprite_stream_pointer = sprite_stream_0677ca_ADDRESS;
-		if ((mem_read8(OBJECT(*p_boss_object)->source + 0x27u) & 1u) != 0u)
-			sprite_stream_pointer = boss_looping_alternate_stream_ADDRESS;
+		if ((mem_read8(OBJECT(*p_player_object)->source + 0x27u) & 1u) != 0u)
+			sprite_stream_pointer = player_shot_looping_alternate_stream_ADDRESS;
 		saved_sprite_stream_pointer = sprite_stream_pointer;
-		OBJECT(*p_boss_object)->sprite_flags &= 0xCFu;
-		OBJECT(*p_boss_object)->sprite_flags |= *p_scroll_offset;
-		OBJECT(*p_boss_object)->scale = 0x10u;
-		load_boss_sprite_data(*p_boss_object, sprite_stream_pointer, p_sprite_flags, p_updated_sprite_index);
+		OBJECT(*p_player_object)->sprite_flags &= 0xCFu;
+		OBJECT(*p_player_object)->sprite_flags |= *p_scroll_offset;
+		OBJECT(*p_player_object)->scale = 0x10u;
+		load_player_sprite_data(*p_player_object, sprite_stream_pointer, p_sprite_flags, p_updated_sprite_index);
 		sprite_stream_cursor = saved_sprite_stream_pointer;
 		*p_data_pointer = stack;
-		second_sprite_flags = BOSS_PART_POSE(*p_data_pointer - 0x1u)->second_sprite_flags;
-		OBJECT(*p_boss_object + 0x80u)->sprite_flags &= 0xCFu;
-		OBJECT(*p_boss_object + 0x80u)->sprite_flags |= second_sprite_flags;
-		source_object_2 = OBJECT(*p_boss_object)->source;
+		second_sprite_flags = PLAYER_SHOT_PART_POSE(*p_data_pointer - 0x1u)->second_sprite_flags;
+		OBJECT(*p_player_object + 0x80u)->sprite_flags &= 0xCFu;
+		OBJECT(*p_player_object + 0x80u)->sprite_flags |= second_sprite_flags;
+		source_object_2 = OBJECT(*p_player_object)->source;
 		(*p_data_pointer)++;
-		if (OBJECT(*p_boss_object)->move_flags == 0u)
+		if (OBJECT(*p_player_object)->move_flags == 0u)
 		{
-			OBJECT(source_object_2 + 0x80u)->speed = OBJECT(*p_boss_object)->x;
-			OBJECT(source_object_2 + 0x80u)->x_speed = OBJECT(*p_boss_object)->y;
+			OBJECT(source_object_2 + 0x80u)->speed = OBJECT(*p_player_object)->x;
+			OBJECT(source_object_2 + 0x80u)->x_speed = OBJECT(*p_player_object)->y;
 		}
 		else
 		{
-			OBJECT(*p_boss_object)->x = OBJECT(source_object_2 + 0x80u)->speed;
-			OBJECT(*p_boss_object)->y = OBJECT(source_object_2 + 0x80u)->x_speed;
+			OBJECT(*p_player_object)->x = OBJECT(source_object_2 + 0x80u)->speed;
+			OBJECT(*p_player_object)->y = OBJECT(source_object_2 + 0x80u)->x_speed;
 		}
 		if ((OBJECT(source_object_2)->target_angle & 2u) != 0u)
 		{
@@ -660,24 +660,24 @@ void update_boss_sprite_and_movement(uint32_t *p_scroll_offset, uint32_t *p_spri
 				status_bits = status_bits & 9u;
 				if (status_bits != 9u)
 				{
-					d0 = OBJECT(*p_boss_object)->angle;
+					d0 = OBJECT(*p_player_object)->angle;
 					d0 = d0 >> 5;
 					direction_index = d0;
 					second_probe_x_0_15 = (second_probe_x_0_15 & ~0xFFu) | direction_index;
 					d0 = (uint16_t)(d0 << 2);
-					*p_data_pointer = boss_part_nudges_ADDRESS + d0;
-					d0 = (uint16_t)BOSS_PART_NUDGE(*p_data_pointer)->x_offset;
+					*p_data_pointer = player_shot_part_nudges_ADDRESS + d0;
+					d0 = (uint16_t)PLAYER_SHOT_PART_NUDGE(*p_data_pointer)->x_offset;
 					*p_data_pointer += 2u;
 					if ((direction_index == 0u || direction_index == 4u) && (OBJECT(source_object_2)->health & 0x10u) != 0u)
 						d0 = (uint16_t)(0u - d0);
-					OBJECT(*p_boss_object)->x += d0;
-					y_offset = (uint16_t)BOSS_PART_NUDGE(*p_data_pointer - 0x2u)->y_offset;
-					OBJECT(*p_boss_object)->y += y_offset;
+					OBJECT(*p_player_object)->x += d0;
+					y_offset = (uint16_t)PLAYER_SHOT_PART_NUDGE(*p_data_pointer - 0x2u)->y_offset;
+					OBJECT(*p_player_object)->y += y_offset;
 				}
 			}
 		}
-		OBJECT(*p_boss_object + 0x80u)->x = OBJECT(*p_boss_object)->x;
-		OBJECT(*p_boss_object + 0x80u)->y = OBJECT(*p_boss_object)->y;
+		OBJECT(*p_player_object + 0x80u)->x = OBJECT(*p_player_object)->x;
+		OBJECT(*p_player_object + 0x80u)->y = OBJECT(*p_player_object)->y;
 		if ((OBJECT(source_object_2)->target_angle & 2u) != 0u)
 		{
 			d0 = OBJECT(source_object_2)->status;
@@ -686,157 +686,157 @@ void update_boss_sprite_and_movement(uint32_t *p_scroll_offset, uint32_t *p_spri
 				d0 = d0 & 9u;
 				if (d0 != 9u)
 				{
-					d0 = OBJECT(*p_boss_object)->angle;
+					d0 = OBJECT(*p_player_object)->angle;
 					d0 = d0 >> 5;
 					second_probe_x_0_15 = (second_probe_x_0_15 & ~0xFFu) | d0;
 					d0 = (uint16_t)(d0 << 4);
-					d0 = (uint16_t)(d0 + ((OBJECT(*p_boss_object)->move_flags & 3u) << 2));
-					*p_data_pointer = boss_part_spreads_ADDRESS + d0;
+					d0 = (uint16_t)(d0 + ((OBJECT(*p_player_object)->move_flags & 3u) << 2));
+					*p_data_pointer = player_shot_part_spreads_ADDRESS + d0;
 				}
 			}
 		}
 		box_x = DATA16(*p_data_pointer);
-		OBJECT(*p_boss_object)->x += box_x;
+		OBJECT(*p_player_object)->x += box_x;
 		box_x = (uint16_t)(box_x << 4);
-		OBJECT(*p_boss_object)->box_x = box_x;
+		OBJECT(*p_player_object)->box_x = box_x;
 		*p_data_pointer += 2u;
 		box_y = DATA16(*p_data_pointer);
-		OBJECT(*p_boss_object)->y += box_y;
+		OBJECT(*p_player_object)->y += box_y;
 		box_y = (uint16_t)(box_y << 4);
-		OBJECT(*p_boss_object)->box_y = box_y;
+		OBJECT(*p_player_object)->box_y = box_y;
 		*p_data_pointer += 2u;
 		box_x = DATA16(*p_data_pointer);
-		OBJECT(*p_boss_object + 0x80u)->x += box_x;
+		OBJECT(*p_player_object + 0x80u)->x += box_x;
 		box_x = (uint16_t)(box_x << 4);
-		OBJECT(*p_boss_object + 0x80u)->box_x = box_x;
+		OBJECT(*p_player_object + 0x80u)->box_x = box_x;
 		*p_data_pointer += 2u;
 		*p_scroll_offset = DATA16(*p_data_pointer);
-		OBJECT(*p_boss_object + 0x80u)->y += *p_scroll_offset;
+		OBJECT(*p_player_object + 0x80u)->y += *p_scroll_offset;
 		*p_scroll_offset = (uint16_t)(*p_scroll_offset << 4);
 		probe_x_8_15 = *p_scroll_offset;
-		OBJECT(*p_boss_object + 0x80u)->box_y = *p_scroll_offset;
-		OBJECT(*p_boss_object)->timer = 1u;
-		OBJECT(*p_boss_object)->box_width = 2u;
-		OBJECT(*p_boss_object)->box_height = 2u;
+		OBJECT(*p_player_object + 0x80u)->box_y = *p_scroll_offset;
+		OBJECT(*p_player_object)->timer = 1u;
+		OBJECT(*p_player_object)->box_width = 2u;
+		OBJECT(*p_player_object)->box_height = 2u;
 		*p_data_pointer += 2u;
 		stack = sprite_stream_cursor;
-		update_boss_movement_vector(*p_boss_object, p_updated_speed, p_updated_x_velocity, p_updated_y_velocity, p_vector_table, p_not_finished);
+		update_player_shot_movement_vector(*p_player_object, p_updated_speed, p_updated_x_velocity, p_updated_y_velocity, p_vector_table, p_not_finished);
 		sprite_data_source = stack;
-		OBJECT(*p_boss_object + 0x80u)->sprite_flags = OBJECT(*p_boss_object)->sprite_flags;
-		stack = *p_boss_object;
-		*p_boss_object += 0x80u;
-		OBJECT(*p_boss_object)->scale = 0x10u;
-		load_boss_sprite_data(*p_boss_object, sprite_data_source, p_sprite_flags, p_updated_sprite_index);
-		*p_boss_object = stack;
-		OBJECT(*p_boss_object + 0x80u)->x_speed = OBJECT(*p_boss_object)->x_speed;
-		OBJECT(*p_boss_object + 0x80u)->y_speed = OBJECT(*p_boss_object)->y_speed;
-		OBJECT(*p_boss_object + 0x80u)->box_width = 2u;
-		OBJECT(*p_boss_object + 0x80u)->box_height = 2u;
-		OBJECT(*p_boss_object + 0x80u)->state = 5u;
-		OBJECT(*p_boss_object + 0x80u)->timer = 1u;
-		OBJECT(*p_boss_object + 0x80u)->flags |= 0x80u;
-		OBJECT(*p_boss_object + 0x80u)->combat = OBJECT(*p_boss_object)->combat;
-		OBJECT(*p_boss_object)->parts = 1u;
-		OBJECT(*p_boss_object + 0x80u)->status &= 0xFFu;
-		OBJECT(*p_boss_object + 0x80u)->parts = 1u;
-		OBJECT(*p_boss_object + 0x80u)->sprite_code = OBJECT(*p_boss_object)->sprite_code;
+		OBJECT(*p_player_object + 0x80u)->sprite_flags = OBJECT(*p_player_object)->sprite_flags;
+		stack = *p_player_object;
+		*p_player_object += 0x80u;
+		OBJECT(*p_player_object)->scale = 0x10u;
+		load_player_sprite_data(*p_player_object, sprite_data_source, p_sprite_flags, p_updated_sprite_index);
+		*p_player_object = stack;
+		OBJECT(*p_player_object + 0x80u)->x_speed = OBJECT(*p_player_object)->x_speed;
+		OBJECT(*p_player_object + 0x80u)->y_speed = OBJECT(*p_player_object)->y_speed;
+		OBJECT(*p_player_object + 0x80u)->box_width = 2u;
+		OBJECT(*p_player_object + 0x80u)->box_height = 2u;
+		OBJECT(*p_player_object + 0x80u)->state = 5u;
+		OBJECT(*p_player_object + 0x80u)->timer = 1u;
+		OBJECT(*p_player_object + 0x80u)->flags |= 0x80u;
+		OBJECT(*p_player_object + 0x80u)->combat = OBJECT(*p_player_object)->combat;
+		OBJECT(*p_player_object)->parts = 1u;
+		OBJECT(*p_player_object + 0x80u)->status &= 0xFFu;
+		OBJECT(*p_player_object + 0x80u)->parts = 1u;
+		OBJECT(*p_player_object + 0x80u)->sprite_code = OBJECT(*p_player_object)->sprite_code;
 		*p_not_finished = 0u;
-		OBJECT(*p_boss_object + 0x80u)->colour = OBJECT(*p_boss_object)->colour;
+		OBJECT(*p_player_object + 0x80u)->colour = OBJECT(*p_player_object)->colour;
 		script_arguments = source_object_2;
 	}
 }
 
-/* Computes the boss's movement vector from its direction and speed, updates its velocity fields, and
+/* Computes the player's movement vector from its direction and speed, updates its velocity fields, and
    increments the movement timer. */
-void update_boss_movement_vector(uint32_t boss_object, uint32_t *p_updated_speed, uint32_t *p_x_velocity, uint32_t *p_y_velocity, uint32_t *p_vector_table, uint32_t *p_timer_wrapped)
+void update_player_shot_movement_vector(uint32_t player_object, uint32_t *p_updated_speed, uint32_t *p_x_velocity, uint32_t *p_y_velocity, uint32_t *p_vector_table, uint32_t *p_timer_wrapped)
 {
 	uint8_t angle = 0;
 	uint16_t updated_speed = 0;
 	uint8_t state = 0;
 
-	angle = OBJECT(boss_object)->angle;
-	updated_speed = OBJECT(boss_object)->action_time;
+	angle = OBJECT(player_object)->angle;
+	updated_speed = OBJECT(player_object)->action_time;
 	ground_distance_0_7 = updated_speed;
 	updated_speed = (updated_speed & ~0xFFu) | (ground_distance_0_7 & 0xFFu);
 	compute_direction_vector(angle, updated_speed, p_x_velocity, p_y_velocity, p_vector_table);
 	fetch_x_offset_0_7 = *p_x_velocity;
 	fetch_x_offset_16_31 = *p_x_velocity;
 	*p_x_velocity = (*p_x_velocity & ~0xFFu) | (fetch_x_offset_0_7 & 0xFFu);
-	OBJECT(boss_object)->x_speed = *p_x_velocity;
-	OBJECT(boss_object)->y_speed = *p_y_velocity;
-	state = OBJECT(boss_object)->state;
+	OBJECT(player_object)->x_speed = *p_x_velocity;
+	OBJECT(player_object)->y_speed = *p_y_velocity;
+	state = OBJECT(player_object)->state;
 	*p_timer_wrapped = (uint8_t)(state + 1u) < state;
-	OBJECT(boss_object)->state = state + 1u;
+	OBJECT(player_object)->state = state + 1u;
 	*p_updated_speed = (*p_updated_speed & 0xFFFF0000u) | updated_speed;
 }
 
-/* Spawns a boss projectile, choosing the animation table by the boss's state flags and optionally
-   spawning a split shot. */
-void spawn_boss_projectile_by_state(uint32_t boss, uint32_t spawn_offset, uint32_t *p_speed_x, uint32_t *p_wave_state, uint32_t *p_speed_y, uint32_t *p_count, uint32_t *p_projectile, uint32_t *p_carry)
+/* Spawns a player shot, choosing the animation table by the player's state flags and optionally spawning
+   a split shot. */
+void spawn_player_projectile_by_state(uint32_t player, uint32_t spawn_offset, uint32_t *p_speed_x, uint32_t *p_wave_state, uint32_t *p_speed_y, uint32_t *p_count, uint32_t *p_projectile, uint32_t *p_carry)
 {
 	uint8_t direction = 0;
 	uint16_t status_bits = 0;
 	uint32_t animation_table = 0, sprite_data_source = 0;
 
-	sprite_data_source = boss_projectile_stream_table_ADDRESS;
-	if ((OBJECT(boss)->move_flags & 0x10u) != 0u)
+	sprite_data_source = player_projectile_stream_table_ADDRESS;
+	if ((OBJECT(player)->move_flags & 0x10u) != 0u)
 	{
 		animation_table = player_offset_table_067fc6_ADDRESS;
 		*p_speed_x = 0u;
 		direction = 0u;
-		spawn_boss_projectile_child(*p_speed_x, direction, boss, sprite_data_source, animation_table, p_wave_state, p_speed_y, p_count, p_projectile);
+		spawn_player_projectile_child(*p_speed_x, direction, player, sprite_data_source, animation_table, p_wave_state, p_speed_y, p_count, p_projectile);
 	}
 	else
 	{
 		animation_table = player_offset_table_067aa6_ADDRESS;
-		if ((OBJECT(boss)->target_angle & 2u) == 0u)
+		if ((OBJECT(player)->target_angle & 2u) == 0u)
 		{
 			*p_speed_x = 0u;
 			direction = 0u;
-			spawn_boss_projectile_child(*p_speed_x, direction, boss, sprite_data_source, animation_table, p_wave_state, p_speed_y, p_count, p_projectile);
+			spawn_player_projectile_child(*p_speed_x, direction, player, sprite_data_source, animation_table, p_wave_state, p_speed_y, p_count, p_projectile);
 		}
 		else
 		{
 			animation_table = player_offset_table_067d36_ADDRESS;
 			*p_speed_x = 0u;
 			direction = 0u;
-			spawn_boss_projectile_child(*p_speed_x, direction, boss, sprite_data_source, animation_table, p_wave_state, p_speed_y, p_count, p_projectile);
-			status_bits = OBJECT(boss)->status & 9u;
+			spawn_player_projectile_child(*p_speed_x, direction, player, sprite_data_source, animation_table, p_wave_state, p_speed_y, p_count, p_projectile);
+			status_bits = OBJECT(player)->status & 9u;
 			probe_x_8_15 = status_bits;
 			if (status_bits != 9u)
 			{
 				direction = 2u;
-				spawn_boss_projectile_shot(direction, boss, spawn_offset, p_speed_x, p_wave_state, p_speed_y, p_count, p_projectile);
+				spawn_player_shot_with_direction(direction, player, spawn_offset, p_speed_x, p_wave_state, p_speed_y, p_count, p_projectile);
 			}
 		}
 	}
 	*p_carry = 0u;
 }
 
-/* Spawns a projectile from the boss with an x speed of 0x10 whose sign follows the boss's facing (zero
-   while start_ride_state is 2), and for boss kinds below 2 resets the new projectile's flags, state,
-   timer and combat fields. */
-void spawn_boss_projectile_shot(uint8_t direction, uint32_t boss, uint32_t spawn_offset, uint32_t *p_speed_x, uint32_t *p_wave_state, uint32_t *p_speed_y, uint32_t *p_count, uint32_t *p_projectile)
+/* Spawns a shot from the player with an x speed of 0x10 whose sign follows the player's facing (zero
+   while start_ride_state is 2), and for player kinds below 2 resets the new shot's flags, state, timer
+   and combat fields. */
+void spawn_player_shot_with_direction(uint8_t direction, uint32_t player, uint32_t spawn_offset, uint32_t *p_speed_x, uint32_t *p_wave_state, uint32_t *p_speed_y, uint32_t *p_count, uint32_t *p_projectile)
 {
 	uint8_t animations = 0;
 	uint32_t animation_table = 0, sprite_data_source = 0;
 
 	*p_projectile = spawn_offset;
-	sprite_data_source = boss_shot_stream_table_ADDRESS;
-	animation_table = boss_shot_offset_tables_ADDRESS;
-	animations = (uint8_t)(OBJECT(boss + 0x80u)->animations >> 24u);
+	sprite_data_source = player_shot_stream_table_ADDRESS;
+	animation_table = player_shot_offset_tables_ADDRESS;
+	animations = (uint8_t)(OBJECT(player + 0x80u)->animations >> 24u);
 	*p_speed_x = 0x10u;
 	if (animations < 0x90u)
 		*p_speed_x = (uint8_t)(0u - *p_speed_x);
-	if ((animations == 0u || animations == 0x80u) && (OBJECT(boss)->health & 0x10u) != 0u)
+	if ((animations == 0u || animations == 0x80u) && (OBJECT(player)->health & 0x10u) != 0u)
 		*p_speed_x = (uint8_t)(0u - *p_speed_x);
-	if (OBJECT(boss)->start_ride_state == 2u)
+	if (OBJECT(player)->start_ride_state == 2u)
 	{
-		sprite_data_source = boss_projectile_stream_table_ADDRESS;
+		sprite_data_source = player_projectile_stream_table_ADDRESS;
 		*p_speed_x = 0u;
 	}
-	spawn_boss_projectile_child(*p_speed_x, direction, boss, sprite_data_source, animation_table, p_wave_state, p_speed_y, p_count, p_projectile);
-	if (OBJECT(boss)->kind < 2u)
+	spawn_player_projectile_child(*p_speed_x, direction, player, sprite_data_source, animation_table, p_wave_state, p_speed_y, p_count, p_projectile);
+	if (OBJECT(player)->kind < 2u)
 	{
 		OBJECT(*p_projectile)->flags = 1u;
 		OBJECT(*p_projectile)->state += 3u;
@@ -845,25 +845,25 @@ void spawn_boss_projectile_shot(uint8_t direction, uint32_t boss, uint32_t spawn
 	}
 }
 
-/* Spawns a projectile from the boss, loading its sprite data and setting up the projectile's position,
-   velocity and animation fields, including the split child case. */
-void spawn_boss_projectile_child(uint8_t speed_x, uint8_t direction, uint32_t boss, uint32_t sprite_data_source, uint32_t animation_table, uint32_t *p_x_position, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_projectile)
+/* Spawns a shot from the player, loading its sprite data and setting up the shot's position, velocity
+   and animation fields, including the split child case. */
+void spawn_player_projectile_child(uint8_t speed_x, uint8_t direction, uint32_t player, uint32_t sprite_data_source, uint32_t animation_table, uint32_t *p_x_position, uint32_t *p_sprite_flags, uint32_t *p_count, uint32_t *p_projectile)
 {
 	uint8_t animations = 0, sprite_extra_flags = 0;
 	uint16_t action_time = 0, animation_frame_index = 0, sprite_x = 0, x_position = 0, y = 0;
-	uint32_t animation_entry = 0, boss_object = 0, ignored = 0, object = 0, object_2 = 0, object_3 = 0;
+	uint32_t animation_entry = 0, ignored = 0, object = 0, object_2 = 0, object_3 = 0, player_object = 0;
 	uint32_t stack = 0;
 
-	if (OBJECT(boss)->start_ride_state == 2u)
+	if (OBJECT(player)->start_ride_state == 2u)
 		*p_projectile -= 0x80u;
 	OBJECT(*p_projectile)->combat = 0x80u;
 	OBJECT(*p_projectile)->move_flags = direction;
-	animations = (uint8_t)(OBJECT(boss + 0x80u)->animations >> 24u);
+	animations = (uint8_t)(OBJECT(player + 0x80u)->animations >> 24u);
 	OBJECT(*p_projectile)->angle = speed_x + animations;
 	sprite_data_source = mem_read32(sprite_data_source + (((animations >> 3) + 2u) & 0x1Cu));
-	stack = boss;
-	boss_object = *p_projectile;
-	load_boss_sprite_data(boss_object, sprite_data_source, &ignored, p_sprite_flags);
+	stack = player;
+	player_object = *p_projectile;
+	load_player_sprite_data(player_object, sprite_data_source, &ignored, p_sprite_flags);
 	object_2 = stack;
 	OBJECT(object_2)->sprite_offset_x = OBJECT(object_2)->base_offset_x;
 	OBJECT(object_2)->sprite_offset_y = OBJECT(object_2)->base_offset_y;
@@ -986,7 +986,7 @@ void refresh_scroll_object_line(uint32_t scroll_object, uint32_t *p_scroll_flags
 	}
 }
 
-/* Picks the object record that goes with a boss part: when the status word masks to 1 it steps to the
+/* Picks the object record that goes with a player part: when the status word masks to 1 it steps to the
    next 0x80-byte record if the kind byte is 1, otherwise it scans up to six records for one whose byte
    at offset 0x74 is non-zero, flagging when none is found. */
 void find_next_object_in_memory(uint32_t *p_count, uint32_t *p_object_record, uint32_t *p_no_object_found)
@@ -1221,7 +1221,7 @@ void handle_scroll_layer_transition(uint32_t scroll_object, uint32_t *p_scroll_f
 			OBJECT(scroll_object)->state++;
 			clear_object_velocities(scroll_object);
 			sprite_data_source = sprite_stream_0675ae_ADDRESS;
-			load_boss_sprite_data(scroll_object, sprite_data_source, p_scroll_flags, p_map_base);
+			load_player_sprite_data(scroll_object, sprite_data_source, p_scroll_flags, p_map_base);
 			tile_position = 0x3Bu;
 			*p_tile_pattern_table = queue_or_play_sound(tile_position, *p_tile_pattern_table);
 		}
@@ -1229,27 +1229,27 @@ void handle_scroll_layer_transition(uint32_t scroll_object, uint32_t *p_scroll_f
 	*p_tile_position = (*p_tile_position & 0xFFFF0000u) | (tile_position & 0xFFFFu);
 }
 
-/* Clears the boss's x_acceleration once its x_speed is non-negative, and while its state is 0 and y
+/* Clears the player's x_acceleration once its x_speed is non-negative, and while its state is 0 and y
    reaches start_health, snaps y to start_health, advances the state, zeroes y_speed and loads the next
    sprite stream. */
-void advance_boss_sprite_phase(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags)
+void advance_player_sprite_phase(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_sprite_flags)
 {
 	uint16_t start_health = 0;
 	uint32_t sprite_data_source = 0;
 
-	if (OBJECT(boss)->x_speed >= 0)
-		OBJECT(boss)->x_acceleration = 0;
-	if (OBJECT(boss)->state != 0u)
+	if (OBJECT(player)->x_speed >= 0)
+		OBJECT(player)->x_acceleration = 0;
+	if (OBJECT(player)->state != 0u)
 		return;
-	start_health = OBJECT(boss)->start_health;
+	start_health = OBJECT(player)->start_health;
 	probe_x_8_15 = start_health;
-	if (start_health < OBJECT(boss)->y)
+	if (start_health < OBJECT(player)->y)
 		return;
-	OBJECT(boss)->y = start_health;
-	OBJECT(boss)->state++;
-	OBJECT(boss)->y_speed = 0;
+	OBJECT(player)->y = start_health;
+	OBJECT(player)->state++;
+	OBJECT(player)->y_speed = 0;
 	sprite_data_source = sprite_stream_0677a8_ADDRESS;
-	load_boss_sprite_data(boss, sprite_data_source, p_sprite_index, p_sprite_flags);
+	load_player_sprite_data(player, sprite_data_source, p_sprite_index, p_sprite_flags);
 }
 
 /* Per-tick update of a wave object: runs the scroll layer transition, loads the next sprite frame,
@@ -1260,31 +1260,31 @@ void update_wave_object_state(uint32_t wave_object, uint32_t *p_screen_x, uint32
 	if (OBJECT(wave_object)->flags != 0u)
 	{
 		handle_scroll_layer_transition(wave_object, p_scroll_flags, p_map_base, p_tile_index, p_tile_line, p_tile_position, p_tile_data_table, p_tile_pattern_table);
-		load_next_boss_sprite_frame(wave_object, p_scroll_flags, p_map_base);
+		load_next_player_sprite_frame(wave_object, p_scroll_flags, p_map_base);
 		if (OBJECT(wave_object)->script_end != 0xFFu)
 		{
 			OBJECT(wave_object)->sprite_offset_x = OBJECT(wave_object)->base_offset_x;
 			OBJECT(wave_object)->sprite_offset_y = OBJECT(wave_object)->base_offset_y;
-			update_boss_projectile_screen_pos(wave_object, p_screen_x, p_tile_index, p_tile_line, p_tile_position, p_carry);
+			update_player_projectile_screen_pos(wave_object, p_screen_x, p_tile_index, p_tile_line, p_tile_position, p_carry);
 			return;
 		}
 	}
 	*p_carry = 1u;
 }
 
-/* Advances the boss sprite phase and loads the next frame, copies the sprite position, and updates the
-   projectile's screen position, flagging removal when the sprite data is exhausted. */
-void update_boss_sprite_projectile(uint32_t projectile, uint32_t *p_scroll_x, uint32_t *p_wave_state, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_projectile_gone)
+/* Advances the player shot's sprite phase and loads the next frame, copies the sprite position, and
+   updates the shot's screen position, flagging removal when the sprite data is exhausted. */
+void update_player_shot_sprite(uint32_t projectile, uint32_t *p_scroll_x, uint32_t *p_wave_state, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_projectile_gone)
 {
 	if (OBJECT(projectile)->flags != 0u)
 	{
-		advance_boss_sprite_phase(projectile, p_wave_state, p_sprite_flags);
-		load_next_boss_sprite_frame(projectile, p_wave_state, p_sprite_flags);
+		advance_player_sprite_phase(projectile, p_wave_state, p_sprite_flags);
+		load_next_player_sprite_frame(projectile, p_wave_state, p_sprite_flags);
 		if (OBJECT(projectile)->script_end != 0xFFu)
 		{
 			OBJECT(projectile)->sprite_offset_x = OBJECT(projectile)->base_offset_x;
 			OBJECT(projectile)->sprite_offset_y = OBJECT(projectile)->base_offset_y;
-			update_boss_projectile_screen_pos(projectile, p_scroll_x, p_base_y, p_base_x, p_final_y, p_projectile_gone);
+			update_player_projectile_screen_pos(projectile, p_scroll_x, p_base_y, p_base_x, p_final_y, p_projectile_gone);
 			return;
 		}
 	}
@@ -1293,7 +1293,7 @@ void update_boss_sprite_projectile(uint32_t projectile, uint32_t *p_scroll_x, ui
 
 /* Counts down the projectile's fuse and, when it is still active, computes the sprite position, copies
    it, and updates the screen position, flagging removal when the fuse expires. */
-void update_timed_boss_projectile(uint32_t projectile, uint32_t *p_scroll_x, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_sprite_position, uint32_t *p_carry)
+void update_timed_player_shot(uint32_t projectile, uint32_t *p_scroll_x, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_sprite_position, uint32_t *p_carry)
 {
 	uint32_t dest = 0, source = 0;
 	uint16_t scroll_offset = 0;
@@ -1310,166 +1310,166 @@ void update_timed_boss_projectile(uint32_t projectile, uint32_t *p_scroll_x, uin
 			*p_sprite_position = compute_sprite_position(source, dest);
 			OBJECT(projectile)->sprite_offset_x = OBJECT(projectile)->base_offset_x;
 			OBJECT(projectile)->sprite_offset_y = OBJECT(projectile)->base_offset_y;
-			update_boss_projectile_screen_pos(projectile, p_scroll_x, p_base_y, p_base_x, p_final_y, p_carry);
+			update_player_projectile_screen_pos(projectile, p_scroll_x, p_base_y, p_base_x, p_final_y, p_carry);
 			return;
 		}
 	}
 	*p_carry = 1u;
 }
 
-/* Loads the next boss sprite frame and updates the projectile's screen position, flagging removal when
+/* Loads the next player shot sprite frame and updates the shot's screen position, flagging removal when
    the sprite data reaches its end marker. */
-void update_boss_sprite_child(uint32_t projectile, uint32_t *p_scroll_x, uint32_t *p_wave_state, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_carry)
+void update_player_shot_sprite_child(uint32_t projectile, uint32_t *p_scroll_x, uint32_t *p_wave_state, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_carry)
 {
 	if (OBJECT(projectile)->flags != 0u)
 	{
-		load_next_boss_sprite_frame(projectile, p_wave_state, p_sprite_flags);
+		load_next_player_sprite_frame(projectile, p_wave_state, p_sprite_flags);
 		if (OBJECT(projectile)->script_end != 0xFFu)
 		{
 			OBJECT(projectile)->sprite_offset_x = OBJECT(projectile)->base_offset_x;
 			OBJECT(projectile)->sprite_offset_y = OBJECT(projectile)->base_offset_y;
-			update_boss_projectile_screen_pos(projectile, p_scroll_x, p_base_y, p_base_x, p_final_y, p_carry);
+			update_player_projectile_screen_pos(projectile, p_scroll_x, p_base_y, p_base_x, p_final_y, p_carry);
 			return;
 		}
 	}
 	*p_carry = 1u;
 }
 
-/* Updates an attached part: spawns boss projectiles when its source object's frame changes, loads the
-   next sprite frame, places the part at the source object's position minus its stored offsets and
-   updates its screen position; reports it inactive when its flags are 0. */
-void update_boss_projectile_position(uint32_t boss, uint32_t *p_projectile_count, uint32_t *p_tile_value, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_projectile, uint32_t *p_boss_inactive)
+/* Updates an attached part: spawns player shots when its source object's frame changes, loads the next
+   sprite frame, places the part at the source object's position minus its stored offsets and updates its
+   screen position; reports it inactive when its flags are 0. */
+void update_player_projectile_position(uint32_t player, uint32_t *p_projectile_count, uint32_t *p_tile_value, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_projectile, uint32_t *p_player_inactive)
 {
 	uint32_t source_object = 0;
 
-	if (OBJECT(boss)->flags == 0u)
-		*p_boss_inactive = 1u;
+	if (OBJECT(player)->flags == 0u)
+		*p_player_inactive = 1u;
 	else
 	{
-		spawn_boss_projectile_on_frame_change(boss, p_tile_value, p_sprite_flags, p_base_x, p_final_y, p_projectile);
-		load_next_boss_sprite_frame(boss, p_tile_value, p_sprite_flags);
-		source_object = OBJECT(boss)->source;
-		OBJECT(boss)->x = OBJECT(source_object)->x - (uint16_t)(OBJECT(boss)->link >> 16u);
-		OBJECT(boss)->y = OBJECT(source_object)->y - (uint16_t)OBJECT(boss)->link;
-		OBJECT(boss)->sprite_offset_x = OBJECT(boss)->base_offset_x;
-		OBJECT(boss)->sprite_offset_y = OBJECT(boss)->base_offset_y;
-		update_single_projectile_position(boss, p_projectile_count, p_base_y, p_base_x, p_final_y);
-		*p_boss_inactive = 0u;
+		spawn_player_projectile_on_frame_change(player, p_tile_value, p_sprite_flags, p_base_x, p_final_y, p_projectile);
+		load_next_player_sprite_frame(player, p_tile_value, p_sprite_flags);
+		source_object = OBJECT(player)->source;
+		OBJECT(player)->x = OBJECT(source_object)->x - (uint16_t)(OBJECT(player)->link >> 16u);
+		OBJECT(player)->y = OBJECT(source_object)->y - (uint16_t)OBJECT(player)->link;
+		OBJECT(player)->sprite_offset_x = OBJECT(player)->base_offset_x;
+		OBJECT(player)->sprite_offset_y = OBJECT(player)->base_offset_y;
+		update_single_projectile_position(player, p_projectile_count, p_base_y, p_base_x, p_final_y);
+		*p_player_inactive = 0u;
 	}
 }
 
-/* Checks whether the boss's frame has changed and, if so, spawns a projectile of type A or B depending
-   on the boss state. */
-void spawn_boss_projectile_on_frame_change(uint32_t boss, uint32_t *p_tile_value, uint32_t *p_sprite_flags, uint32_t *p_screen_y, uint32_t *p_offset, uint32_t *p_projectile)
+/* Checks whether the player's frame has changed and, if so, spawns a shot of type A or B depending on
+   the player state. */
+void spawn_player_projectile_on_frame_change(uint32_t player, uint32_t *p_tile_value, uint32_t *p_sprite_flags, uint32_t *p_screen_y, uint32_t *p_offset, uint32_t *p_projectile)
 {
 	uint8_t frame_low_nibble = 0;
 	uint32_t ignored = 0, object = 0, source_object = 0, source_object_2 = 0;
 
-	source_object = OBJECT(boss)->source;
+	source_object = OBJECT(player)->source;
 	frame_low_nibble = (uint8_t)OBJECT(source_object)->terrain_flags & 0xFu;
 	probe_y_0_15 = (probe_y_0_15 & ~0xFFu) | frame_low_nibble;
 	if (frame_low_nibble != (OBJECT(source_object + 0x80u)->box_offset_y & 0xFu))
 	{
-		object = boss;
-		source_object_2 = OBJECT(boss)->source;
+		object = player;
+		source_object_2 = OBJECT(player)->source;
 		if (OBJECT(object)->part_animation == 6u)
-			spawn_boss_projectile_type_a(source_object_2, p_tile_value, p_sprite_flags, &ignored, p_screen_y, p_offset, p_projectile);
+			spawn_player_shot_type_a(source_object_2, p_tile_value, p_sprite_flags, &ignored, p_screen_y, p_offset, p_projectile);
 		else
-			spawn_boss_projectile_type_b(source_object_2, p_tile_value, p_sprite_flags, &ignored, p_screen_y, p_offset, p_projectile);
+			spawn_player_shot_type_b(source_object_2, p_tile_value, p_sprite_flags, &ignored, p_screen_y, p_offset, p_projectile);
 	}
 }
 
-/* Advances the boss projectile's spawn state and sprite frame, copies the boss position, and updates the
-   projectile's screen position. */
-void update_boss_projectile(uint32_t boss, uint32_t *p_screen_x, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_scale_value, uint32_t *p_carry)
+/* Advances the player shot's spawn state and sprite frame, copies the player position, and updates the
+   shot's screen position. */
+void update_player_projectile(uint32_t player, uint32_t *p_screen_x, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_scale_value, uint32_t *p_carry)
 {
-	if (OBJECT(boss)->flags != 0u)
+	if (OBJECT(player)->flags != 0u)
 	{
-		update_boss_spawn_state(boss, p_sprite_index, p_sprite_flags, p_scale_value);
-		load_next_boss_sprite_frame(boss, p_sprite_index, p_sprite_flags);
-		OBJECT(boss)->sprite_offset_x = OBJECT(boss)->base_offset_x;
-		OBJECT(boss)->sprite_offset_y = OBJECT(boss)->base_offset_y;
-		update_boss_projectile_screen_pos(boss, p_screen_x, p_base_y, p_base_x, p_final_y, p_carry);
+		update_player_spawn_state(player, p_sprite_index, p_sprite_flags, p_scale_value);
+		load_next_player_sprite_frame(player, p_sprite_index, p_sprite_flags);
+		OBJECT(player)->sprite_offset_x = OBJECT(player)->base_offset_x;
+		OBJECT(player)->sprite_offset_y = OBJECT(player)->base_offset_y;
+		update_player_projectile_screen_pos(player, p_screen_x, p_base_y, p_base_x, p_final_y, p_carry);
 		return;
 	}
 	*p_carry = 1u;
 }
 
-/* Runs the boss spawn sequence by counter: at 1 loads its sprite stream, sets scale 8 and a delay of
+/* Runs the player spawn sequence by counter: at 1 loads its sprite stream, sets scale 8 and a delay of
    0x20; at 2 grows the scale and moves y until the delay ends, then sets a delay of 0x10 and counter 3;
    at 3 counts the delay down and then clears its part_animation, flags and contact_mask. */
-void update_boss_spawn_state(uint32_t boss, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_scale_value)
+void update_player_spawn_state(uint32_t player, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_scale_value)
 {
 	uint32_t sprite_data_source = 0;
 	uint8_t delay_byte = 0, delay_byte_2 = 0;
-	uint32_t boss_vertical_offset = 0;
+	uint32_t player_vertical_offset = 0;
 
-	if (OBJECT(boss)->counter == 0u)
+	if (OBJECT(player)->counter == 0u)
 		return;
-	if (OBJECT(boss)->counter == 1u)
+	if (OBJECT(player)->counter == 1u)
 	{
 		sprite_data_source = sprite_stream_0678ec_ADDRESS;
-		load_boss_sprite_data(boss, sprite_data_source, p_sprite_index, p_sprite_flags);
-		OBJECT(boss)->scale = 8u;
-		*p_scale_value = scale_object_size(boss);
-		OBJECT(boss)->delay_byte = 0x20u;
-		OBJECT(boss)->draw_order = 0x40u;
-		OBJECT(boss)->counter++;
+		load_player_sprite_data(player, sprite_data_source, p_sprite_index, p_sprite_flags);
+		OBJECT(player)->scale = 8u;
+		*p_scale_value = scale_object_size(player);
+		OBJECT(player)->delay_byte = 0x20u;
+		OBJECT(player)->draw_order = 0x40u;
+		OBJECT(player)->counter++;
 		return;
 	}
-	if (OBJECT(boss)->counter == 3u)
+	if (OBJECT(player)->counter == 3u)
 	{
-		delay_byte = OBJECT(boss)->delay_byte;
-		OBJECT(boss)->delay_byte = delay_byte - 1u;
+		delay_byte = OBJECT(player)->delay_byte;
+		OBJECT(player)->delay_byte = delay_byte - 1u;
 		if (delay_byte != 1u)
 			return;
-		OBJECT(boss)->part_animation = 0u;
-		OBJECT(boss)->flags = 0u;
-		OBJECT(boss)->contact_mask = 0u;
+		OBJECT(player)->part_animation = 0u;
+		OBJECT(player)->flags = 0u;
+		OBJECT(player)->contact_mask = 0u;
 		return;
 	}
-	boss_vertical_offset = OBJECT(boss)->y_fixed + half_fraction_value_ADDRESS;
-	OBJECT(boss)->y_fraction = boss_vertical_offset;
-	OBJECT(boss)->y = boss_vertical_offset >> 16;
-	OBJECT(boss)->scale++;
-	*p_scale_value = scale_object_size(boss);
-	delay_byte_2 = OBJECT(boss)->delay_byte;
-	OBJECT(boss)->delay_byte = delay_byte_2 - 1u;
+	player_vertical_offset = OBJECT(player)->y_fixed + half_fraction_value_ADDRESS;
+	OBJECT(player)->y_fraction = player_vertical_offset;
+	OBJECT(player)->y = player_vertical_offset >> 16;
+	OBJECT(player)->scale++;
+	*p_scale_value = scale_object_size(player);
+	delay_byte_2 = OBJECT(player)->delay_byte;
+	OBJECT(player)->delay_byte = delay_byte_2 - 1u;
 	if (delay_byte_2 != 1u)
 	{
 		return;
 	}
-	OBJECT(boss)->delay_byte = 0x10u;
-	OBJECT(boss)->counter++;
+	OBJECT(player)->delay_byte = 0x10u;
+	OBJECT(player)->counter++;
 }
 
-/* Loads the next boss sprite frame and, until its script ends, sets the sprite offsets to the base
+/* Loads the next player sprite frame and, until its script ends, sets the sprite offsets to the base
    offsets times 0x40 divided by the sprite zoom, then updates its screen position; flags removal when
    its flags are 0 or the script ends. */
-void update_scaled_boss_projectile(uint32_t boss, uint32_t *p_screen_x, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_done)
+void update_scaled_player_shot(uint32_t player, uint32_t *p_screen_x, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_done)
 {
 	uint16_t sprite_zoom_x = 0, sprite_zoom_y = 0;
 	uint32_t sprite_offset_x = 0;
 
-	if (OBJECT(boss)->flags != 0u)
+	if (OBJECT(player)->flags != 0u)
 	{
-		load_next_boss_sprite_frame(boss, p_sprite_index, p_sprite_flags);
-		if (OBJECT(boss)->script_end != 0xFFu)
+		load_next_player_sprite_frame(player, p_sprite_index, p_sprite_flags);
+		if (OBJECT(player)->script_end != 0xFFu)
 		{
-			sprite_offset_x = (int16_t)OBJECT(boss)->base_offset_x * 0x40u;
-			sprite_zoom_x = OBJECT(boss)->sprite_zoom_x;
+			sprite_offset_x = (int16_t)OBJECT(player)->base_offset_x * 0x40u;
+			sprite_zoom_x = OBJECT(player)->sprite_zoom_x;
 			sprite_offset_x = sprite_zoom_x == 0u ? sprite_offset_x : m68k_divs(sprite_offset_x, sprite_zoom_x);
 			if (sprite_zoom_x == 0u)
 				halt_forever();
-			OBJECT(boss)->sprite_offset_x = sprite_offset_x;
-			*p_screen_x = (int16_t)OBJECT(boss)->base_offset_y * 0x40u;
-			sprite_zoom_y = OBJECT(boss)->sprite_zoom_y;
+			OBJECT(player)->sprite_offset_x = sprite_offset_x;
+			*p_screen_x = (int16_t)OBJECT(player)->base_offset_y * 0x40u;
+			sprite_zoom_y = OBJECT(player)->sprite_zoom_y;
 			*p_screen_x = sprite_zoom_y == 0u ? *p_screen_x : m68k_divs(*p_screen_x, sprite_zoom_y);
 			if (sprite_zoom_y == 0u)
 				halt_forever();
-			OBJECT(boss)->sprite_offset_y = *p_screen_x;
+			OBJECT(player)->sprite_offset_y = *p_screen_x;
 			probe_y_0_15 = (probe_y_0_15 & ~0xFFu) | (sprite_zoom_y & 0xFFu);
-			update_boss_projectile_screen_pos(boss, p_screen_x, p_base_y, p_base_x, p_final_y, p_done);
+			update_player_projectile_screen_pos(player, p_screen_x, p_base_y, p_base_x, p_final_y, p_done);
 			return;
 		}
 	}
@@ -1479,7 +1479,7 @@ void update_scaled_boss_projectile(uint32_t boss, uint32_t *p_screen_x, uint32_t
 /* Applies the group speed offset and entity scroll position to the object, then flags it off screen when
    its x is outside the visible width or its y outside the visible height (parts with part_animation 5
    are never culled); otherwise refreshes the single projectile position. */
-void update_boss_projectile_screen_pos(uint32_t projectile, uint32_t *p_x_position, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_off_screen)
+void update_player_projectile_screen_pos(uint32_t projectile, uint32_t *p_x_position, uint32_t *p_base_y, uint32_t *p_base_x, uint32_t *p_final_y, uint32_t *p_off_screen)
 {
 	uint32_t final_y = 0;
 
@@ -1520,20 +1520,20 @@ void update_boss_projectile_screen_pos(uint32_t projectile, uint32_t *p_x_positi
 /* Takes a free slot in the group, loads the horse sprite stream, places it near the group's position
    with an upward and leftward initial speed and a ground height in start_health, and reports when no
    slot is free. */
-void spawn_boss_horse(uint32_t group, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_spawned_object, uint32_t *p_no_free_slot)
+void spawn_player_horse(uint32_t group, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_spawned_object, uint32_t *p_no_free_slot)
 {
 	uint16_t start_health = 0, x = 0, y = 0;
-	uint32_t boss_object = 0, ignored = 0, object = 0, sprite_data_source = 0;
+	uint32_t ignored = 0, object = 0, player_object = 0, sprite_data_source = 0;
 	uint32_t stack = 0;
 
-	find_free_boss_part_slot(group, &ignored, p_spawned_object, p_no_free_slot);
+	find_free_player_part_slot(group, &ignored, p_spawned_object, p_no_free_slot);
 	if (*p_no_free_slot == 0u)
 	{
 		clear_object_block(*p_spawned_object);
 		stack = group;
-		sprite_data_source = boss_horse_stream_ADDRESS;
-		boss_object = *p_spawned_object;
-		load_boss_sprite_data(boss_object, sprite_data_source, p_sprite_index, p_sprite_flags);
+		sprite_data_source = player_horse_stream_ADDRESS;
+		player_object = *p_spawned_object;
+		load_player_sprite_data(player_object, sprite_data_source, p_sprite_index, p_sprite_flags);
 		object = stack;
 		x = OBJECT(object)->x;
 		y = OBJECT(object)->y;
@@ -1557,23 +1557,23 @@ void spawn_boss_horse(uint32_t group, uint32_t *p_sprite_index, uint32_t *p_spri
 		*p_no_free_slot = 1u;
 }
 
-/* Spawns a boss rider sprite from its stream, positions it relative to the group object, and sets its
+/* Spawns a player rider sprite from its stream, positions it relative to the group object, and sets its
    animation and size. */
-void spawn_boss_rider(uint32_t group, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_spawned_object)
+void spawn_player_rider(uint32_t group, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_spawned_object)
 {
 	uint32_t no_free_slot = 0;
 	uint16_t y = 0;
-	uint32_t boss_object = 0, ignored = 0, object_2 = 0, sprite_data_source = 0;
+	uint32_t ignored = 0, object_2 = 0, player_object = 0, sprite_data_source = 0;
 	uint32_t stack = 0;
 
-	find_free_boss_part_slot(group, &ignored, p_spawned_object, &no_free_slot);
+	find_free_player_part_slot(group, &ignored, p_spawned_object, &no_free_slot);
 	if (no_free_slot == 0u)
 	{
 		clear_object_block(*p_spawned_object);
 		stack = group;
 		sprite_data_source = sprite_stream_0678ce_ADDRESS;
-		boss_object = *p_spawned_object;
-		load_boss_sprite_data(boss_object, sprite_data_source, p_sprite_index, p_sprite_flags);
+		player_object = *p_spawned_object;
+		load_player_sprite_data(player_object, sprite_data_source, p_sprite_index, p_sprite_flags);
 		object_2 = stack;
 		y = OBJECT(object_2)->y;
 		OBJECT(*p_spawned_object)->x = OBJECT(object_2)->x;
@@ -1587,23 +1587,23 @@ void spawn_boss_rider(uint32_t group, uint32_t *p_sprite_index, uint32_t *p_spri
 	}
 }
 
-/* Spawns a second boss rider sprite variant from its stream, positions it relative to the group object,
-   and sets its animation and size. */
-void spawn_boss_rider_variant(uint32_t group, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_spawned_object)
+/* Spawns a second player rider sprite variant from its stream, positions it relative to the group
+   object, and sets its animation and size. */
+void spawn_player_rider_variant(uint32_t group, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_spawned_object)
 {
 	uint32_t no_free_slot = 0;
 	uint16_t y = 0;
-	uint32_t boss_object = 0, ignored = 0, object_2 = 0, sprite_data_source = 0;
+	uint32_t ignored = 0, object_2 = 0, player_object = 0, sprite_data_source = 0;
 	uint32_t stack = 0;
 
-	find_free_boss_part_slot(group, &ignored, p_spawned_object, &no_free_slot);
+	find_free_player_part_slot(group, &ignored, p_spawned_object, &no_free_slot);
 	if (no_free_slot == 0u)
 	{
 		clear_object_block(*p_spawned_object);
 		stack = group;
 		sprite_data_source = sprite_stream_0678d8_ADDRESS;
-		boss_object = *p_spawned_object;
-		load_boss_sprite_data(boss_object, sprite_data_source, p_sprite_index, p_sprite_flags);
+		player_object = *p_spawned_object;
+		load_player_sprite_data(player_object, sprite_data_source, p_sprite_index, p_sprite_flags);
 		object_2 = stack;
 		y = OBJECT(object_2)->y;
 		OBJECT(*p_spawned_object)->x = OBJECT(object_2)->x;
@@ -1617,23 +1617,23 @@ void spawn_boss_rider_variant(uint32_t group, uint32_t *p_sprite_index, uint32_t
 	}
 }
 
-/* Spawns a third boss rider sprite variant from its stream, positions it relative to the group object,
+/* Spawns a third player rider sprite variant from its stream, positions it relative to the group object,
    and sets its animation and size. */
-void spawn_boss_rider_third(uint32_t group, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_spawned_object)
+void spawn_player_rider_third(uint32_t group, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_spawned_object)
 {
 	uint32_t no_free_slot = 0;
 	uint16_t y = 0;
-	uint32_t boss_object = 0, ignored = 0, object_2 = 0, sprite_data_source = 0;
+	uint32_t ignored = 0, object_2 = 0, player_object = 0, sprite_data_source = 0;
 	uint32_t stack = 0;
 
-	find_free_boss_part_slot(group, &ignored, p_spawned_object, &no_free_slot);
+	find_free_player_part_slot(group, &ignored, p_spawned_object, &no_free_slot);
 	if (no_free_slot == 0u)
 	{
 		clear_object_block(*p_spawned_object);
 		stack = group;
 		sprite_data_source = sprite_stream_0678e2_ADDRESS;
-		boss_object = *p_spawned_object;
-		load_boss_sprite_data(boss_object, sprite_data_source, p_sprite_index, p_sprite_flags);
+		player_object = *p_spawned_object;
+		load_player_sprite_data(player_object, sprite_data_source, p_sprite_index, p_sprite_flags);
 		object_2 = stack;
 		y = OBJECT(object_2)->y;
 		OBJECT(*p_spawned_object)->x = OBJECT(object_2)->x;
@@ -1714,39 +1714,39 @@ void check_group_slot_state(uint32_t group, uint32_t *p_count, uint32_t *p_carry
 	probe_x_8_15 = *p_count;
 }
 
-/* Checks the boss's variant flag to pick a projectile or sprite group, finds a free slot, and spawns a
-   boss variant sprite into it. */
-void spawn_boss_attack_variant(uint32_t boss_object, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_slot_count)
+/* Checks the player's variant flag to pick a projectile or sprite group, finds a free slot, and spawns a
+   player variant sprite into it. */
+void spawn_player_attack_variant(uint32_t player_object, uint32_t *p_sprite_index, uint32_t *p_sprite_flags, uint32_t *p_slot_count)
 {
 	uint32_t carry = 0;
 	uint32_t free_block_object = 0, free_slot = 0;
 
-	if ((OBJECT(boss_object)->move_flags & 8u) != 0u)
+	if ((OBJECT(player_object)->move_flags & 8u) != 0u)
 	{
-		find_free_block_in_run(boss_object, p_slot_count, &free_block_object, &carry);
+		find_free_block_in_run(player_object, p_slot_count, &free_block_object, &carry);
 		if (carry == 0u)
-			spawn_boss_variant_sprite(boss_object, free_block_object, p_sprite_index, p_sprite_flags);
+			spawn_player_variant_sprite(player_object, free_block_object, p_sprite_index, p_sprite_flags);
 	}
 	else
 	{
-		find_free_boss_part_slot(boss_object, p_slot_count, &free_slot, &carry);
+		find_free_player_part_slot(player_object, p_slot_count, &free_slot, &carry);
 		if (carry == 0u)
-			spawn_boss_variant_sprite(boss_object, free_slot, p_sprite_index, p_sprite_flags);
+			spawn_player_variant_sprite(player_object, free_slot, p_sprite_index, p_sprite_flags);
 	}
 }
 
-/* Spawns a boss variant sprite selected by two 2-bit fields from the source, computes its position, and
-   sets its animation and size. */
-void spawn_boss_variant_sprite(uint32_t source_object, uint32_t target_object, uint32_t *p_sprite_index, uint32_t *p_sprite_flags)
+/* Spawns a player variant sprite selected by two 2-bit fields from the source, computes its position,
+   and sets its animation and size. */
+void spawn_player_variant_sprite(uint32_t source_object, uint32_t target_object, uint32_t *p_sprite_index, uint32_t *p_sprite_flags)
 {
-	uint32_t boss_object = 0, dest = 0, source = 0, source_2 = 0, sprite_data_source = 0;
+	uint32_t dest = 0, player_object = 0, source = 0, source_2 = 0, sprite_data_source = 0;
 	uint32_t stack = 0;
 
 	clear_object_block(target_object);
 	stack = source_object;
 	sprite_data_source = sprite_stream_table_0673a4[((uint8_t)OBJECT(source_object + 0x80u)->y_acceleration & 3u) * 4u + (OBJECT(source_object)->kind & 3u)];
-	boss_object = target_object;
-	load_boss_sprite_data(boss_object, sprite_data_source, p_sprite_index, p_sprite_flags);
+	player_object = target_object;
+	load_player_sprite_data(player_object, sprite_data_source, p_sprite_index, p_sprite_flags);
 	source_2 = stack;
 	source = source_2;
 	script_arguments = target_object;

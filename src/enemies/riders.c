@@ -3052,7 +3052,7 @@ uint32_t set_enemy_position_and_direction(uint32_t coordinates, uint32_t enemy, 
 	uint16_t y = 0;
 
 	coordinates = (coordinates & ~0xFFFFu) | OBJECT(source_data)->x;
-	coordinates = (coordinates & ~0xFFFFu) | (uint16_t)(coordinates + data_047e52);
+	coordinates = (coordinates & ~0xFFFFu) | (uint16_t)(coordinates + enemy_spawn_position_offset);
 	y = (uint16_t)(OBJECT(source_data)->y + enemy_spawn_y_offset[0]);
 	OBJECT(enemy)->x = coordinates;
 	OBJECT(enemy)->y = y;
@@ -3773,7 +3773,7 @@ void compute_rider_mount_offset(uint32_t object, uint32_t *p_facing_index, uint3
 	OBJECT(object)->y = y;
 	*p_facing_index = OBJECT(object)->angle;
 	*p_facing_index = *p_facing_index >> 4;
-	OBJECT(object)->draw_order = data_0483d4[*p_facing_index];
+	OBJECT(object)->draw_order = rider_draw_order_by_facing[*p_facing_index];
 	ground_distance_0_7 = *p_facing_index;
 	fetch_x_offset_0_7 = rider_x;
 	*p_rider_x = (*p_rider_x & 0xFFFF0000u) | rider_x;
@@ -4263,13 +4263,13 @@ void set_parts_draw_order_by_y(uint32_t object, uint32_t *p_nearest_offset, uint
 	count = 5u;
 	do
 	{
-		if ((int16_t)TABLE16(data_04b834, 0x2u + (uint32_t)(int16_t)*p_nearest_offset) <= (int16_t)y)
+		if ((int16_t)TABLE16(rider_parts_draw_order_by_y, 0x2u + (uint32_t)(int16_t)*p_nearest_offset) <= (int16_t)y)
 			break;
 		*p_nearest_offset = (uint16_t)(*p_nearest_offset + 4u);
 		rows_left = count - 1u;
 		count = rows_left;
 	} while (rows_left != 0xFFFFu);
-	draw_order = TABLE16(data_04b834, (uint32_t)(int16_t)*p_nearest_offset);
+	draw_order = TABLE16(rider_parts_draw_order_by_y, (uint32_t)(int16_t)*p_nearest_offset);
 	OBJECT(object)->draw_order = draw_order;
 	OBJECT(object + 0x80u)->draw_order = draw_order;
 	OBJECT(object + 0x100u)->draw_order = draw_order;
@@ -4316,7 +4316,7 @@ void dispatch_rider_state_collision(uint32_t rider, uint32_t *p_x_position, uint
 {
 	uint16_t second_probe_offset = 0;
 
-	*p_x_position = (*p_x_position & ~0xFFFFu) | data_04b8c0;
+	*p_x_position = (*p_x_position & ~0xFFFFu) | rider_state_probe_x;
 	probe_x_8_15 = *p_x_position;
 	probe_y_0_15 = rider_state_probe_offsets[0];
 	second_probe_offset = rider_state_probe_offsets[1];
@@ -7335,7 +7335,7 @@ uint32_t init_window_group(uint32_t camera_x, uint32_t group)
 	if (OBJECT(group)->kind == 0x31u)
 		OBJECT(group)->table = window_group_init_kind_49_part_record_ADDRESS;
 	OBJECT(group)->terrain_flags &= 0xFFu;
-	OBJECT(group)->action_time_byte = TABLE8(data_015a1c, (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
+	OBJECT(group)->action_time_byte = TABLE8(window_group_init_action_time_by_rank, (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
 	check_group_in_window(group, &camera_x, &ignored, &inside_window);
 	if (inside_window == 0u)
 		OBJECT(group)->action_time_byte = 1u;
@@ -7359,7 +7359,7 @@ void pick_random_aim_angle(uint32_t seed, uint32_t object)
 		if ((OBJECT(object)->animation_flags & 4u) == 0u)
 			return;
 		seed = generate_random_seed(seed);
-		chosen_angle = data_04d296[seed & 7u];
+		chosen_angle = rider_random_aim_angles[seed & 7u];
 		if ((OBJECT(object)->angle & 0x80u) != 0u)
 			chosen_angle = (uint8_t)(0u - chosen_angle);
 		OBJECT(object)->aim_angle = chosen_angle;
@@ -7381,7 +7381,7 @@ void pick_random_aim_angle(uint32_t seed, uint32_t object)
 			if ((OBJECT(object)->animation_flags & 4u) == 0u)
 				return;
 			seed = generate_random_seed(seed);
-			chosen_angle = data_04d296[seed & 7u];
+			chosen_angle = rider_random_aim_angles[seed & 7u];
 			if ((OBJECT(object)->angle & 0x80u) != 0u)
 				chosen_angle = (uint8_t)(0u - chosen_angle);
 			OBJECT(object)->aim_angle = chosen_angle;
@@ -7434,7 +7434,7 @@ void start_explosion_large(uint32_t object)
 	if ((animation_object_flags & 0x10u) != 0u)
 	{
 		OBJECT(object)->sub_step = 7u;
-		OBJECT(object)->action_time_byte = TABLE8(data_015a1c, 0x1u + (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
+		OBJECT(object)->action_time_byte = TABLE8(window_group_init_action_time_by_rank, 0x1u + (uint32_t)(int16_t)((uint32_t)(int8_t)difficulty_rank << 1));
 		return;
 	}
 	OBJECT(object)->sub_step++;
@@ -7888,7 +7888,7 @@ void check_object_platform_contact(uint16_t x_position, uint32_t tile_number, ui
 	contact_bit_index = (uint16_t)platform_flags;
 	platform_flags = LINKED(platform_flags, (uint16_t)platform_flags >> 4);
 	platform_flags = LINKED(platform_flags, (uint16_t)(platform_flags << 1));
-	platform_flags = LINKED(platform_flags, data_04d71c[(uint16_t)platform_flags / 2u]);
+	platform_flags = LINKED(platform_flags, platform_contact_flicker_bit_pattern[(uint16_t)platform_flags / 2u]);
 	if ((platform_flags & shl32(1u, (int)(contact_bit_index & 0xFu))) != 0u)
 	{
 		OBJECT(object)->flags |= 0x80u;

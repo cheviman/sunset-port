@@ -548,7 +548,7 @@ int main(int argc, char **argv)
 
 		snprintf(folder, sizeof(folder), "%.*s", last ? (int)(last - argv[0] + 1) : 0, argv[0]);
 		if (!console_attach(folder))
-			fprintf(stderr, "%s: font.bmp or chevimanports.bmp is missing beside the executable\n", folder);
+			fprintf(stderr, "%s: chevimanports.bmp is missing beside the executable\n", folder);
 	}
 	if (wide_setting >= 0)
 		console_settings.wide = wide_setting;

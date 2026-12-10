@@ -18,10 +18,10 @@
 
 console_settings_t console_settings =
 {
-	.window_scale = 3, .full_screen = false, .pixels = PIXELS_SHARP, .wide = WIDE_OFF, .integer_scale = false,
+	.window_scale = 3, .full_screen = false, .pixels = PIXELS_SHARP, .wide = WIDE_AUTO, .integer_scale = false,
 	.vsync = true, .fps = false, .flipped_screen = false, .volume = 5, .demo_sound = true, .stereo = true,
 	.difficulty = CONSOLE_GAMES_OWN, .lives = CONSOLE_GAMES_OWN, .continues = CONSOLE_CONTINUES_UNLIMITED,
-	.changed = false
+	.coins = COINS_UNLIMITED, .changed = false
 };
 
 const char *const console_pixel_names[PIXELS_KINDS] =
@@ -37,7 +37,8 @@ const char *const console_wide_names[WIDE_KINDS] =
 	"off",
 	"16:9",
 	"20:9",
-	"16:10"
+	"16:10",
+	"auto"
 };
 
 /* ---- reading and writing ssriders.ini ---- */
@@ -75,6 +76,15 @@ bool console_settings_open(const char *path)
 			settings->integer_scale = number != 0;
 		else if (sscanf(line, "demo_sound=%d", &number) == 1)
 			settings->demo_sound = number != 0;
+		else if (sscanf(line, "coins=%31s", text) == 1)
+			settings->coins = strcmp(text, "insert") == 0 ? COINS_INSERT : COINS_UNLIMITED;
+		else if (sscanf(line, "konami_code=%d", &number) == 1)
+			settings->konami_code = number != 0;
+		else if (sscanf(line, "auto_shoot=%31s", text) == 1)
+		{
+			for (int player = 0; player < CONSOLE_PLAYERS; player++)
+				settings->auto_shoot[player] = strchr(text, '1' + player) != NULL;
+		}
 		else if (sscanf(line, "pixels=%31s", text) == 1)
 		{
 			for (int kind = 0; kind < PIXELS_KINDS; kind++)
@@ -131,11 +141,14 @@ bool console_settings_open(const char *path)
 void console_settings_save(void)
 {
 	const console_settings_t *settings = &console_settings;
-	char difficulty[8], lives[4], continues[12];
+	char difficulty[8], lives[4], continues[12], shooters[CONSOLE_PLAYERS + 1] = "";
 	FILE *output;
 
 	if (!settings_path[0] || (output = fopen(settings_path, "w")) == NULL)
 		return;
+	for (int player = 0, length = 0; player < CONSOLE_PLAYERS; player++)
+		if (settings->auto_shoot[player])
+			shooters[length++] = (char)('1' + player);
 	if (settings->difficulty == CONSOLE_GAMES_OWN)
 		strcpy(difficulty, "game");
 	else
@@ -176,7 +189,13 @@ void console_settings_save(void)
 		"# The lives a player starts with (1 to 9, or 'game' for its own)\n"
 		"lives=%s\n"
 		"# The continues a player and a game get (0 to 9, or 'unlimited')\n"
-		"continues=%s\n",
+		"continues=%s\n"
+		"# The Konami code has been entered: the menu has KONAMI CODE (0 or 1)\n"
+		"konami_code=%d\n"
+		"# The players whose SHOOT held keeps firing: their numbers, as 13, or none\n"
+		"auto_shoot=%s\n"
+		"# The coins: unlimited (free play), or insert (each player's COIN, as at the cabinet)\n"
+		"coins=%s\n",
 		settings->window_scale,
 		settings->full_screen ? 1 : 0,
 		console_pixel_names[settings->pixels],
@@ -190,7 +209,10 @@ void console_settings_save(void)
 		settings->stereo ? "stereo" : "mono",
 		difficulty,
 		lives,
-		continues
+		continues,
+		settings->konami_code ? 1 : 0,
+		shooters[0] ? shooters : "none",
+		settings->coins == COINS_INSERT ? "insert" : "unlimited"
 	);
 	fclose(output);
 }

@@ -30,9 +30,9 @@ extern "C" {
 
 #define CONSOLE_PLAYERS 4
 
-/* Sets the console up, after game_reset and before the program runs: the overlay's letters (Kenney Mini, font.bmp)
-   and the splash's picture (chevimanports.bmp), both in 'folder', with its separator (NULL: the current folder).
-   false when either is not there (the menus are then written with none, the splash left black) */
+/* Sets the console up, after game_reset and before the program runs: the splash's picture (chevimanports.bmp), in
+   'folder', with its separator (NULL: the current folder). false when it is not there (the splash left black). The
+   menus' letters are the game's own, from its tiles */
 bool console_attach(const char *folder);
 
 /* The menus' actions, from any player's keys and game controller: the port hands those newly pressed at each frame,
@@ -85,7 +85,8 @@ bool console_lan_frame(uint8_t pressed, bool start);
 void console_lan_quit(void);
 uint32_t console_lan_frame_number(void);
 
-/* tmnt-port's coins option: this game has none, always off */
+/* COINS INSERT, but for the KONAMI CODE's games: the game is off free play, and each player's COIN (console_coin,
+   once a press) puts a coin in their rider's slot */
 bool console_coins_on(void);
 void console_coin(int player);
 
@@ -135,6 +136,7 @@ enum
 	CONTROL_SHOOT,
 	CONTROL_JUMP,
 	CONTROL_START,      /* brings its player in, pauses */
+	CONTROL_COIN,       /* a coin in its player's slot (OPTIONS > COINS INSERT) */
 	CONTROLS
 };
 #define CONTROL_PLAYERS 4
@@ -145,6 +147,10 @@ enum
 bool console_controls_place(int control, int *x, int *y);
 #define CONSOLE_CONTROLS_SECOND_X   36     /* (room for a key two tiles wide, Enter or Space) */
 #define CONSOLE_CONTROLS_BUTTON_X   76
+#define CONSOLE_CONTROLS_BUTTON_STEP 20    /* (three buttons, one after the other) */
+/* A line of the port's own in the menus' letters, after console_overlay: CONTROLS' bindings by name there (a port
+   without pictures of keys and buttons), the frames a second */
+void console_text(console_picture *picture, int x, int y, const char *text);
 
 /* The player whose controls CONTROLS shows (0-3) */
 int console_controls_player(void);
@@ -164,7 +170,19 @@ enum
 	WIDE_16_9,
 	WIDE_20_9,
 	WIDE_16_10,
+	WIDE_AUTO,          /* the one the screen's shape asks for (console_set_screen_wide): the default */
 	WIDE_KINDS
+};
+
+/* WIDE AUTO's, as the port says the screen is (WIDE_OFF till it does), and the WIDE in effect: never WIDE_AUTO */
+void console_set_screen_wide(int kind);
+int console_wide_in_effect(void);
+
+/* OPTIONS > COINS */
+enum
+{
+	COINS_UNLIMITED,    /* free play: the default */
+	COINS_INSERT        /* as the cabinet: ARCADE's players start and continue on coins, each in their rider's slot */
 };
 
 /* OPTIONS > CONTINUES: 0 to 9 continues a player and a game, or unlimited */
@@ -189,6 +207,9 @@ typedef struct
 	int difficulty;        /* the game's: 0-7 (1 EASIEST to 8 HARDEST), or CONSOLE_GAMES_OWN */
 	int lives;             /* 1-9, or CONSOLE_GAMES_OWN */
 	int continues;         /* 0-9 or CONSOLE_CONTINUES_UNLIMITED */
+	bool konami_code;      /* the code has been entered: the menu has KONAMI CODE */
+	bool auto_shoot[CONSOLE_PLAYERS];    /* CONTROLS > AUTO SHOOT: SHOOT held fires again and again */
+	int coins;             /* OPTIONS > COINS: COINS_* */
 	bool changed;          /* set by the console: the port applies the video ones and saves */
 } console_settings_t;
 
