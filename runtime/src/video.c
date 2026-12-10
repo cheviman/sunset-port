@@ -742,6 +742,29 @@ static void draw_cell_zoomed(int code, int colour, bool flip_x, bool flip_y, int
 	}
 }
 
+/* Whether the sprite is one of a row of the same sprite, side by side at its own width, that goes all round the 512
+   pixels the board's layers repeat in: the sky behind stage 2's ride, four of 128. Past those 512 pixels, where
+   WIDE's sides may reach, the row goes on */
+static bool row_of_sprites(const uint16_t *buffer, const int *sorted, const uint16_t *sprite)
+{
+	const int width = 16 << ((sprite[0] >> 8) & 3);
+	unsigned places = 0;
+
+	if (width < 64 || sprite[4] != 0x40 || (!(sprite[0] & 0x4000) && sprite[5] != 0x40))
+		return false;
+	for (int priority_code = 0; priority_code < SPRITE_CODES; priority_code++)
+	{
+		const uint16_t *other = &buffer[sorted[priority_code] < 0 ? 0 : sorted[priority_code]];
+		const int away = (other[3] - sprite[3]) & 511;
+
+		/* (the same size and flips, code, height, zoom and attributes) */
+		if (sorted[priority_code] >= 0 && (other[0] & 0x7F00) == (sprite[0] & 0x7F00) && other[1] == sprite[1]
+			&& other[2] == sprite[2] && other[4] == sprite[4] && other[6] == sprite[6] && away % width == 0)
+			places |= 1u << (away / width);
+	}
+	return places == (1u << (512 / width)) - 1u;
+}
+
 /* k053244_device::sprites_draw, with tmnt2.cpp's sprite callback (lgtnfght's), its Z rejection (0: a sprite other
    than the first whose priority code is 0 is not drawn) and no offsets: the sprites of the K053244's buffer, the
    first of each priority code, from code 127 down to 0 */
@@ -843,8 +866,12 @@ static void draw_sprites(bool highlights)
 		if (oy >= 640)
 			oy -= 1024;
 
+		/* (WIDE: a row of the same sprite round the board's 512 pixels goes on past them: its copies show in the
+		   sides only) */
+		const int reach = (g_left || g_right) && row_of_sprites(buffer, sorted, sprite) ? 512 : 0;
+
 		/* at most 1024 x 512 around the sprite's place */
-		clip_rect clip = { ox - 0x200, ox + 0x1FF, oy - 0x100, oy + 0xFF };
+		clip_rect clip = { ox - 0x200 - reach, ox + 0x1FF + reach, oy - 0x100, oy + 0xFF };
 
 		if (clip.left < g_visible.left)
 			clip.left = g_visible.left;
@@ -913,10 +940,12 @@ static void draw_sprites(bool highlights)
 				/* the cells stay in a window of 64, wrapping at its edges (the end of the saloon's stage needs it) */
 				cell = (cell & 0x3F) | (code & ~0x3F);
 
-				if (zoom_x == 0x10000 && zoom_y == 0x10000)
-					draw_cell(cell, colour, fx, fy, sx, sy, mask, modes, &clip);
-				else
-					draw_cell_zoomed(cell, colour, fx, fy, sx, sy, (uint32_t)zw << 12, (uint32_t)zh << 12, mask, modes, &clip);
+				for (int across = -reach; across <= reach; across += 512)
+					if (zoom_x == 0x10000 && zoom_y == 0x10000)
+						draw_cell(cell, colour, fx, fy, sx + across, sy, mask, modes, &clip);
+					else
+						draw_cell_zoomed(cell, colour, fx, fy, sx + across, sy, (uint32_t)zw << 12, (uint32_t)zh << 12, mask,
+							modes, &clip);
 			}
 		}
 	}

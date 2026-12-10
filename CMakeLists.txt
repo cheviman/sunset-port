@@ -1,11 +1,11 @@
 # Name:        CMakeLists.txt
 # Description: build of the Sunset Riders runtime and its development tools
-# Version:     0.6.0
+# Version:     0.7.0
 # Created:     22-11-2026
 # Modified:    10-12-2026
 # Author:      Sebastian Toyos
 cmake_minimum_required(VERSION 3.20)
-project(ssriders C CXX)
+project(ssriders VERSION 1.0.0 LANGUAGES C CXX)    # (the port's release: Sunset Riders' OPTIONS shows it)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -28,6 +28,21 @@ endif()
 # The packages a player downloads carry SDL inside the window port, built from its own source: the package is the
 # executable alone, no library beside it
 option(SSRIDERS_STATIC_SDL "Build SDL from its source into the window port" OFF)
+
+# The devices (ports/PLAN.md D): the Nintendo Switch with devkitPro's toolchain, Android with the NDK's, iOS with
+# Xcode's generator, Anbernic's H700 with ports/anbernic/zig_aarch64.cmake. A device builds the games alone, from the
+# assets pack its package carries (ports/devices.cmake)
+option(SSRIDERS_ANBERNIC "Build for Anbernic's H700 handhelds (ports/anbernic/anbernic.cmake)" OFF)
+if(NINTENDO_SWITCH OR CMAKE_SYSTEM_NAME STREQUAL "NintendoSwitch")
+	set(SSRIDERS_SWITCH ON)
+elseif(ANDROID)
+	set(SSRIDERS_ANDROID ON)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+	set(SSRIDERS_IOS ON)
+endif()
+if(SSRIDERS_SWITCH OR SSRIDERS_ANDROID OR SSRIDERS_IOS OR SSRIDERS_ANBERNIC)
+	set(SSRIDERS_DEVICE ON)
+endif()
 
 if(MSVC)
 	add_compile_options(/W3 /utf-8)
@@ -80,8 +95,10 @@ if(SSRIDERS_SOUND_PROGRAM)
 
 	# A development tool: the sound board alone on the commands kref wrote (kref --sound-commands), into a WAV and a
 	# frame's hashes (runtime/src/sound_run.c). It reads the ROM set
-	add_executable(ssriders_sound_run runtime/src/sound_run.c)
-	target_link_libraries(ssriders_sound_run PRIVATE ssriders_sound ssriders_rom_set)
+	if(NOT SSRIDERS_DEVICE)
+		add_executable(ssriders_sound_run runtime/src/sound_run.c)
+		target_link_libraries(ssriders_sound_run PRIVATE ssriders_sound ssriders_rom_set)
+	endif()
 endif()
 
 # The game: the decompiled 68000 program (src/, tools/decompile.py; SSRIDERS_DECOMPILED_DIR picks another copy) on
@@ -110,14 +127,18 @@ if(SSRIDERS_DECOMPILED AND TARGET ssriders_sound)
 		target_compile_options(ssriders_game PRIVATE -fno-strict-aliasing)
 	endif()
 
-	add_executable(ssriders_game_headless ports/headless/main.c)
-	target_link_libraries(ssriders_game_headless PRIVATE ssriders_game ssriders_rom_set)
+	if(NOT SSRIDERS_DEVICE)
+		add_executable(ssriders_game_headless ports/headless/main.c)
+		target_link_libraries(ssriders_game_headless PRIVATE ssriders_game ssriders_rom_set)
+	endif()
 
 	# The assets pack's check (ports/headless/assets_check.c): the folder's pack and the ROM set's the same, byte for
 	# byte; and the writer of runtime/src/assets_layout.c (--write-layout)
-	add_executable(ssriders_assets_check ports/headless/assets_check.c)
-	target_include_directories(ssriders_assets_check PRIVATE runtime/src)
-	target_link_libraries(ssriders_assets_check PRIVATE ssriders_game arcade_assets_tool)
+	if(NOT SSRIDERS_DEVICE)
+		add_executable(ssriders_assets_check ports/headless/assets_check.c)
+		target_include_directories(ssriders_assets_check PRIVATE runtime/src)
+		target_link_libraries(ssriders_assets_check PRIVATE ssriders_game arcade_assets_tool)
+	endif()
 
 	# The game in a window (ports/sdl). SDL 3, one version on every platform that has it (ports/PLAN.md): from the
 	# system, or on Windows its development package for Visual C++ unpacked in build/downloads/sdl3, a library beside
@@ -126,7 +147,10 @@ if(SSRIDERS_DECOMPILED AND TARGET ssriders_sound)
 	set(SSRIDERS_SDL_VERSION 3.4.20)
 	set(SSRIDERS_SDL_SHA256 f3bb06f55bed9557227a700af2ea62e49497ebdf58037732a731a5fb3ef8581f)
 	set(SSRIDERS_SDL_ARCHIVE SDL3-${SSRIDERS_SDL_VERSION}.tar.gz)
-	if(SSRIDERS_STATIC_SDL)
+	if(SSRIDERS_DEVICE)
+		# (a device's SDL and its games: ports/devices.cmake, after the console's targets)
+		set(SDL3_FOUND FALSE)
+	elseif(SSRIDERS_STATIC_SDL)
 		set(SSRIDERS_SDL_URL
 			https://github.com/libsdl-org/SDL/releases/download/release-${SSRIDERS_SDL_VERSION}/${SSRIDERS_SDL_ARCHIVE})
 		if(EXISTS ${CMAKE_SOURCE_DIR}/build/downloads/sdl3-source/${SSRIDERS_SDL_ARCHIVE})
@@ -201,28 +225,37 @@ if(SSRIDERS_DECOMPILED AND TARGET ssriders_sound)
 				COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:ssriders>)
 		endif()
 
-		# the executable's icon on Windows, which SDL gives the window too: a picture of the player's own (local/ holds
-		# them, never committed), made an .ico as CMake configures (again when the picture changes)
-		set(SSRIDERS_PC_ICON ${CMAKE_SOURCE_DIR}/local/icon_cormano.png CACHE FILEPATH
-			"The executable's icon on Windows: a picture of the player's own")
-		if(WIN32 AND EXISTS "${SSRIDERS_PC_ICON}")
-			find_package(Python3 COMPONENTS Interpreter)
-			set(SSRIDERS_OWN_ICON ${CMAKE_BINARY_DIR}/icon)
-			if(Python3_FOUND)
-				execute_process(COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/ports/sdl/icon/make_icon.py
-					${SSRIDERS_PC_ICON} ${SSRIDERS_OWN_ICON}/own_icon.ico RESULT_VARIABLE SSRIDERS_OWN_ICON_MADE)
-				set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${SSRIDERS_PC_ICON})
+		# the executable's icon on Windows, which SDL gives the window too: SSRIDERS_PC_ICON, a picture of the player's
+		# own; else the port's (ports/sdl/icon/ssriders.ico, tools/make_icon.py); else one made of Sebas's picture
+		# (local/, never committed). A picture is made an .ico as CMake configures (again when it changes)
+		set(SSRIDERS_PC_ICON "" CACHE FILEPATH "The executable's icon on Windows: a picture of the player's own")
+		if(WIN32)
+			set(SSRIDERS_ICON_PICTURE "${SSRIDERS_PC_ICON}")
+			set(SSRIDERS_ICON_FILE ${CMAKE_SOURCE_DIR}/ports/sdl/icon/ssriders.ico)
+			if(NOT SSRIDERS_ICON_PICTURE AND NOT EXISTS ${SSRIDERS_ICON_FILE})
+				set(SSRIDERS_ICON_PICTURE ${CMAKE_SOURCE_DIR}/local/icon_cormano.png)
 			endif()
-			if(Python3_FOUND AND SSRIDERS_OWN_ICON_MADE EQUAL 0)
-				file(WRITE ${SSRIDERS_OWN_ICON}/own_icon.rc
-					"// the player's own picture (CMakeLists.txt)\n1 ICON \"own_icon.ico\"\n")
-				target_sources(ssriders PRIVATE ${SSRIDERS_OWN_ICON}/own_icon.rc)
-				message(STATUS "The executable's icon: ${SSRIDERS_PC_ICON}")
-			else()
-				message(WARNING "${SSRIDERS_PC_ICON} could not be made an icon (ports/sdl/icon/make_icon.py)")
+			if(EXISTS "${SSRIDERS_ICON_PICTURE}")
+				set(SSRIDERS_ICON_FILE ${CMAKE_BINARY_DIR}/icon/own_icon.ico)
+				find_package(Python3 COMPONENTS Interpreter)
+				if(Python3_FOUND)
+					execute_process(COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/make_icon.py
+						--ico ${SSRIDERS_ICON_PICTURE} ${SSRIDERS_ICON_FILE} RESULT_VARIABLE SSRIDERS_ICON_MADE)
+					set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${SSRIDERS_ICON_PICTURE})
+				endif()
+				if(NOT Python3_FOUND OR NOT SSRIDERS_ICON_MADE EQUAL 0)
+					message(WARNING "${SSRIDERS_ICON_PICTURE} could not be made an icon (tools/make_icon.py --ico)")
+					set(SSRIDERS_ICON_FILE "")
+				endif()
+			endif()
+			if(EXISTS "${SSRIDERS_ICON_FILE}")
+				file(WRITE ${CMAKE_BINARY_DIR}/icon/ssriders_icon.rc
+					"// the executable's icon (CMakeLists.txt)\n1 ICON \"${SSRIDERS_ICON_FILE}\"\n")
+				target_sources(ssriders PRIVATE ${CMAKE_BINARY_DIR}/icon/ssriders_icon.rc)
+				message(STATUS "The executable's icon: ${SSRIDERS_ICON_FILE}")
 			endif()
 		endif()
-	else()
+	elseif(NOT SSRIDERS_DEVICE)
 		message(STATUS "No SDL 3: the window port (ssriders) is not built")
 	endif()
 endif()
@@ -238,7 +271,7 @@ find_package(Python3 COMPONENTS Interpreter)
 # program's data so far: ssriders_game_headless --assets-check compares it), and the board has an EEPROM instead of
 # DIP switches
 option(SSRIDERS_REFERENCE_TOOLS "Build the MAME-based reference tools" ON)
-if(SSRIDERS_REFERENCE_TOOLS)
+if(SSRIDERS_REFERENCE_TOOLS AND NOT SSRIDERS_DEVICE)
 	if(NOT Python3_FOUND)
 		message(FATAL_ERROR "The reference tools need Python 3 (MAME's 68000 core is written by m68000gen.py)")
 	endif()
@@ -275,3 +308,90 @@ endif()
 
 # The console version (console/PLAN.md), built from the arcade's targets above
 include(${CMAKE_SOURCE_DIR}/console/console.cmake)
+
+# The computers' names and icons (ports/PLAN.md C; Windows' icon is the window's block's): on macOS the .apps
+# "Sunset Riders Arcade" and "Sunset Riders" with the port's .icns (tools/make_icon.py) in their Resources, on Linux
+# the .png beside the games (their package's installer takes it: ports/linux). The packages' other names for Linux are
+# the CI's and ports/raspberrypi's
+if(TARGET ssriders AND CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+	set_target_properties(ssriders PROPERTIES OUTPUT_NAME "Sunset Riders Arcade"
+		MACOSX_BUNDLE_BUNDLE_NAME "Sunset Riders Arcade"
+		MACOSX_BUNDLE_GUI_IDENTIFIER io.github.cheviman.sunset-riders-arcade)
+	set(SSRIDERS_APPS ssriders)
+	if(TARGET ssriders_console)
+		set_target_properties(ssriders_console PROPERTIES OUTPUT_NAME "Sunset Riders"
+			MACOSX_BUNDLE_BUNDLE_NAME "Sunset Riders" MACOSX_BUNDLE_GUI_IDENTIFIER io.github.cheviman.sunset-riders)
+		target_link_libraries(ssriders_console PRIVATE objc)    # (main.c's mac_full_screen: the window's NSWindow)
+		list(APPEND SSRIDERS_APPS ssriders_console)
+	endif()
+	foreach(app IN LISTS SSRIDERS_APPS)
+		set_target_properties(${app} PROPERTIES MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION}
+			MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION})
+		if(EXISTS ${CMAKE_SOURCE_DIR}/ports/sdl/icon/ssriders.icns)
+			target_sources(${app} PRIVATE ports/sdl/icon/ssriders.icns)
+			set_source_files_properties(ports/sdl/icon/ssriders.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+			set_target_properties(${app} PROPERTIES MACOSX_BUNDLE_ICON_FILE ssriders.icns)
+		endif()
+	endforeach()
+elseif(TARGET ssriders AND CMAKE_SYSTEM_NAME STREQUAL "Linux"
+		AND EXISTS ${CMAKE_SOURCE_DIR}/ports/sdl/icon/ssriders.png)
+	add_custom_command(TARGET ssriders POST_BUILD
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_SOURCE_DIR}/ports/sdl/icon/ssriders.png
+			$<TARGET_FILE_DIR:ssriders>)
+endif()
+
+# The Windows package (ssriders_package): what a player downloads, build/package/ssriders-windows-x64.zip, a folder
+# ssriders with Sunset Riders Arcade.exe and Sunset Riders.exe, the console version (SDL and the C runtime inside
+# them), the pictures they read beside them (font.bmp, input_prompts.bmp, chevimanports.bmp), the package's README.txt
+# (docs/package), the project's LICENSE.txt, and licenses/ with the terms of what is in it or what it follows:
+# MAME's and ymfm's (the board's video and sound), arcade-lan's (the LAN game, where there is one), SDL's,
+# SDL_GameControllerDB's and Kenney's. Nothing of the ROM set: the game takes its assets out of the player's on its
+# first run
+if(WIN32 AND SSRIDERS_STATIC_SDL AND TARGET ssriders_console)
+	set(SSRIDERS_PACKAGE_DIR ${CMAKE_SOURCE_DIR}/build/package)
+	set(SSRIDERS_PACKAGE_NAME ssriders-windows-x64)
+	set(SSRIDERS_PACKED ${SSRIDERS_PACKAGE_DIR}/ssriders)
+	set(SSRIDERS_PACKED_LAN "")    # (arcade-lan's terms, where the console has its LAN game)
+	if(TARGET arcade_lan)
+		set(SSRIDERS_PACKED_LAN COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/lan/LICENSE
+			${SSRIDERS_PACKED}/licenses/arcade-lan.txt)
+	endif()
+	file(MAKE_DIRECTORY ${SSRIDERS_PACKAGE_DIR})
+	add_custom_target(ssriders_package
+		COMMAND ${CMAKE_COMMAND} -E rm -rf ${SSRIDERS_PACKED} ${SSRIDERS_PACKAGE_DIR}/${SSRIDERS_PACKAGE_NAME}.zip
+		COMMAND ${CMAKE_COMMAND} -E make_directory ${SSRIDERS_PACKED}/licenses
+		COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:ssriders> "${SSRIDERS_PACKED}/Sunset Riders Arcade.exe"
+		COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:ssriders_console> "${SSRIDERS_PACKED}/Sunset Riders.exe"
+		COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/ports/sdl/font/font.bmp
+			${CMAKE_SOURCE_DIR}/ports/sdl/prompts/input_prompts.bmp ${CMAKE_SOURCE_DIR}/console/art/chevimanports.bmp
+			${SSRIDERS_PACKED}
+		COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/docs/package/README.txt ${SSRIDERS_PACKED}/README.txt
+		COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/LICENSE ${SSRIDERS_PACKED}/LICENSE.txt
+		COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/docs/package/licenses/MAME.txt
+			${SSRIDERS_PACKED}/licenses/MAME.txt
+		COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/tools/core/konami/reference/ymfm/LICENSE
+			${SSRIDERS_PACKED}/licenses/ymfm.txt
+		${SSRIDERS_PACKED_LAN}
+		COMMAND ${CMAKE_COMMAND} -E copy ${sdl3_SOURCE_DIR}/LICENSE.txt ${SSRIDERS_PACKED}/licenses/SDL3.txt
+		COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/ports/sdl/controllerdb/LICENSE
+			${SSRIDERS_PACKED}/licenses/SDL_GameControllerDB.txt
+		COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/ports/sdl/font/License.txt
+			${SSRIDERS_PACKED}/licenses/Kenney-Mini.txt
+		COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/ports/sdl/prompts/License.txt
+			${SSRIDERS_PACKED}/licenses/Kenney-Input-Prompts.txt
+		COMMAND ${CMAKE_COMMAND} -E tar cf ${SSRIDERS_PACKAGE_NAME}.zip --format=zip ssriders
+		WORKING_DIRECTORY ${SSRIDERS_PACKAGE_DIR}
+		DEPENDS ssriders ssriders_console
+		COMMENT "Packing Sunset Riders Arcade and Sunset Riders: build/package/${SSRIDERS_PACKAGE_NAME}.zip"
+		VERBATIM)
+endif()
+
+# The devices' branches built on a computer (ports/device_check.cmake)
+option(SSRIDERS_DEVICE_CHECK "Build the window ports as a device's, to check them with no device" OFF)
+include(${CMAKE_SOURCE_DIR}/ports/device_check.cmake)
+
+# The devices' games (ports/devices.cmake)
+include(${CMAKE_SOURCE_DIR}/ports/devices.cmake)
+
+# The computers' tools that make the devices' files on the player's computer (ports/makers.cmake)
+include(${CMAKE_SOURCE_DIR}/ports/makers.cmake)

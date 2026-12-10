@@ -174,7 +174,7 @@ void load_object_data_from_table(uint32_t table_base, uint32_t *p_count, uint32_
 
 /* Sets the boss object's health and start health from a table entry chosen by player_count; when its
    combat_detail has bits 6 and 7 both set, also clears the four players' damage tallies on the boss. */
-void set_boss_health_by_player_count(uint32_t object, uint32_t table)
+void CONSOLE_ORIGINAL(set_boss_health_by_player_count)(uint32_t object, uint32_t table)
 {
 	uint16_t boss_health_by_players = 0, health_table_index = 0;
 	uint8_t raw_player_count = 0;

@@ -67,7 +67,7 @@ void draw_player3_status(uint32_t *p_value, uint32_t *p_tile_offset)
    as icons (one per extra life, or one icon and a count above four). Out of lives with a continue on
    offer it shows the CONTINUE prompt and counts the continue timer down on vblank_count. Otherwise it
    shows the JOIN NOW text with the credits or free play marker, or the no-credit message. */
-void draw_player_status(uint32_t sprite_destination, uint32_t *p_input_flags, uint32_t *p_tile_flags, uint32_t *p_player_index, uint32_t *p_player_record)
+void CONSOLE_ORIGINAL(draw_player_status)(uint32_t sprite_destination, uint32_t *p_input_flags, uint32_t *p_tile_flags, uint32_t *p_player_index, uint32_t *p_player_record)
 {
 	bool not_active = false, record_nonzero = false, score_digits_pending = false;
 	uint32_t no_button_pressed = 0;

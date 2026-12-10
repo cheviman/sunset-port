@@ -12,7 +12,9 @@
  *    the scores and the texts, stays 288 wide, in the middle). A layer's tile map is a ring of 512 pixels that the
  *    game fills as it scrolls, a few columns ahead of the screen: WIDE writes the ring's columns outside the board's
  *    window from the stage's own map (its grid of blocks and the blocks' tiles, as the game reads them), before each
- *    frame. The game takes its objects away, keeps them in and puts them in where the wider screen ends
+ *    frame. A map the game loops (the rides of stages 2 and 7) has in its grid only what the game has come to, so
+ *    there the sides take their blocks from the stage's pages, as the game does; where its rows scroll on their own,
+ *    the whole ring is kept. The game takes its objects away, keeps them in and puts them in where the wider screen ends
  *    (screen_more_left and screen_more_right, game/support.h's PAST_LEFT and PAST_RIGHT; and the screen window boxes
  *    of its data, widened here while WIDE shows more).
  *
@@ -42,11 +44,17 @@
 #define RING_TILES_Y            32
 #define RING_FIRST_COLUMN       12      /* the ring's column of the map's column 0 */
 #define RING_FIRST_ROW          2       /* its row of the map's row 0 */
+/* The rows the sides write, from map_top(): the screen's, one above and one below. The ring's other row is left as the
+   game has it: it keeps the one two above the screen's first there, written ahead (as a stage starts, or as the map
+   comes down), and it does not write that row again as the scroll gets to it */
+#define SIDE_ROWS               (RING_TILES_Y - 1)
 #define STRIP_BACK              384     /* the game draws its strips at x, scrolling on, and x less this, back */
 #define WIDE_MOST_MOVE          16      /* the pixels a layer scrolls in a frame, at the most: further is another view */
 #define MAP_PLACE               0x800   /* a tile map's cells in the K052109's RAM */
 #define CODE_PLACE              0x2000  /* and its codes there, past its colours */
 #define FLIP_REGISTER           0x1E80
+#define SCROLL_REGISTER         0x1C80  /* bits 1 and 4: layers A's and B's rows scrolled on their own */
+#define PROGRAM_END             0x100000u   /* the program's addresses end here */
 #define CANYON_STAGE            5u      /* (layer B's blank tile is another there, as write_blank_tile_entry) */
 #define STAGE_FIRST_VIEW        16      /* the map's pixel at the board's column 0 as every stage starts */
 #define TRAIN_STAGE             1u      /* stage 2: its layer B holds only the train, over the ground of layer A */
@@ -61,6 +69,9 @@
 #define PLAYER_OBJECTS_END      81
 #define SHOT_OBJECTS_FIRST      81      /* 182880-18387F: the players' shots, 8 a player */
 #define SHOT_OBJECTS_END        113
+#define BULLET_OBJECTS_FIRST    113     /* 183880-183FFF: the enemies' bullets */
+#define BLANK_SPRITE            0x0000u    /* sprite codes whose cells are blank: an object that holds one draws nothing */
+#define BLANK_SPRITE_TOO        0x0040u
 #define PICTURE_TOP             0x10    /* the rows of the board's picture, as an object's y */
 #define PICTURE_BOTTOM          0xF0
 #define WIDE_LAYERS             2
@@ -109,7 +120,9 @@ typedef struct
 	int rows;               /* the map's height, in 256 pixels */
 	int pixels;             /* its width */
 	int tile_map;           /* the K052109's: 1 A, 2 B */
-	bool words, looping, drawn;
+	uint32_t pages, order;  /* a looping map's pages of blocks and the list of their numbers */
+	int screens;            /* the 256 pixel screens that list covers */
+	bool words, looping, drawn, paged;
 } wide_map;
 
 static int g_side;                                          /* WIDE's columns a side now, 0 without WIDE */
@@ -132,6 +145,66 @@ static int floor_divide(int value, int by)
 static int least(int a, int b)
 {
 	return a < b ? a : b;
+}
+
+/* The block at the map's block column 'x' and block row 'y' in its grid, 16 across when the game loops the map, or -1
+   past it */
+static int grid_block(const wide_map *map, int x, int y)
+{
+	uint32_t place;
+
+	if (map->looping)
+		x &= 15;
+	if (x < 0 || y < 0 || y >= map->rows * 8)
+		return -1;
+	place = map->grid + (uint32_t)(y * 8 + (x & 7) + (x >> 3) * map->rows * 64) * (map->words ? 2u : 1u);
+	if (place >= map->grid_end)
+		return -1;
+	return map->words ? (int)(mem_read16(place) & 0x1FFu) : (int)mem_read8(place);
+}
+
+/* The same from a looping map's pages, or -1 past their list. The game writes such a map's grid from them as it
+   scrolls: 8 x 8 blocks a page, 'rows' pages to every 256 pixels of the map (stage 2's two, one over the other, stage
+   7's one), their numbers in the list's order, the first page being 1 */
+static int page_block(const wide_map *map, int x, int y)
+{
+	uint32_t entry;
+	int page;
+
+	if (x < 0 || (x >> 3) >= map->screens || y < 0 || y >= map->rows * 8)
+		return -1;
+	page = mem_read8(map->order + (uint32_t)((x >> 3) * map->rows + (y >> 3)));
+	if (!page)
+		return -1;
+	entry = (uint32_t)((page - 1) * 64 + (y & 7) * 8 + (x & 7));
+	return map->words ? (int)(mem_read16(map->pages + entry * 2u) & 0x1FFu) : (int)mem_read8(map->pages + entry);
+}
+
+/* The screens the list at 'order' covers: it ends where the next of the stage's tables starts (ram.h's
+   layer_a_palette_base and layer_b_palette_base are the maps' page lists, layer_a_tile_base and layer_b_tile_base
+   their pages) */
+static int list_screens(uint32_t order, int rows)
+{
+	const uint32_t tables[4] = { layer_a_palette_base, layer_b_palette_base, layer_a_tile_base, layer_b_tile_base };
+	uint32_t end = 0;
+
+	for (int table = 0; table < 4; table++)
+		if (tables[table] > order && (!end || tables[table] < end))
+			end = tables[table];
+	return end && end < PROGRAM_END && rows > 0 ? (int)(end - order) / rows : 0;
+}
+
+/* Whether the pages are what the game writes in the grid: most of the blocks under the board's screen */
+static bool pages_are_the_map(const wide_map *map)
+{
+	const int view = map->position - BOARD_MAP_X;
+	const int first = floor_divide(view, 32), last = floor_divide(view + SSRIDERS_VIDEO_WIDTH - 1, 32);
+	int same = 0, count = 0;
+
+	for (int x = first; x <= last; x++)
+		for (int y = 0; y < map->rows * 8; y++, count++)
+			same += page_block(map, x, y) == grid_block(map, x, y);
+	return count && same * 8 >= count * 7;
 }
 
 static wide_map read_map(int layer)
@@ -163,7 +236,18 @@ static wide_map read_map(int layer)
 		map.rows = layer_b_map_rows >> 8;
 		map.pixels = layer_b_tile_setting;
 	}
+	map.order = layer ? layer_b_palette_base : layer_a_palette_base;
+	map.pages = layer ? layer_b_tile_base : layer_a_tile_base;
+	map.screens = map.looping && map.order && map.order < PROGRAM_END && map.pages && map.pages < PROGRAM_END
+		? list_screens(map.order, map.rows) : 0;
+	map.paged = map.screens && pages_are_the_map(&map);
 	return map;
+}
+
+/* Whether the K052109 scrolls the layer's rows on their own: stage 2's sky and far mountains */
+static bool rows_scroll(int layer)
+{
+	return (ssriders_board.tile_ram[SCROLL_REGISTER] >> (layer * 3) & 2) != 0;
 }
 
 /* Whether the layer holds a thing that comes and goes over the ground, not a place: stage 2's train */
@@ -181,25 +265,19 @@ static int map_top(const wide_map *map)
 /* What the map's cell ('column', 'row', in 8 x 8 tiles) holds: past the map, the game's blank tile */
 static void map_cell(const wide_map *map, int column, int row, uint8_t *colour, uint8_t *code)
 {
-	int block_x = floor_divide(column, 4);
-	const int block_y = floor_divide(row, 4);
+	const int block_x = floor_divide(column, 4), block_y = floor_divide(row, 4);
+	/* (a looping map's pages first: its grid has only what the game has come to) */
+	int block = map->paged ? page_block(map, block_x, block_y) : -1;
 
-	if (map->looping)
-		block_x &= 15;
-	if (block_x >= 0 && block_y >= 0 && block_y < map->rows * 8)
+	if (block < 0)
+		block = grid_block(map, block_x, block_y);
+	if (block >= 0)
 	{
-		const uint32_t entry = (uint32_t)(block_y * 8 + (block_x & 7) + (block_x >> 3) * map->rows * 64);
-		const uint32_t place = map->grid + entry * (map->words ? 2u : 1u);
+		const uint32_t tile = map->blocks + (uint32_t)block * 32u + (uint32_t)(row & 3) * 8u + (uint32_t)(column & 3) * 2u;
 
-		if (place < map->grid_end)
-		{
-			const uint32_t block = map->words ? mem_read16(place) & 0x1FFu : mem_read8(place);
-			const uint32_t tile = map->blocks + block * 32u + (uint32_t)(row & 3) * 8u + (uint32_t)(column & 3) * 2u;
-
-			*colour = (uint8_t)mem_read8(tile);
-			*code = (uint8_t)mem_read8(tile + 1u);
-			return;
-		}
+		*colour = (uint8_t)mem_read8(tile);
+		*code = (uint8_t)mem_read8(tile + 1u);
+		return;
 	}
 	*colour = map->tile_map == 2 && stage_number == CANYON_STAGE ? 0x05 : 0x00;
 	*code = map->tile_map == 2 && stage_number == CANYON_STAGE ? 0x61 : 0x10;
@@ -380,6 +458,13 @@ static void fill_sides(int layer)
 		g_train_gone = gone;
 		g_ring_dirty[layer] = 3;
 	}
+	/* (rows that scroll on their own read the ring anywhere: all its columns, then. Behind the screen the ones the
+	   game left there, ahead of it where the map has nothing behind yet, as a stage starts) */
+	if (map.looping && rows_scroll(layer))
+	{
+		first = last >= RING_TILES_X ? last - (RING_TILES_X - 1) : least(first, 0);
+		last = first + RING_TILES_X - 1;
+	}
 	if (last - first >= RING_TILES_X)
 	{
 		if (moved > 0)
@@ -409,7 +494,7 @@ static void fill_sides(int layer)
 		}
 		if (g_ring_column[layer][slot] == column && !strip_over(map.position, column))
 			continue;
-		for (int row = top; row < top + RING_TILES_Y; row++)
+		for (int row = top; row < top + SIDE_ROWS; row++)
 		{
 			const int place = ring_place(&map, column, row);
 			uint8_t colour, code;
@@ -596,14 +681,16 @@ int console_wide_check(char *text, size_t size)
 /* What the check saw at its last call */
 typedef struct
 {
-	uint8_t life[OBJECTS];    /* 0 free, 1 in use and not drawn yet, 2 in use and drawn once */
-	int left, right;          /* the sides */
+	uint8_t life[OBJECTS];      /* 0 free, 1 in use and not drawn yet, 2 in use and drawn once */
+	uint16_t code[OBJECTS];     /* the sprite code it was last drawn with */
+	int left, right;            /* the sides */
 } watched;
 
 /* The objects but the players' that are drawn (flags bits 0 and 7) for the first time since they are in use
    ('appeared'), or are freed after being drawn (one that blinks does neither), on the picture's rows and in WIDE's
-   sides, then and now as they pan. The players' shots come at their player's gun, where that player stands, so only
-   their going counts. A hit's burst or a thing broken ending there counts too: the text says which to look at */
+   sides, then and now as they pan. Those with a blank sprite are not counted. The players' shots and the enemies'
+   bullets come at a gun, where its holder stands, so only their going counts. A hit's burst or a thing broken ending
+   there counts too: the text says which to look at */
 static int count_in_sides(watched *seen, bool appeared, const char *what, char *text, size_t size)
 {
 	const int left = least(g_left, seen->left), right = least(g_right, seen->right);
@@ -625,15 +712,19 @@ static int count_in_sides(watched *seen, bool appeared, const char *what, char *
 		const int x = (int16_t)object->x, y = (int16_t)object->y;
 
 		seen->life[index] = (uint8_t)(shown || (in_use && life == 2u) ? 2 : in_use);
+		if (shown)
+			seen->code[index] = object->sprite_code;    /* (a freed object's is cleared) */
 		if (!changed || (index >= PLAYER_OBJECTS_FIRST && index < PLAYER_OBJECTS_END)
-			|| (appeared && index >= SHOT_OBJECTS_FIRST && index < SHOT_OBJECTS_END)
+			|| (appeared && ((index >= SHOT_OBJECTS_FIRST && index < SHOT_OBJECTS_END) || index >= BULLET_OBJECTS_FIRST))
+			|| seen->code[index] == BLANK_SPRITE || seen->code[index] == BLANK_SPRITE_TOO
 			|| y < PICTURE_TOP || y >= PICTURE_BOTTOM)
 			continue;
 		if ((x < SCREEN_LEFT && x >= SCREEN_LEFT - left) || (x >= SCREEN_RIGHT && x < SCREEN_RIGHT + right))
 		{
 			if (length < size)
-				length += (size_t)snprintf(text + length, size - length, "%s object %d %s at x %04X y %04X; ",
-					count ? "" : "WIDE:", index, what, (unsigned)x & 0xFFFFu, (unsigned)y & 0xFFFFu);
+				length += (size_t)snprintf(text + length, size - length,
+					"%s object %d (kind %02X, sprite %04X) %s at x %04X y %04X; ", count ? "" : "WIDE:", index,
+					(unsigned)object->kind, (unsigned)seen->code[index], what, (unsigned)x & 0xFFFFu, (unsigned)y & 0xFFFFu);
 			count++;
 		}
 	}

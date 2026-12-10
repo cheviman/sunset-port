@@ -93,7 +93,7 @@ conflict); each game keeps its regions, its loader's spans and its pack's name.
       `rom_set_7z.c` and the LZMA SDK). With `join.txt` the window's 7,001 frames are the headless's in state,
       picture and sound. The console's window (`ssriders_console`) on Sunset's console API (block 2): its 7,001 frames
       of `join.txt` are its headless's.
-- [ ] The EEPROM kept (`ssriders.nv`): the arcade's settings and high scores between sessions.
+- [ ] The EEPROM kept (`ssriders.nv`): the arcade's settings between sessions.
 - [ ] The icons from Sebas's pictures (`local/icon_cormano.png`, 256 x 256; the Android TV banner from
       `local/banner_cormano.jpg`, 473 x 300).
 - [ ] The Recomp Standards simpsons-port has: the logs of the last three runs, `portable.txt`, the ini explained,
@@ -139,6 +139,9 @@ conflict); each game keeps its regions, its loader's spans and its pack's name.
       out of it (the shared pack, `game_assets_rom_set_load_into`) and keeps the pack in the app's own folder. So the
       APK makers for Windows, macOS and Linux go (Sebas: "asi sacamos la generacion de apk en windows, mac y
       linux"). For the three Konami ports.
+- [ ] The high scores kept between sessions, in a file of the port's own. The arcade keeps none: its ten come from
+      the ROM at every start, and its EEPROM holds only the settings (104380-1043FF; the table starts at 104400).
+      Until then, as the arcade.
 
 ## What was done
 

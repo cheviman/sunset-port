@@ -233,6 +233,16 @@ typedef SDL_GameControllerAxis      SDL_GamepadAxis;
 #define SDL_GetJoystickGUIDForID(which)             SDL_JoystickGetDeviceGUID(which)
 #define SDL_GetJoystickNameForID(which)             SDL_JoystickNameForIndex(which)
 #define SDL_GUIDToString(guid, text, size)          SDL_JoystickGetGUIDString(guid, text, size)
+/* (the controller's kind, for CONTROLS' symbols: SDL 2.0.12 has it, with no PS5 of its own) */
+#define SDL_GamepadType                             SDL_GameControllerType
+#define SDL_GetGamepadType(pad)                     SDL_GameControllerGetType(pad)
+#define SDL_GAMEPAD_TYPE_PS3                        SDL_CONTROLLER_TYPE_PS3
+#define SDL_GAMEPAD_TYPE_PS4                        SDL_CONTROLLER_TYPE_PS4
+#if SDL_VERSION_ATLEAST(2, 0, 14)
+#define SDL_GAMEPAD_TYPE_PS5                        SDL_CONTROLLER_TYPE_PS5
+#else
+#define SDL_GAMEPAD_TYPE_PS5                        SDL_CONTROLLER_TYPE_PS4
+#endif
 
 /* The mappings SDL knows: the port asks for them to count them (SDL 3 hands a list, which it frees) */
 static inline char **layer_gamepad_mappings(int *count)

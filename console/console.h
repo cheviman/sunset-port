@@ -52,6 +52,10 @@ enum
 
 void console_actions(uint32_t pressed);
 
+/* Any key, button or touch, mapped or not: it brings the menu back from the attract mode and the presentation (it
+   does nothing elsewhere) */
+void console_any_button(void);
+
 /* Each frame, after the port has read its controls: each player's stick and buttons (ssriders/machine.h's
    SSRIDERS_LEFT ... SSRIDERS_BUTTON2 bits, set when pressed) and START (bit n: player n's, newly pressed). The console
    puts them on the board (its inputs for the next frame; the coin switches always open): in a game, a playing
@@ -76,8 +80,14 @@ void console_overlay(console_picture *picture);
 /* True while the game runs out of sight (BOSS RUSH, not yet): the port would run its frames as fast as it can */
 bool console_fast_forward(void);
 
-/* The LAN game (MULTIPLAYER, console/PLAN.md 11): not yet. These stand for it, with tmnt-port's names: never wanted,
-   never playing */
+/* The LAN game (MULTIPLAYER, console/PLAN.md 11; console/lan.c, arcade-lan), with tmnt-port's names. When the host's
+   START asks for the board's reset (console_lan_reset_wanted), the port stops the program (program_stop), calls
+   game_reset and console_lan_begin, and runs it again from its start. While a game is played (console_lan_playing),
+   each frame the port hands this device's player 1's controls and START newly pressed to console_lan_frame in the
+   place of console_controls and console_actions: false while the other devices' have not come (the port shows the last
+   picture again and calls it again, at its frames' pace). No pause: console_lan_quit leaves the game.
+   console_lan_frame_number is the game's frame whose controls are on the board, for checks; the port saves no settings
+   while a game is played (they are the host's) */
 bool console_lan_reset_wanted(void);
 void console_lan_begin(void);
 bool console_lan_playing(void);
@@ -185,11 +195,22 @@ enum
 	COINS_INSERT        /* as the cabinet: ARCADE's players start and continue on coins, each in their rider's slot */
 };
 
+/* The picture behind the menu (ssriders.ini's menu_screen) */
+enum
+{
+	MENU_SCREEN_TITLE,      /* the attract's title: the default */
+	MENU_SCREEN_POSTER,     /* a WANTED poster */
+	MENU_SCREEN_SCENERY     /* a stage's scenery */
+};
+
 /* OPTIONS > CONTINUES: 0 to 9 continues a player and a game, or unlimited */
 #define CONSOLE_CONTINUES_UNLIMITED 10
 
 /* Settings the game keeps in its EEPROM start as it has them there (the console takes them at its first frame) */
 #define CONSOLE_GAMES_OWN (-1)
+
+/* MULTIPLAYER > NAME: the device's name in a room (arcade-lan's LAN_NAME_LENGTH) */
+#define CONSOLE_NAME_LENGTH 10
 
 typedef struct
 {
@@ -210,7 +231,9 @@ typedef struct
 	bool konami_code;      /* the code has been entered: the menu has KONAMI CODE */
 	bool auto_shoot[CONSOLE_PLAYERS];    /* CONTROLS > AUTO SHOOT: SHOOT held fires again and again */
 	int coins;             /* OPTIONS > COINS: COINS_* */
+	int menu_screen;       /* the picture behind the menu, ssriders.ini's alone: MENU_SCREEN_* */
 	bool changed;          /* set by the console: the port applies the video ones and saves */
+	char name[CONSOLE_NAME_LENGTH + 1];    /* MULTIPLAYER > NAME (A-Z, 0-9, '.', '-', spaces; none yet: asked for) */
 } console_settings_t;
 
 extern console_settings_t console_settings;

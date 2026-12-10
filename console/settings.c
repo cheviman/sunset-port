@@ -21,7 +21,7 @@ console_settings_t console_settings =
 	.window_scale = 3, .full_screen = false, .pixels = PIXELS_SHARP, .wide = WIDE_AUTO, .integer_scale = false,
 	.vsync = true, .fps = false, .flipped_screen = false, .volume = 5, .demo_sound = true, .stereo = true,
 	.difficulty = CONSOLE_GAMES_OWN, .lives = CONSOLE_GAMES_OWN, .continues = CONSOLE_CONTINUES_UNLIMITED,
-	.coins = COINS_UNLIMITED, .changed = false
+	.coins = COINS_UNLIMITED, .menu_screen = MENU_SCREEN_TITLE, .changed = false
 };
 
 const char *const console_pixel_names[PIXELS_KINDS] =
@@ -78,6 +78,9 @@ bool console_settings_open(const char *path)
 			settings->demo_sound = number != 0;
 		else if (sscanf(line, "coins=%31s", text) == 1)
 			settings->coins = strcmp(text, "insert") == 0 ? COINS_INSERT : COINS_UNLIMITED;
+		else if (sscanf(line, "menu_screen=%31s", text) == 1)
+			settings->menu_screen = strcmp(text, "poster") == 0 ? MENU_SCREEN_POSTER
+				: strcmp(text, "scenery") == 0 ? MENU_SCREEN_SCENERY : MENU_SCREEN_TITLE;
 		else if (sscanf(line, "konami_code=%d", &number) == 1)
 			settings->konami_code = number != 0;
 		else if (sscanf(line, "auto_shoot=%31s", text) == 1)
@@ -132,6 +135,8 @@ bool console_settings_open(const char *path)
 			else if (sscanf(text, "%d", &number) == 1 && number >= 0 && number <= 9)
 				settings->continues = number;
 		}
+		else if (strncmp(line, "name=", 5) == 0)
+			snprintf(settings->name, sizeof(settings->name), "%.*s", CONSOLE_NAME_LENGTH, line + 5);    /* (MULTIPLAYER's) */
 		/* (unknown keys: ignored) */
 	}
 	fclose(input);
@@ -141,7 +146,7 @@ bool console_settings_open(const char *path)
 void console_settings_save(void)
 {
 	const console_settings_t *settings = &console_settings;
-	char difficulty[8], lives[4], continues[12], shooters[CONSOLE_PLAYERS + 1] = "";
+	char difficulty[12], lives[12], continues[12], shooters[CONSOLE_PLAYERS + 1] = "";
 	FILE *output;
 
 	if (!settings_path[0] || (output = fopen(settings_path, "w")) == NULL)
@@ -195,7 +200,9 @@ void console_settings_save(void)
 		"# The players whose SHOOT held keeps firing: their numbers, as 13, or none\n"
 		"auto_shoot=%s\n"
 		"# The coins: unlimited (free play), or insert (each player's COIN, as at the cabinet)\n"
-		"coins=%s\n",
+		"coins=%s\n"
+		"# The picture behind the menu: title, poster (a WANTED poster) or scenery (a stage's)\n"
+		"menu_screen=%s\n",
 		settings->window_scale,
 		settings->full_screen ? 1 : 0,
 		console_pixel_names[settings->pixels],
@@ -212,7 +219,11 @@ void console_settings_save(void)
 		continues,
 		settings->konami_code ? 1 : 0,
 		shooters[0] ? shooters : "none",
-		settings->coins == COINS_INSERT ? "insert" : "unlimited"
+		settings->coins == COINS_INSERT ? "insert" : "unlimited",
+		settings->menu_screen == MENU_SCREEN_POSTER ? "poster"
+			: settings->menu_screen == MENU_SCREEN_SCENERY ? "scenery" : "title"
 	);
+	if (settings->name[0])
+		fprintf(output, "# This device's name in MULTIPLAYER's rooms\nname=%s\n", settings->name);
 	fclose(output);
 }

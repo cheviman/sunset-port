@@ -8,12 +8,14 @@
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
- *    BOUNTY HUNT's modes and MULTIPLAYER are entries that do nothing yet (console/PLAN.md 1, 11, 13, 14, 16). The
- *    menu is a centred list; the pages under it have each line's name on the left and its value on the right, which
- *    LEFT and RIGHT change in place, round and round (as OutRunners'). KONAMI CODE's line shows once the code has
+ *    BOUNTY HUNT's page has the console's own modes (console/bounty.c), FREE PLAY with its first stage on its line
+ *    and two lines under the list saying what the chosen one is; MULTIPLAYER's pages are lan.c's (console/PLAN.md
+ *    11). The menu is a centred list; the pages under it have each line's name on the left and its value on the
+ *    right, which LEFT and RIGHT change in place, round and round (as OutRunners'). KONAMI CODE's line shows once the code has
  *    been entered on the menu (console/konami.c).
  */
 #include "console_internal.h"
+#include "ssriders/sound_board.h"    /* (the sound program's RAM: whether a song plays) */
 
 #include <stdio.h>
 
@@ -30,19 +32,26 @@
 #define SIGNATURE_Y      215   /* under the title's KONAMI, level with its copyright line */
 #define SIGNATURE_COLOUR 0xD0D0D0u
 #define RIDERS           4     /* Steve, Billy, Bob, Cormano */
+#define STAGES           8     /* FREE PLAY's first */
 /* SOUND TEST's: the sound program's effects (commands 01-71, effects.txt: FM and PCM, the riders' voices among them)
    and its songs (80-98, music.txt; 93 the attract's); 00 stops everything */
 #define EFFECTS          0x71
 #define SONG_FIRST       0x80
-#define SONGS            25
 #define SONG_ATTRACT     0x93
 #define SOUND_STOP_ALL   0x00u
+#define MENU_SONG        SONG_ATTRACT    /* the menus' music (to choose with Sebas: SOUND TEST plays them all) */
+#define SONG_START_FRAMES 30             /* a song's command reaching the sound board, its channels taken */
+#define SOUND_CHANNELS   12              /* the sound program's FM 0-7 and PCM 0-3: a record each from its RAM's */
+#define CHANNEL_BYTES    0x80            /* start (src/sound/sound.h's FM_0 on), */
+#define CHANNEL_SOUND    1               /* ... its sound's number there, 0 when free */
 #define CONTROLS_END_Y   (CONTROL_ROWS_Y + CONTROLS * CONTROL_ROW + 2)    /* AUTO SHOOT, under the controls */
 
 #define PRESSED(actions, action)   (((actions) & ACTION_BIT(action)) != 0u)
 
 /* The pages' lines (their order is the screen's). SSRIDERS_SYSTEM_EXIT (a device whose system leaves the game: the
-   Switch, a phone): no EXIT */
+   Switch, a phone): no EXIT. SSRIDERS_HANDHELD (a device): VIDEO without WINDOW, FULL SCREEN, WIDE and VSYNC, its screen
+   being the window; and no CONTROLS where the device's controls are fixed, as tmnt-port's, but where its players bind
+   their game controllers' buttons (SSRIDERS_DEVICE_CONTROLS: the Switch, Android, iOS). Hidden lines are 100 on */
 #ifdef SSRIDERS_SYSTEM_EXIT
 enum { MENU_ARCADE, MENU_BOUNTY, MENU_MULTIPLAYER, MENU_OPTIONS, MENU_KONAMI, MENU_ITEMS, MENU_EXIT = 100 };
 #else
@@ -50,17 +59,28 @@ enum { MENU_ARCADE, MENU_BOUNTY, MENU_MULTIPLAYER, MENU_OPTIONS, MENU_KONAMI, ME
 #endif
 enum { KONAMI_STAGE, KONAMI_LIVES, KONAMI_INVINCIBLE, KONAMI_ONE_SHOT, KONAMI_RIDER, KONAMI_START, KONAMI_BACK,
 	KONAMI_ITEMS };
-/* BOUNTY HUNT's modes, each in its place for when it is made */
+/* BOUNTY HUNT's modes, in HUNT_*'s order */
 enum { BOUNTY_FREE_PLAY, BOUNTY_BOSS_RUSH, BOUNTY_BONUS_STAGES, BOUNTY_LONE_RIDER, BOUNTY_BACK, BOUNTY_ITEMS };
+#if defined(SSRIDERS_HANDHELD) && !defined(SSRIDERS_DEVICE_CONTROLS)
+#define FIXED_CONTROLS    /* (no CONTROLS in OPTIONS) */
+enum { OPTIONS_DIFFICULTY, OPTIONS_LIVES, OPTIONS_CONTINUES, OPTIONS_VIDEO, OPTIONS_SOUND, OPTIONS_COINS,
+	OPTIONS_BACK, OPTIONS_ITEMS, OPTIONS_CONTROLS = 100 };
+#else
 enum { OPTIONS_CONTROLS, OPTIONS_DIFFICULTY, OPTIONS_LIVES, OPTIONS_CONTINUES, OPTIONS_VIDEO, OPTIONS_SOUND,
 	OPTIONS_COINS, OPTIONS_BACK, OPTIONS_ITEMS };
+#endif
 /* CONTROLS: the player, a line a control, AUTO SHOOT, DEFAULTS and BACK */
 enum { CONTROLS_PLAYER_LINE, CONTROLS_FIRST, CONTROLS_AUTO = CONTROLS_FIRST + CONTROLS, CONTROLS_DEFAULTS,
 	CONTROLS_BACK, CONTROLS_ITEMS };
+#ifdef SSRIDERS_HANDHELD
+enum { VIDEO_PIXELS, VIDEO_INTEGER_SCALE, VIDEO_FPS, VIDEO_SCREEN, VIDEO_BACK, VIDEO_ITEMS, VIDEO_WINDOW = 100,
+	VIDEO_FULL_SCREEN, VIDEO_WIDE, VIDEO_VSYNC };
+#else
 enum { VIDEO_WINDOW, VIDEO_FULL_SCREEN, VIDEO_PIXELS, VIDEO_INTEGER_SCALE, VIDEO_WIDE, VIDEO_VSYNC, VIDEO_FPS,
 	VIDEO_SCREEN, VIDEO_BACK, VIDEO_ITEMS };
+#endif
 enum { SOUND_DEMO, SOUND_VOLUME, SOUND_OUTPUT, SOUND_TEST, SOUND_BACK, SOUND_ITEMS };
-enum { TEST_MUSIC, TEST_EFFECT, TEST_STOP, TEST_BACK, TEST_ITEMS };
+enum { TEST_MUSIC, TEST_VOICE, TEST_EFFECT, TEST_STOP, TEST_BACK, TEST_ITEMS };
 
 #ifdef SSRIDERS_SYSTEM_EXIT
 static const char *const menu_items[MENU_ITEMS] = { "ARCADE", "BOUNTY HUNT", "MULTIPLAYER", "OPTIONS",
@@ -71,9 +91,54 @@ static const char *const menu_items[MENU_ITEMS] = { "ARCADE", "BOUNTY HUNT", "MU
 #endif
 static const char *const wide_names[WIDE_KINDS] = { "OFF", "16:9", "20:9", "16:10", "AUTO" };
 static const int wide_order[WIDE_KINDS] = { WIDE_AUTO, WIDE_OFF, WIDE_16_10, WIDE_16_9, WIDE_20_9 };    /* (VIDEO's) */
-static int test_song, test_effect = MOVE_SOUND - 1;    /* SOUND TEST's: from SONG_FIRST, from command 01 */
+static int test_song, test_voice, test_effect = MOVE_SOUND - 1;    /* SOUND TEST's: a song, a voice, from command 01 */
+typedef struct
+{
+	uint8_t command;
+	const char *name;
+} sound_name;
+/* SOUND TEST's songs (the assets name none: each by what queues it, the stages' by stage_music_number_pairs), then
+   the ones nothing names */
+static const sound_name songs[] = {
+	{ 0x93u, "ATTRACT" }, { 0x98u, "RIDER SELECT" }, { 0x8Eu, "WANTED" }, { 0x80u, "STAGE 1 5 8" },
+	{ 0x81u, "STAGE 2 7" }, { 0x82u, "STAGE 3" }, { 0x89u, "STAGE 4" }, { 0x8Fu, "STAGE 6" }, { 0x94u, "STAGE START" },
+	{ 0x95u, "BOSS APPEARS" }, { 0x8Bu, "BOSS" }, { 0x8Du, "BOSS 2" }, { 0x8Cu, "BOUNTY" }, { 0x85u, "CONTINUE" },
+	{ 0x86u, "GAME OVER" }, { 0x96u, "RANKING" }, { 0x83u, "SONG 83" }, { 0x84u, "SONG 84" }, { 0x87u, "SONG 87" },
+	{ 0x88u, "SONG 88" }, { 0x8Au, "SONG 8A" }, { 0x90u, "SONG 90" }, { 0x91u, "SONG 91" }, { 0x92u, "SONG 92" },
+	{ 0x97u, "SONG 97" },
+};
+#define SONGS            ((int)(sizeof(songs) / sizeof(songs[0])))
+/* ... its voices: the riders', as each is confirmed on the game's own choice (character_select_confirm_sounds) */
+static const sound_name voices[] = {
+	{ 0x21u, "STEVE" }, { 0x22u, "BILLY" }, { 0x3Du, "BOB" }, { 0x3Eu, "CORMANO" },
+};
+#define VOICES           ((int)(sizeof(voices) / sizeof(voices[0])))
+/* ... and the effects the functions queueing them tell (the others are a number alone) */
+static const sound_name effect_names[] = {
+	{ 0x01u, "COIN" }, { 0x03u, "EXPLOSION" }, { 0x06u, "ENEMY HIT" }, { 0x07u, "ATTACK" }, { 0x08u, "RIDER FALL" },
+	{ 0x0Au, "FIRE" }, { 0x13u, "JUMP" }, { 0x14u, "HURT" }, { 0x15u, "LANDING" }, { 0x17u, "EXPLOSION 2" },
+	{ 0x18u, "DISMOUNT" }, { 0x19u, "ITEM" }, { 0x1Eu, "HORSE" }, { 0x20u, "RIDER SHOT" }, { 0x23u, "ENEMY PAIN" },
+	{ 0x25u, "BOUNTY" }, { 0x2Eu, "BOSS BLAST" }, { 0x2Fu, "BOSS BLAST 2" }, { 0x3Cu, "DEATH" },
+	{ 0x5Au, "STAGE CLEAR" }, { 0x5Cu, "ROUND START" }, { 0x69u, "COUNTDOWN" }, { 0x6Bu, "COIN DROP" },
+	{ 0x6Cu, "COIN PICKUP" }, { 0x6Eu, "EXTRA LIFE" }, { 0x6Fu, "FOOTSTEPS" }, { 0x70u, "RIDER CHANGE" },
+};
+
+static const char *effect_name(uint8_t command)
+{
+	for (size_t at = 0; at < sizeof(effect_names) / sizeof(effect_names[0]); at++)
+		if (effect_names[at].command == command)
+			return effect_names[at].name;
+	return "";
+}
 static const char *const bounty_items[BOUNTY_ITEMS] = { "FREE PLAY", "BOSS RUSH", "BONUS STAGES", "LONE RIDER",
 	"BACK" };
+/* (what the chosen mode is, under the lines; FREE PLAY's first line is its stage's wanted man) */
+static const char *const bounty_about[BOUNTY_BACK][2] = {
+	{ "", "AS MANY CONTINUES AS YOU LIKE" },
+	{ "THE WANTED MEN ONE AFTER ANOTHER", "EACH FROM HIS POSTER" },
+	{ "BOTH BONUS STAGES IN A ROW", "1 TO 4 PLAYERS" },
+	{ "ONE PLAYER, THE WHOLE GAME,", "AGAINST WHAT FOUR WOULD FACE" },
+};
 static const char *const control_names[CONTROLS] = { "UP", "DOWN", "LEFT", "RIGHT", "SHOOT", "JUMP", "START",
 	"COIN" };
 static const char *const pause_items[CONSOLE_PAUSE_ITEMS] = { "CONTINUE", "RESTART", "QUIT GAME" };
@@ -142,6 +207,7 @@ static void menu_page(bool picked)
 	{
 	case MENU_ARCADE:
 		console.konami = false;
+		console.hunt = HUNT_NONE;
 		riders_open(console.chooser);
 		break;
 	case MENU_KONAMI:
@@ -156,7 +222,10 @@ static void menu_page(bool picked)
 	case MENU_EXIT:
 		console.quit = true;
 		break;
-	default:    /* MULTIPLAYER: not yet */
+	case MENU_MULTIPLAYER:
+		console_lan_page_open();
+		break;
+	default:
 		break;
 	}
 }
@@ -319,8 +388,13 @@ static void sound_test_page(int by, bool picked)
 		if (picked)
 		{
 			enqueue_sound_byte(SOUND_STOP_ALL);
-			enqueue_sound_byte((uint8_t)(SONG_FIRST + test_song));
+			enqueue_sound_byte(songs[test_song].command);
 		}
+		break;
+	case TEST_VOICE:
+		test_voice = step(test_voice, by, 0, VOICES - 1);
+		if (picked)
+			enqueue_sound_byte(voices[test_voice].command);
 		break;
 	case TEST_EFFECT:
 		test_effect = step(test_effect, by, 0, EFFECTS - 1);
@@ -349,6 +423,7 @@ static void konami_page(int by, bool picked, bool started)
 	if (started || (picked && console.line == KONAMI_START))
 	{
 		console.konami = true;
+		console.hunt = HUNT_NONE;
 		riders_open(console.chooser);
 		return;
 	}
@@ -382,12 +457,27 @@ static void konami_page(int by, bool picked, bool started)
 	}
 }
 
+/* LEFT and RIGHT on FREE PLAY's line choose its stage; SHOOT or START starts the line's mode */
+static void bounty_page(int by, bool picked)
+{
+	if (console.line == BOUNTY_BACK)
+	{
+		if (picked)
+			back_to(PAGE_MENU, MENU_BOUNTY);
+		return;
+	}
+	if (console.line == BOUNTY_FREE_PLAY && by)
+		console.hunt_stage = step(console.hunt_stage, by, 0, STAGES - 1);
+	else if (picked)
+		bounty_start(HUNT_FREE_PLAY + console.line, console.chooser);
+}
+
 /* What the pages' values are, to hear one change */
 static uint32_t menu_values(void)
 {
 	const uint8_t *bytes = (const uint8_t *)&console_settings;
 	const int values[] = { console.konami_stage, console.infinite_lives, console.invincible, console.one_shot,
-		console.same_rider, console.controls_player };
+		console.same_rider, console.controls_player, console.hunt_stage };
 	uint32_t hash = 2166136261u;
 
 	for (size_t at = 0; at < sizeof(console_settings); at++)
@@ -399,6 +489,34 @@ static uint32_t menu_values(void)
 
 static void menu_actions_frame(uint32_t actions);
 
+static bool music_playing(void)
+{
+	for (int at = 0; at < SOUND_CHANNELS; at++)
+		if (ssriders_sound.ram[at * CHANNEL_BYTES + CHANNEL_SOUND] >= SONG_FIRST)
+			return true;
+	return false;
+}
+
+/* The menus' own song: asked for as the menu opens and after SOUND TEST, and again when it ends */
+static void menu_music(void)
+{
+	if (console.page == PAGE_SOUND_TEST)
+	{
+		console.song_asked = false;
+		return;
+	}
+	if (console.page == PAGE_ATTRACT || console.page == PAGE_STARTING || screen_demo_building())
+		return;
+	if (!console.song_asked || (++console.song_frames > SONG_START_FRAMES && !music_playing()))
+	{
+		if (!console.song_asked)
+			enqueue_sound_byte(SOUND_STOP_ALL);    /* (over what played: a picture's jingle) */
+		console.song_asked = true;
+		console.song_frames = 0;
+		enqueue_sound_byte(MENU_SONG);
+	}
+}
+
 /* A frame of the menus: MOVE_SOUND as their line or a value changes, none on SOUND TEST, which it would cut */
 void menu_frame(uint32_t actions)
 {
@@ -408,12 +526,18 @@ void menu_frame(uint32_t actions)
 	menu_actions_frame(actions);
 	if (page != PAGE_SOUND_TEST && console.page == page && (console.line != line || menu_values() != values))
 		enqueue_sound_byte(MOVE_SOUND);
+	menu_music();
 }
 
 void menu_return(void)
 {
-	back_to(PAGE_MENU, console.konami ? MENU_KONAMI : MENU_ARCADE);
-	console_show_title();
+	if (console_lan_playing())
+		return;    /* (a LAN game's choice has no menu behind it: Escape leaves the game) */
+	if (console.hunt != HUNT_NONE)
+		bounty_to_page();
+	else
+		back_to(PAGE_MENU, console.konami ? MENU_KONAMI : MENU_ARCADE);
+	screen_open();
 }
 
 static void menu_actions_frame(uint32_t actions)
@@ -429,8 +553,14 @@ static void menu_actions_frame(uint32_t actions)
 		return;
 	}
 	console.idle = actions ? 0u : console.idle + 1u;
+	if (console.page >= PAGE_LAN && console.page <= PAGE_LAN_ROOM)
+	{
+		console_lan_page_frame(actions);
+		return;
+	}
 	if (console.page == PAGE_MENU && console.idle > IDLE_MOST)
 	{
+		screen_leave();
 		console_open_page(PAGE_ATTRACT);
 		console_attract_step(0u);
 		return;
@@ -477,9 +607,8 @@ static void menu_actions_frame(uint32_t actions)
 	case PAGE_MENU:
 		menu_page(picked);
 		break;
-	case PAGE_BOUNTY:    /* (its modes: not yet) */
-		if (picked && console.line == BOUNTY_BACK)
-			back_to(PAGE_MENU, MENU_BOUNTY);
+	case PAGE_BOUNTY:
+		bounty_page(by, picked);
 		break;
 	case PAGE_KONAMI:
 		konami_page(by, PRESSED(actions, ACTION_ACCEPT), PRESSED(actions, ACTION_START));
@@ -562,7 +691,9 @@ static void options_overlay(console_picture *picture)
 	char text[16];
 
 	draw_text_centred(picture, 40, 2, INK_HEADING, "OPTIONS");
+#ifndef FIXED_CONTROLS
 	line_text(picture, top, OPTIONS_CONTROLS, OPTIONS_CONTROLS, "CONTROLS");
+#endif
 	value_line(picture, top, OPTIONS_DIFFICULTY, OPTIONS_DIFFICULTY, "DIFFICULTY",
 		difficulties[console_settings.difficulty & 7]);
 	snprintf(text, sizeof(text), "%d", console_settings.lives);
@@ -608,18 +739,22 @@ static void video_overlay(console_picture *picture)
 	char text[16];
 
 	draw_text_centred(picture, 24, 2, INK_HEADING, "VIDEO");
+#ifndef SSRIDERS_HANDHELD
 	snprintf(text, sizeof(text), "X%d", settings->window_scale);
 	value_line(picture, top, VIDEO_WINDOW, VIDEO_WINDOW, "WINDOW", text);
 	value_line(picture, top, VIDEO_FULL_SCREEN, VIDEO_FULL_SCREEN, "FULL SCREEN", on_off(settings->full_screen));
+#endif
 	value_line(picture, top, VIDEO_PIXELS, VIDEO_PIXELS, "PIXELS", pixels[settings->pixels]);
 	value_line(picture, top, VIDEO_INTEGER_SCALE, VIDEO_INTEGER_SCALE, "INTEGER SCALE",
 		on_off(settings->integer_scale));
+#ifndef SSRIDERS_HANDHELD
 	if (settings->wide == WIDE_AUTO)
 		snprintf(text, sizeof(text), "AUTO %s", wide_names[console_wide_in_effect()]);    /* (the screen's shape's) */
 	else
 		snprintf(text, sizeof(text), "%s", wide_names[settings->wide]);
 	value_line(picture, top, VIDEO_WIDE, VIDEO_WIDE, "WIDE", text);
 	value_line(picture, top, VIDEO_VSYNC, VIDEO_VSYNC, "VSYNC", on_off(settings->vsync));
+#endif
 	value_line(picture, top, VIDEO_FPS, VIDEO_FPS, "FPS", on_off(settings->fps));
 	value_line(picture, top, VIDEO_SCREEN, VIDEO_SCREEN, "SCREEN",
 		settings->flipped_screen ? "UPSIDE DOWN" : "NORMAL");
@@ -643,13 +778,13 @@ static void sound_overlay(console_picture *picture)
 static void sound_test_overlay(console_picture *picture)
 {
 	const int top = 80;
-	char text[16];
+	const char *known = effect_name((uint8_t)(1 + test_effect));
+	char text[24];
 
 	draw_text_centred(picture, 48, 2, INK_HEADING, "SOUND TEST");
-	snprintf(text, sizeof(text), "%02X%s", (unsigned)(SONG_FIRST + test_song),
-		SONG_FIRST + test_song == SONG_ATTRACT ? " ATTRACT" : "");
-	value_line(picture, top, TEST_MUSIC, TEST_MUSIC, "MUSIC", text);
-	snprintf(text, sizeof(text), "%02X", (unsigned)(1 + test_effect));
+	value_line(picture, top, TEST_MUSIC, TEST_MUSIC, "MUSIC", songs[test_song].name);
+	value_line(picture, top, TEST_VOICE, TEST_VOICE, "VOICE", voices[test_voice].name);
+	snprintf(text, sizeof(text), "%02X%s%s", (unsigned)(1 + test_effect), *known ? " " : "", known);
 	value_line(picture, top, TEST_EFFECT, TEST_EFFECT, "EFFECT", text);
 	line_text(picture, top, TEST_STOP, TEST_STOP, "STOP");
 	line_text(picture, top, TEST_BACK + 1, TEST_BACK, "BACK");
@@ -670,6 +805,22 @@ static void konami_page_overlay(console_picture *picture)
 	line_text(picture, 164, 1, KONAMI_BACK, "BACK");
 }
 
+static void bounty_overlay_page(console_picture *picture)
+{
+	const int top = 80, about = 164;
+	char text[32];
+
+	draw_text_centred(picture, 48, 2, INK_HEADING, "BOUNTY HUNT");
+	snprintf(text, sizeof(text), "FREE PLAY  < STAGE %d >", console.hunt_stage + 1);
+	for (int item = 0; item < BOUNTY_ITEMS; item++)
+		centred_line(picture, top, item, item == BOUNTY_FREE_PLAY ? text : bounty_items[item], false);
+	if (console.line >= BOUNTY_BACK)
+		return;
+	draw_text_centred(picture, about, 1, INK_BLUE,
+		console.line == BOUNTY_FREE_PLAY ? bounty_stage_name(console.hunt_stage) : bounty_about[console.line][0]);
+	draw_text_centred(picture, about + LINE_HEIGHT, 1, INK_BLUE, bounty_about[console.line][1]);
+}
+
 static void menu_signature(console_picture *picture)
 {
 	draw_small_letters_centred(picture, SIGNATURE_Y, SIGNATURE_COLOUR, "@cheviman  V" SSRIDERS_VERSION);
@@ -677,19 +828,24 @@ static void menu_signature(console_picture *picture)
 
 void menu_overlay(console_picture *picture)
 {
+	screen_overlay(picture, MENU_Y - 6, menu_lines() * LINE_HEIGHT + 8);
 	switch (console.page)
 	{
 	case PAGE_MENU:
 		/* (no shade: the lines fall on the black under the title's arch, and a band would cut its letters) */
 		for (int line = 0; line < menu_lines(); line++)
-			centred_line(picture, MENU_Y, line, menu_items[menu_item(line)], menu_item(line) == MENU_MULTIPLAYER);
+			centred_line(picture, MENU_Y, line, menu_items[menu_item(line)], false);
 		menu_signature(picture);
 		break;
+	case PAGE_LAN:
+	case PAGE_LAN_NAME:
+	case PAGE_LAN_ROOMS:
+	case PAGE_LAN_ROOM:
+		console_lan_page_overlay(picture);
+		break;
 	case PAGE_BOUNTY:
-		dim(picture, 0, SSRIDERS_VIDEO_HEIGHT, 64);
-		draw_text_centred(picture, 56, 2, INK_HEADING, "BOUNTY HUNT");
-		for (int item = 0; item < BOUNTY_ITEMS; item++)
-			centred_line(picture, 88, item, bounty_items[item], item != BOUNTY_BACK);
+		dim(picture, 0, SSRIDERS_VIDEO_HEIGHT, 48);
+		bounty_overlay_page(picture);
 		break;
 	case PAGE_KONAMI:
 		dim(picture, 0, SSRIDERS_VIDEO_HEIGHT, 48);

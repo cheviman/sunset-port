@@ -7,3 +7,6 @@ draw_join_now_text        # no coins at home: PRESS and START in turn where a pl
 resolve_all_sprite_overlaps  # KONAMI CODE's INVINCIBLE: no hit lands on a rider (console/konami.c)
 process_entity_hit        # KONAMI CODE's 1 SHOT KILL: the hit that finds an enemy is its last (console/konami.c)
 update_wave_entity        # 1 SHOT KILL too: the bosses' parts and the others that take their hits here
+calculate_difficulty_rank        # BOUNTY HUNT's LONE RIDER: one player, the game counting four (console/bounty.c)
+set_boss_health_by_player_count  # BOSS RUSH: a boss's parts loaded, the stage's crossing over
+draw_player_status        # LONE RIDER: the others' boxes blank (console/bounty.c)

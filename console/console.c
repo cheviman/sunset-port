@@ -106,7 +106,7 @@ void console_apply_settings(void)
 	}
 	free_play = console_coins_on() ? 0u : 1u;
 	difficulty_in_use = (uint8_t)console_settings.difficulty;
-	lives_per_credit = (uint8_t)console_settings.lives;
+	lives_per_credit = (uint8_t)bounty_lives(console_settings.lives);
 	demo_sounds = console_settings.demo_sound ? 1u : 0u;
 	power_on_sound_setting = console_settings.stereo ? 1u : 0u;
 	if (console.stereo_sent != (int)console_settings.stereo)
@@ -132,8 +132,10 @@ static uint8_t players_in(void)
    continues left */
 bool console_can_return(int player)
 {
-	return console_settings.continues >= CONSOLE_CONTINUES_UNLIMITED || !(console.players & PLAYER_BIT(player))
-		|| console.continues_used[player] < console_settings.continues;
+	const int continues = bounty_continues(console_settings.continues);
+
+	return continues >= CONSOLE_CONTINUES_UNLIMITED || !(console.players & PLAYER_BIT(player))
+		|| console.continues_used[player] < continues;
 }
 
 /* The seats of these players (a bit each), those of them who have one */
@@ -152,10 +154,20 @@ static bool pausable_scene(void)
 	return game_scene == SCENE_STAGE || game_scene == SCENE_BONUS;
 }
 
+/* The scenes START hurries through: a stage's set up (its WANTED poster with it), the bounty after it and the
+   story, to the next stage. Not the end screen's, which waits for an answer (the continue, the initials) */
+static bool skippable_scene(void)
+{
+	return game_mode == GAME_MODE_PLAY && (game_scene < SCENE_STAGE || game_scene == SCENE_STAGE_END
+		|| game_scene == SCENE_PLAY_ENDED);
+}
+
 void console_start_game(uint8_t starters)
 {
+	screen_leave();    /* (a game started from the menu with its demo picture behind) */
 	console_open_page(PAGE_STARTING);
 	console.starters = starters;
+	console.skipping = false;
 	console.stage_pending = console.konami;    /* (a bonus round's black screen from here) */
 	console.covered = 0;
 	for (int seat = 0; seat < CONSOLE_PLAYERS; seat++)
@@ -175,6 +187,7 @@ static void game_begins(void)
 	memset(console.change, 0, sizeof(console.change));
 	memset(console.continues_used, 0, sizeof(console.continues_used));
 	konami_game_begins();
+	bounty_game_begins();
 }
 
 static void count_continues(void)
@@ -224,7 +237,7 @@ bool console_credited(int player)
 
 void console_coin(int player)
 {
-	if (!console_coins_on() || player < 0 || player >= CONSOLE_PLAYERS)
+	if (!console_coins_on() || player < 0 || player >= CONSOLE_PLAYERS || !bounty_may_join(player))
 		return;
 	switch (console.page)
 	{
@@ -238,6 +251,7 @@ void console_coin(int player)
 			riders_change_open(player);    /* (no rider yet: the line to choose one) */
 		break;
 	default:
+		console_any_button();
 		return;    /* (a menu or the attract: no one's slot to go in) */
 	}
 	if (console.seat[player] < 0)
@@ -315,6 +329,8 @@ static void game_controls(const uint8_t pressed[CONSOLE_PLAYERS], const uint8_t 
 
 	count_continues();
 	playing = players_in();
+	if (!skippable_scene())
+		console.skipping = false;
 	for (int player = 0; player < CONSOLE_PLAYERS; player++)
 	{
 		const bool start = (starts & PLAYER_BIT(player)) != 0;
@@ -336,6 +352,8 @@ static void game_controls(const uint8_t pressed[CONSOLE_PLAYERS], const uint8_t 
 				continue;    /* (COINS: with a coin in their slot they come in on that rider) */
 			if (seat >= 0 && (in ? !pausable_scene() : console_can_return(player)))
 				console.join[seat] = JOIN_FRAMES;
+			if (in && skippable_scene())
+				console.skipping = true;    /* (one START: the whole of it) */
 		}
 		if (!in && !any_button)
 			held &= (uint8_t)~(SSRIDERS_BUTTON1 | SSRIDERS_BUTTON2);
@@ -383,9 +401,15 @@ void console_actions(uint32_t pressed)
 		console.actions |= pressed;
 }
 
+void console_any_button(void)
+{
+	if (console.page == PAGE_ATTRACT || console.page == PAGE_PRESENTATION)
+		console.actions |= ACTION_BIT(ACTION_ACCEPT);    /* (taken by this frame's attract step: no menu line picked) */
+}
+
 void console_controls(const uint8_t pressed[CONSOLE_PLAYERS], uint8_t starts)
 {
-	uint8_t fresh[CONSOLE_PLAYERS];
+	uint8_t fresh[CONSOLE_PLAYERS], own[CONSOLE_PLAYERS];
 
 	if (console.arcade_test)
 		return;
@@ -398,9 +422,13 @@ void console_controls(const uint8_t pressed[CONSOLE_PLAYERS], uint8_t starts)
 	ssriders_board.coins = (uint8_t)~coin_switches();
 	if (console.page == PAGE_STARTING && game_mode == GAME_MODE_PLAY)
 		game_begins();
+	memcpy(own, pressed, sizeof(own));
+	if (console.page == PAGE_GAME || console.page == PAGE_CHOICE)
+		bounty_filter_inputs(own, fresh, &starts);
 	if (console.page == PAGE_GAME)
 	{
-		game_controls(pressed, fresh, starts);
+		game_controls(own, fresh, starts);
+		bounty_controls();
 		return;
 	}
 	if (console.page == PAGE_CHOICE)
@@ -430,7 +458,8 @@ void console_controls_held(const uint8_t pressed[CONSOLE_PLAYERS])
 
 bool console_can_pause(void)
 {
-	return console.page == PAGE_GAME && !console.quitting && game_mode == GAME_MODE_PLAY && pausable_scene();
+	return console.page == PAGE_GAME && !console.quitting && game_mode == GAME_MODE_PLAY && pausable_scene()
+		&& !console_lan_playing();    /* (a LAN game has no pause) */
 }
 
 bool console_start_pauses(int player)
@@ -469,8 +498,15 @@ void dispatch_attract_step(uint32_t input_byte, uint32_t input_word, uint32_t in
 		return;
 	}
 	console_apply_settings();
+	console_lan_attract();    /* (MULTIPLAYER's game: its choice after the reset, its end back to its page) */
 	if (console.page == PAGE_GAME)
 	{
+		if (console.hunt != HUNT_NONE)
+		{
+			screen_open();    /* a mode's game is over: BOUNTY HUNT's page */
+			bounty_to_page();
+			return;
+		}
 		console_open_page(PAGE_ATTRACT);    /* the game is over: its own attract goes on, any button the menu */
 		konami_game_over();
 	}
@@ -489,7 +525,7 @@ void dispatch_attract_step(uint32_t input_byte, uint32_t input_word, uint32_t in
 			break;
 		case PRESENTATION_SKIPPED:
 			console_open_page(PAGE_MENU);
-			console_show_title();
+			screen_open();
 			run = false;
 			break;
 		default:
@@ -498,17 +534,20 @@ void dispatch_attract_step(uint32_t input_byte, uint32_t input_word, uint32_t in
 		break;
 	case PAGE_STARTING:
 		if (console.frame > STARTING_MOST)
+		{
+			console.hunt = HUNT_NONE;
 			console_open_page(PAGE_MENU);
+		}
 		break;
 	case PAGE_CHOICE:
 		riders_frame(console.actions);
-		run = console.page != PAGE_MENU;    /* (left: the title is set up first) */
+		run = console.page != PAGE_MENU && console.page != PAGE_BOUNTY;    /* (left: the title is set up first) */
 		break;
 	case PAGE_ATTRACT:
 		if (console.actions)
 		{
 			console_open_page(PAGE_MENU);
-			console_show_title();
+			screen_open();
 			run = false;
 		}
 		else if ((uint8_t)mode_step == ATTRACT_CREDITED)
@@ -516,7 +555,7 @@ void dispatch_attract_step(uint32_t input_byte, uint32_t input_word, uint32_t in
 		break;
 	default:
 		menu_frame(console.actions);
-		run = console.page == PAGE_STARTING || console.page == PAGE_ATTRACT || !console_title_still();
+		run = console.page == PAGE_STARTING || console.page == PAGE_ATTRACT || screen_frame();
 		break;
 	}
 	console.actions = 0u;
@@ -535,15 +574,29 @@ void dispatch_game_mode_scene(uint32_t input_byte, uint32_t input_word, uint32_t
 		console.quitting = false;
 		console.restarting = false;
 		queue_or_play_sound(0u, 0u);    /* (the stage's music stopped, as a game's start does) */
-		console_show_title();
 		if (again)
+		{
+			console_show_title();
 			console_start_game(seats_of(console.players));
+		}
+		else if (console.hunt != HUNT_NONE)
+		{
+			screen_open();
+			bounty_to_page();
+		}
 		else
-			console_open_page(PAGE_MENU);
+		{
+			screen_open();
+			console_open_page(console_lan_back_to_page() ? PAGE_LAN : PAGE_MENU);
+		}
 		return;
 	}
 	if (console.page == PAGE_GAME)
+	{
 		konami_game_frame();
+		if (bounty_game_frame())
+			return;    /* (a mode over: the game ends at its next frame) */
+	}
 	original_dispatch_game_mode_scene(input_byte, input_word, input_word_high, input_word_mid, input_word_low);
 }
 
@@ -560,10 +613,11 @@ void draw_join_now_text(uint8_t string_index)
 	original_draw_join_now_text(string_index);
 	if (console.arcade_test)
 		return;
-	if (console_coins_on() && !(console.page == PAGE_GAME && player >= 0 && !console_can_return(player)))
+	if (console_coins_on() && !bounty_box_blank(seat)
+		&& !(console.page == PAGE_GAME && player >= 0 && !console_can_return(player)))
 		return;    /* (COINS: the cabinet's own words) */
 	/* ('@' is the font's blank; eight cells, JOIN NOW's) */
-	if (console.page == PAGE_GAME && player >= 0 && !console_can_return(player))
+	if (bounty_box_blank(seat) || (console.page == PAGE_GAME && player >= 0 && !console_can_return(player)))
 		word = "@@@@@@@@";
 	else
 		word = (vblank_count & 0x20u) != 0u ? "@PRESS@@" : "@START@@";
@@ -593,12 +647,15 @@ void console_overlay(console_picture *picture)
 		break;
 	case PAGE_CHOICE:
 		riders_overlay(picture);
+		bounty_overlay(picture);
 		break;
 	case PAGE_STARTING:
 		konami_overlay(picture);
+		bounty_overlay(picture);
 		break;
 	case PAGE_GAME:
 		konami_overlay(picture);
+		bounty_overlay(picture);
 		if (console_wide_hidden_left())
 			draw_fill(picture, -picture->left, 0, console_wide_hidden_left(), SSRIDERS_VIDEO_HEIGHT, 0x000000u);
 		if (console_wide_hidden_right())
@@ -610,6 +667,7 @@ void console_overlay(console_picture *picture)
 		menu_overlay(picture);
 		break;
 	}
+	console_lan_overlay(picture);    /* (a LAN game's black while it boots, and WAITING FOR) */
 }
 
 /* ---- the rest of the ports' API ---- */
@@ -619,40 +677,13 @@ bool console_quit_requested(void)
 	return console.quit;
 }
 
-/* (the window shows a frame in eight and plays no sound: the way to a KONAMI CODE bonus round) */
+/* (the window shows a frame in eight and plays no sound: the way to a KONAMI CODE bonus round, through a scene START
+   skips, and through the black behind the menu while the demo draws its picture) */
 bool console_fast_forward(void)
 {
-	return konami_covering();
-}
-
-bool console_lan_reset_wanted(void)
-{
-	return false;
-}
-
-void console_lan_begin(void)
-{
-}
-
-bool console_lan_playing(void)
-{
-	return false;
-}
-
-bool console_lan_frame(uint8_t pressed, bool start)
-{
-	(void)pressed;
-	(void)start;
-	return false;
-}
-
-void console_lan_quit(void)
-{
-}
-
-uint32_t console_lan_frame_number(void)
-{
-	return 0u;
+	return konami_covering() || bounty_covering()
+		|| (console.page == PAGE_GAME && console.skipping && skippable_scene())
+		|| (console.page == PAGE_MENU && screen_demo_building());
 }
 
 int console_controls_player(void)
@@ -687,7 +718,8 @@ void console_arcade_test(void)
 void console_describe(char *text, size_t size)
 {
 	static const char *const pages[PAGE_COUNT] = { "presentation", "attract", "menu", "bounty hunt", "options",
-		"controls", "video", "sound", "konami code", "sound test", "rider choice", "starting", "game" };
+		"controls", "video", "sound", "konami code", "sound test", "rider choice", "starting", "game", "multiplayer",
+		"multiplayer name", "multiplayer join", "multiplayer room" };
 
 	snprintf(text, size, "page %s, line %d, mode %u step %u scene %u, players %X playing %X, lives %u %u %u %u, "
 		"difficulty %u, continues used %u %u %u %u%s", pages[console.page], console.line, (unsigned)game_mode,
@@ -698,6 +730,12 @@ void console_describe(char *text, size_t size)
 		(unsigned)PLAYER_RECORD(PLAYER_RECORD_ADDRESS(3))->lives, (unsigned)difficulty_in_use,
 		console.continues_used[0], console.continues_used[1], console.continues_used[2], console.continues_used[3],
 		console.quit ? ", quit" : "");
+	if (console_fast_forward())
+	{
+		const size_t length = strlen(text);
+
+		snprintf(text + length, size - length, ", hurrying");
+	}
 	if (console.konami)
 	{
 		const size_t length = strlen(text);
@@ -707,5 +745,11 @@ void console_describe(char *text, size_t size)
 			konami_stage_label(console.konami_stage), (int)console.infinite_lives, (int)console.invincible,
 			(int)console.one_shot,
 			console.same_rider, (unsigned)game_scene, (unsigned)stage_number, console.stage_pending ? ", on its way" : "");
+	}
+	if (console.hunt != HUNT_NONE)
+	{
+		const size_t length = strlen(text);
+
+		bounty_describe(text + length, size - length);
 	}
 }

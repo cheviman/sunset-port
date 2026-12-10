@@ -1371,7 +1371,7 @@ void run_tally_frame(uint32_t score, uint32_t scroll_flags, uint32_t map_base, u
 /* Counts the players in play into player_count, adds up the lives they have lost (capped at 8), takes
    the base from the difficulty setting and adds the rank step for the stage (plus 8 on the second loop),
    clamps it, uses zero in the attract and stores the result divided by 16 in difficulty_rank. */
-uint32_t calculate_difficulty_rank(uint32_t score)
+uint32_t CONSOLE_ORIGINAL(calculate_difficulty_rank)(uint32_t score)
 {
 	uint8_t lives_lost_total = 0, players_playing_mask = 0;
 	uint16_t d7 = 0, difficulty_index = 0, lives_lost_capped = 0, lives_lost_running_sum = 0;

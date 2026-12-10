@@ -100,6 +100,7 @@ void riders_open(int player)
 	console.cursor[player] = same_rider() >= 0 ? same_rider() : 0;
 	console.chosen_frames = 0;
 	console.coin_start = false;
+	screen_leave();
 	console_attract_step(ATTRACT_CREDITED);
 	scene_step = 0u;
 }

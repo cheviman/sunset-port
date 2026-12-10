@@ -13,14 +13,17 @@
  *                                          [--assets FOLDER] [--dump FRAME ... --dump-dir DIR]
  *                                          [--wide off|16:9|20:9|16:10] [--wide-check]
  *                                          [--video-hashes FILE] [--video-dump FRAME ... --video-dir DIR]
+ *                                          [--lan-name NAME] [--lan-hashes FILE] [--real-time]
  *    The game runs on its assets alone (game/assets.h), --assets or the folder 'assets': the program's data, the
  *    tiles and sprites, the samples, the sound program's data and music and the EEPROM's first contents; it reads no
  *    ROM.
  *
  *    The board runs with frame timing (ssriders/frame.h), as a kref built with it does by default; the script is
  *    applied when each VBLANK starts, and the hashes are kref's ("FRAME HASH": ssriders_state_hash; with
- *    --sound-hashes, "FRAME SAMPLES RAM", the sound board's), so the two compare line by line. The sound board only
- *    runs with --sound-hashes, as kref's only does with its sound options.
+ *    --sound-hashes, "FRAME SAMPLES RAM", the sound board's), so the two compare line by line. The sound board runs
+ *    as the window's does: the menus read its RAM (whether their song plays), so without it a script through them
+ *    would not play as the window does. With --arcade-start, the arcade's run, only with --sound-hashes, as kref's
+ *    does only with its sound options.
  *
  *    --dump writes the board's memories at the end of those frames into --dump-dir's folder as kref --dump does
  *    (FRAME_work_ram.bin, in the order of the addresses, and the palette, the tile RAM and the sprite RAM), to
@@ -38,6 +41,13 @@
  *
  *    --settings FILE reads the console's settings before it is attached; they are written back at the end of each
  *    frame the console marked them changed.
+ *
+ *    MULTIPLAYER's checks (console/lan.c), two to four of these on one computer: --actions drives its pages (--lan-name
+ *    gives NAME), --real-time runs 60 frames a second, as the network's rooms and waits count in frames, and
+ *    --lan-hashes writes each LAN game frame's state hash, "FRAME HASH" with the game's own frame numbers, the same on
+ *    every device. The run's frame numbers (--frames, --actions, --dump, --video-dump) go on across a LAN game's board
+ *    reset. In a LAN game the actions and the script's controls are this device's player's, whatever the player given,
+ *    and 'quit' leaves the game.
  */
 #include "game/assets.h"
 #include "game/game.h"
@@ -53,12 +63,19 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>    /* Sleep: --real-time */
+#else
+#include <time.h>
+#endif
 
 #define USAGE "Usage: ssriders_console_game_headless [--frames N] [--hashes FILE] [--sound-hashes FILE]" \
 	" [--script FILE] [--actions FILE] [--settings FILE] [--arcade-start] [--service] [--assets FOLDER]" \
 	" [--dump FRAME ... --dump-dir DIR] [--video-hashes FILE] [--wide off|16:9|20:9|16:10] [--wide-check]" \
-	" [--video-dump FRAME ... --video-dir DIR]\n"
+	" [--video-dump FRAME ... --video-dir DIR] [--lan-name NAME] [--lan-hashes FILE] [--real-time]\n"
 #define DUMPS_MAX 64
+#define HELD_MOST 3600    /* frames a LAN game may hold for the others before the run gives up: a minute */
 #define MAX_ACTIONS 4096
 
 /* the actions file's own, beside the menus' (console.h's ACTION_* are the menus') */
@@ -86,6 +103,51 @@ static uint8_t held[CONSOLE_PLAYERS];
 static uint8_t script_players[CONSOLE_PLAYERS];    /* the board's inputs as the script left them */
 static bool wide_check;    /* --wide-check: each frame, WIDE's sides against their map */
 static int wide_setting = -1;    /* --wide: WIDE_*, over the settings file's */
+static uint64_t frames_before;    /* the run's frames before a LAN game's board reset */
+static FILE *lan_hashes;          /* --lan-hashes */
+static bool lan_given;            /* a LAN frame's controls on the board: its hash after the frame */
+static bool real_time;            /* --real-time */
+
+/* The run's frame: the board's, with those before a LAN game's board reset */
+static uint64_t run_frame(void)
+{
+	return frames_before + ssriders_board.frame;
+}
+
+static uint64_t milliseconds(void)
+{
+#ifdef _WIN32
+	return GetTickCount64();
+#else
+	struct timespec now;
+
+	clock_gettime(CLOCK_MONOTONIC, &now);
+	return (uint64_t)now.tv_sec * 1000u + (uint64_t)now.tv_nsec / 1000000u;
+#endif
+}
+
+/* Each call waits for its sixtieth of a second (--real-time, and a LAN game's hold) */
+static void keep_pace(void)
+{
+	static uint64_t next_frame;    /* (in 60ths of a millisecond, the frames' own) */
+	const uint64_t now = milliseconds() * 60u;
+
+	next_frame += 1000u;
+	if (now > next_frame + 15000u)
+		next_frame = now;    /* (far behind: start over) */
+	if (next_frame > now)
+	{
+		const uint64_t wait = (next_frame - now) / 60u;
+
+#ifdef _WIN32
+		Sleep((DWORD)wait);
+#else
+		const struct timespec rest = { (time_t)(wait / 1000u), (long)(wait % 1000u) * 1000000L };
+
+		nanosleep(&rest, NULL);
+#endif
+	}
+}
 
 static struct
 {
@@ -155,7 +217,7 @@ static void console_inputs(void)
 		held[player] = (uint8_t)(~ssriders_board.players[player] & 0x3Fu);
 	for (size_t index = 0; index < action_count; index++)
 	{
-		if (actions[index].frame != ssriders_board.frame)
+		if (actions[index].frame != run_frame())
 			continue;
 		if (actions[index].action == ACTION_PAUSE)
 		{
@@ -221,7 +283,7 @@ static void pause_inputs(void)
 		ssriders_board.players[player] = 0xFF;
 	for (size_t index = 0; index < action_count; index++)
 	{
-		if (actions[index].frame != ssriders_board.frame)
+		if (actions[index].frame != run_frame())
 			continue;
 		if (actions[index].action == ACTION_BIT(ACTION_UP))
 		{
@@ -264,6 +326,43 @@ static void pause_inputs(void)
 		console_actions(menu_actions);
 }
 
+/* A LAN game's frame: this device's player's controls (the script's player 1 and this frame's actions) and START go to
+   the network, and every device's come back onto the board (console_lan_frame); till they have come, the game holds,
+   at its frames' pace */
+static void lan_inputs(void)
+{
+	static const uint8_t controls[ACTIONS] = {
+		SSRIDERS_UP, SSRIDERS_DOWN, SSRIDERS_LEFT, SSRIDERS_RIGHT, SSRIDERS_BUTTON1, SSRIDERS_BUTTON2, 0
+	};
+	uint8_t own = (uint8_t)(~ssriders_board.players[0] & 0x3Fu);
+	bool start = false;
+
+	for (size_t index = 0; index < action_count; index++)
+	{
+		if (actions[index].frame != run_frame())
+			continue;
+		if (actions[index].action == ACTION_QUIT)
+		{
+			console_lan_quit();
+			return;
+		}
+		if (actions[index].action == ACTION_BIT(ACTION_START))
+			start = true;
+		for (int action = 0; action < ACTIONS; action++)
+			if (actions[index].action == ACTION_BIT(action))
+				own |= controls[action];
+	}
+	for (int held_frames = 0; !console_lan_frame(own, start); held_frames++)
+	{
+		if (held_frames >= HELD_MOST)
+		{
+			fprintf(stderr, "The LAN game held for a minute at frame %" PRIu64 "\n", run_frame());
+			exit(1);
+		}
+		keep_pace();
+	}
+}
+
 /* The console's own picture over the frame the video drew */
 static void console_draw(void)
 {
@@ -297,7 +396,7 @@ static void dump_memories(void)
 		char path[1024];
 		FILE *file;
 
-		snprintf(path, sizeof(path), "%s/%" PRIu64 "_%s.bin", dump_dir, ssriders_board.frame, memories[index].name);
+		snprintf(path, sizeof(path), "%s/%" PRIu64 "_%s.bin", dump_dir, run_frame(), memories[index].name);
 		file = fopen(path, "wb");
 		if (!file)
 		{
@@ -354,7 +453,7 @@ static void write_bmp(void)
 		}
 		header[26] = 1;
 		header[28] = 24;
-		snprintf(path, sizeof(path), "%s/frame_%" PRIu64 ".bmp", video_dir, ssriders_board.frame);
+		snprintf(path, sizeof(path), "%s/frame_%" PRIu64 ".bmp", video_dir, run_frame());
 		file = fopen(path, "wb");
 		if (!file)
 		{
@@ -393,13 +492,25 @@ static void on_vblank_start(void)
 
 static void on_frame_done(void)
 {
+	/* (a LAN game's hash: the state after the frame run with the network's controls) */
+	if (lan_given && lan_hashes)
+	{
+		fprintf(lan_hashes, "%" PRIu32 " %016" PRIx64 "\n", console_lan_frame_number(), ssriders_state_hash());
+		fflush(lan_hashes);
+	}
+	lan_given = false;
 	/* the controls change when the VBLANK starts, then the frame's state is taken */
 	/* (the script's controls are kept apart from what the console put on the board over them) */
 	memcpy(ssriders_board.players, script_players, sizeof(script_players));
 	if (script)
-		ssriders_script_apply(script, ssriders_board.frame);
+		ssriders_script_apply(script, run_frame());
 	memcpy(script_players, ssriders_board.players, sizeof(script_players));
-	if (paused)
+	if (console_lan_playing())
+	{
+		lan_inputs();
+		lan_given = console_lan_playing();
+	}
+	else if (paused)
 		pause_inputs();
 	else
 		console_inputs();
@@ -409,44 +520,46 @@ static void on_frame_done(void)
 		char text[512];
 
 		if (console_wide_check(text, sizeof(text)))
-			printf("frame %" PRIu64 ": WIDE's sides not their map's: %s\n", ssriders_board.frame, text);
+			printf("frame %" PRIu64 ": WIDE's sides not their map's: %s\n", run_frame(), text);
 		if (console_wide_spawn_check(text, sizeof(text)))
-			printf("frame %" PRIu64 ": put in in WIDE's sides' sight: %s\n", ssriders_board.frame, text);
+			printf("frame %" PRIu64 ": put in in WIDE's sides' sight: %s\n", run_frame(), text);
 		if (console_wide_gone_check(text, sizeof(text)))
-			printf("frame %" PRIu64 ": gone in sight: %s\n", ssriders_board.frame, text);
+			printf("frame %" PRIu64 ": gone in sight: %s\n", run_frame(), text);
 	}
 	game_end_frame();
 	if (hashes)
-		fprintf(hashes, "%" PRIu64 " %016" PRIx64 "\n", ssriders_board.frame, ssriders_state_hash());
+		fprintf(hashes, "%" PRIu64 " %016" PRIx64 "\n", run_frame(), ssriders_state_hash());
 	if (sound_hashes)
-		fprintf(sound_hashes, "%" PRIu64 " %016" PRIx64 " %016" PRIx64 "\n", ssriders_board.frame,
+		fprintf(sound_hashes, "%" PRIu64 " %016" PRIx64 " %016" PRIx64 "\n", run_frame(),
 			ssriders_sound_samples_hash(), ssriders_sound_state_hash());
 	if (video_hashes || video_dump_count)
 	{
 		console_draw();
 		if (video_hashes)
-			fprintf(video_hashes, "%" PRIu64 " %016" PRIx64 "\n", ssriders_board.frame,
-				ssriders_video_hash(&frame_drawn));
+			fprintf(video_hashes, "%" PRIu64 " %016" PRIx64 "\n", run_frame(), ssriders_video_hash(&frame_drawn));
 	}
 	for (int index = 0; index < video_dump_count; index++)
-		if (video_dumps[index] == ssriders_board.frame)
+		if (video_dumps[index] == run_frame())
 		{
 			write_bmp();
 			break;
 		}
 	for (int index = 0; index < dump_count; index++)
-		if (dumps[index] == ssriders_board.frame)
+		if (dumps[index] == run_frame())
 		{
 			dump_memories();
 			break;
 		}
 	if (console_settings.changed)
 	{
-		console_settings_save();
+		if (!console_lan_playing())    /* (a LAN game's are the host's: none saved) */
+			console_settings_save();
 		console_settings.changed = false;
 	}
-	if (console_quit_requested() || ssriders_board.frame >= frames_wanted)
+	if (console_lan_reset_wanted() || console_quit_requested() || run_frame() >= frames_wanted)
 		program_stop();
+	else if (real_time)
+		keep_pace();
 }
 
 static FILE *open_output(const char *path)
@@ -464,8 +577,10 @@ static FILE *open_output(const char *path)
 int main(int argc, char **argv)
 {
 	const char *hashes_path = NULL, *sound_hashes_path = NULL, *script_path = NULL, *video_hashes_path = NULL;
+	const char *lan_hashes_path = NULL, *lan_name = NULL;
 	const char *assets = "assets", *problem;
 	bool frames_given = false, service = false;
+	bool menus = true;    /* (--arcade-start: none) */
 
 	for (int index = 1; index < argc; index++)
 	{
@@ -485,7 +600,10 @@ int main(int argc, char **argv)
 		else if (strcmp(argv[index], "--service") == 0)
 			service = true;
 		else if (strcmp(argv[index], "--arcade-start") == 0)
+		{
 			console_arcade_test();
+			menus = false;
+		}
 		else if (strcmp(argv[index], "--settings") == 0 && index + 1 < argc)
 			console_settings_open(argv[++index]);
 		else if (strcmp(argv[index], "--wide") == 0 && index + 1 < argc)
@@ -524,6 +642,12 @@ int main(int argc, char **argv)
 				video_dumps[video_dump_count++] = strtoull(argv[++index], NULL, 10);
 		else if (strcmp(argv[index], "--video-dir") == 0 && index + 1 < argc)
 			video_dir = argv[++index];
+		else if (strcmp(argv[index], "--lan-name") == 0 && index + 1 < argc)
+			lan_name = argv[++index];
+		else if (strcmp(argv[index], "--lan-hashes") == 0 && index + 1 < argc)
+			lan_hashes_path = argv[++index];
+		else if (strcmp(argv[index], "--real-time") == 0)
+			real_time = true;
 		else
 		{
 			fprintf(stderr, USAGE);
@@ -535,7 +659,7 @@ int main(int argc, char **argv)
 		fprintf(stderr, "The game's assets in %s cannot be read: %s\n", assets, problem);
 		return 1;
 	}
-	if ((problem = game_reset(service, sound_hashes_path != NULL)) != NULL)
+	if ((problem = game_reset(service, menus || sound_hashes_path != NULL)) != NULL)
 	{
 		fprintf(stderr, "The game does not start: %s\n", problem);
 		return 1;
@@ -552,6 +676,10 @@ int main(int argc, char **argv)
 	}
 	if (wide_setting >= 0)
 		console_settings.wide = wide_setting;
+	if (lan_name)
+		snprintf(console_settings.name, sizeof(console_settings.name), "%s", lan_name);
+	if (lan_hashes_path)
+		lan_hashes = open_output(lan_hashes_path);
 	if (script_path)
 	{
 		char error[256];
@@ -584,7 +712,24 @@ int main(int argc, char **argv)
 
 	program_frame_done = on_frame_done;
 	program_run();
+	while (console_lan_reset_wanted() && !console_quit_requested() && run_frame() < frames_wanted)
+	{
+		/* (MULTIPLAYER's game: the board reset, the console as at power-on with the host's settings, the program from
+		   its start, on every device alike) */
+		frames_before += ssriders_board.frame;
+		if ((problem = game_reset(false, menus || sound_hashes_path != NULL)) != NULL)
+		{
+			fprintf(stderr, "The game does not start: %s\n", problem);
+			return 1;
+		}
+		if (video_hashes || video_dump_count)
+			ssriders_video_reset();
+		console_lan_begin();
+		program_run();
+	}
 
+	if (lan_hashes)
+		fclose(lan_hashes);
 	if (hashes)
 		fclose(hashes);
 	if (sound_hashes)
@@ -599,7 +744,7 @@ int main(int argc, char **argv)
 		console_describe(text, sizeof(text));
 		printf("the console stands at: %s\n", text);
 	}
-	printf("frames:            %" PRIu64 "\n", program_frames());
+	printf("frames:            %" PRIu64 "\n", frames_before + program_frames());
 	printf("interrupts taken:  %u\n", (unsigned)program_interrupts());
 	printf("started again:     %u\n", (unsigned)program_restarts());
 	printf("sound commands:    %u\n", (unsigned)ssriders_board.sound_irqs);

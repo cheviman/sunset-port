@@ -48,7 +48,8 @@ Edition, 1.0.5) and its players' reports; for the shell under it, tmnt-port's.
 
 ### What this game could add (to weigh)
 
-12. **The high scores kept** between sessions (the EEPROM, `ssriders.nv`).
+12. **The high scores kept** between sessions: at the end (ports/PLAN.md). Until then as the arcade, which keeps
+    none.
 13. **BOSS RUSH**: the wanted men one after another, each stage crossed to its boss out of sight, the bounty screen
     as its card.
 14. **BONUS STAGES**: the game's bonus stage (its hits, 50 a perfect) in a row, for one to four players, with their

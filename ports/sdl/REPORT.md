@@ -1,6 +1,6 @@
 # The window port from tmnt-port: what was done
 
-`ports/sdl/` and the window's part of `CMakeLists.txt`. Nothing here was compiled or run (only `icon/make_icon.py`
+`ports/sdl/` and the window's part of `CMakeLists.txt`. Nothing here was compiled or run (only `make_icon.py`
 was). It does not link until the runtime's pack functions are there (see "What it needs from the runtime").
 
 ## Taken from tmnt-port as it was (prefixes renamed: `TMNT_` to `SSRIDERS_`)
@@ -31,10 +31,11 @@ From simpsons-port: `first_run.c`'s logic (rewritten with SDL 3 calls), `rom_set
   (`--game` names one), asking for a drop where there is none. A stale pack is made again.
 - **The first run** passes the sound, tiles, sprites, samples and EEPROM memories to the ROM set's load. The program's
   region has none: the game reads its data by pieces (`program_at`).
-- **The icon**: `icon/make_icon.py` makes the `.ico` from `local/icon_cormano.png` as CMake configures
-  (`SSRIDERS_PC_ICON` names another). Without Pillow in the Python CMake finds (on Sebas's PC the 3.14 with the GIL
-  has a broken Pillow), the 256x256 PNG goes into the `.ico` as it is: both paths were run. There is no committed
-  icon, so a build with no `local/` has none.
+- **The icon**: `tools/make_icon.py` (tmnt-port's) makes every platform's icons from Sebas's pictures into
+  `ports/` (`ports/sdl/icon/ssriders.ico` the Windows one). CMake takes `SSRIDERS_PC_ICON` (a player's own picture),
+  else that `.ico`, else one made of `local/icon_cormano.png` (`--ico`; without Pillow in the Python CMake finds, the
+  256x256 PNG goes into the `.ico` as it is). Where the pictures' icons are not committed, a build with no `local/`
+  has none.
 - **CMake**: `SSRIDERS_STATIC_SDL` (SDL 3.4.20 by hash, and MSVC's static runtime set before the first target),
   Release by default for single-configuration generators (it reaches every target; with Visual Studio keep
   `--config Release`), `ssriders_7z`, `ssriders_controller_db`, `font.bmp` and `SDL3.dll` beside the executable,

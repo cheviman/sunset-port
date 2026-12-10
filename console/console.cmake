@@ -39,6 +39,19 @@ else()
 	target_compile_options(ssriders_console_game PRIVATE -fno-strict-aliasing)
 endif()
 
+# MULTIPLAYER, the LAN game (console/PLAN.md 11, console/lan.c): arcade-lan, a repository of its own (lan/, or
+# ARCADE_LAN_DIR where it is), as simpsons-port's; without it the pages say NO NETWORK. iOS refuses broadcasts to an app
+# without Apple's multicast entitlement: the rooms there found by the library's SEEKs and sweeps
+set(ARCADE_LAN_DIR ${CMAKE_SOURCE_DIR}/lan CACHE PATH "arcade-lan's sources, for the console's LAN game")
+if(EXISTS ${ARCADE_LAN_DIR}/CMakeLists.txt)
+	if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+		set(ARCADE_LAN_NO_BROADCAST ON CACHE BOOL "" FORCE)
+	endif()
+	add_subdirectory(${ARCADE_LAN_DIR} ${CMAKE_BINARY_DIR}/arcade_lan)
+	target_link_libraries(ssriders_console_game PUBLIC arcade_lan)
+	target_compile_definitions(ssriders_console_game PUBLIC SSRIDERS_LAN)
+endif()
+
 # The pictures read beside the executable: the console's splash, and the window's font.bmp (its first run, before there
 # is a ROM set, ports/sdl; the console's own letters are the game's) and input_prompts.bmp (CONTROLS' keys and buttons)
 function(ssriders_console_files target)
@@ -49,13 +62,23 @@ function(ssriders_console_files target)
 		message(WARNING "No ports/sdl/font/font.bmp (the window port's): the first run of ${target} has no letters")
 	endif()
 	list(APPEND pictures ${CMAKE_SOURCE_DIR}/ports/sdl/prompts/input_prompts.bmp)
+	# (in a macOS .app they go into its Resources, where SDL_GetBasePath finds them: nothing but the program in its
+	# MacOS folder, which codesign would refuse)
+	get_target_property(bundle ${target} MACOSX_BUNDLE)
+	if(APPLE AND bundle)
+		set_source_files_properties(${pictures} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+		target_sources(${target} PRIVATE ${pictures})
+		return()
+	endif()
 	add_custom_command(TARGET ${target} POST_BUILD
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different ${pictures} $<TARGET_FILE_DIR:${target}>)
 endfunction()
 
-add_executable(ssriders_console_game_headless ports/headless/console_main.c)
-target_link_libraries(ssriders_console_game_headless PRIVATE ssriders_console_game)
-ssriders_console_files(ssriders_console_game_headless)
+if(NOT SSRIDERS_DEVICE)    # (a device: its games alone, ports/devices.cmake)
+	add_executable(ssriders_console_game_headless ports/headless/console_main.c)
+	target_link_libraries(ssriders_console_game_headless PRIVATE ssriders_console_game)
+	ssriders_console_files(ssriders_console_game_headless)
+endif()
 
 # The window: the arcade's own (ports/sdl, its SSRIDERS_CONSOLE parts) built on the console's game
 if(TARGET ssriders)
