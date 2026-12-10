@@ -1,9 +1,9 @@
 /**
  *    Name:        assets_graphics.c
  *    Description: the tiles, the sprites and the factory EEPROM loaded from the game's assets (game/assets.h)
- *    Version:     0.1.0
+ *    Version:     0.2.0
  *    Created:     08-12-2026
- *    Modified:    08-12-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -166,8 +166,9 @@ static void sprite_bytes(const png_image *image, uint32_t left, uint32_t top, ui
 	block_bytes(image, left + 8, top + 8, out + 96);
 }
 
-/* The sheets 'sub'/'sub'.txt lists ("NAME CODE ..."): each sheet's cells into the region, 'columns' a row */
-static int read_sheets(const char *folder, const char *sub, uint8_t *region, size_t region_size,
+/* The sheets 'sub'/'sub'.txt lists ("NAME CODE ..."): each sheet's cells into the region, 'columns' a row, their
+   bytes marked in 'given' (NULL: not) */
+static int read_sheets(const char *folder, const char *sub, uint8_t *region, uint8_t *given, size_t region_size,
 	const char *region_name, uint32_t size, uint32_t columns, uint32_t cell_bytes)
 {
 	char path[1024], *text, *cursor, *line;
@@ -210,6 +211,8 @@ static int read_sheets(const char *folder, const char *sub, uint8_t *region, siz
 				else
 					sprite_bytes(&image, left, top, bytes);
 				memcpy(region + code * cell_bytes, bytes, cell_bytes);
+				if (given)
+					memset(given + code * cell_bytes, 1, cell_bytes);
 			}
 			cell++;
 		}
@@ -219,13 +222,18 @@ static int read_sheets(const char *folder, const char *sub, uint8_t *region, siz
 	return ok;
 }
 
-const char *assets_graphics_load(const char *folder, uint8_t *tiles, uint8_t *sprites)
+const char *assets_graphics_load(const char *folder, uint8_t *tiles, uint8_t *sprites, uint8_t *tiles_given,
+	uint8_t *sprites_given)
 {
 	memset(tiles, 0, GAME_TILES_SIZE);
 	memset(sprites, 0, GAME_SPRITES_SIZE);
-	if (!read_sheets(folder, "tiles", tiles, GAME_TILES_SIZE, "tiles", 8, 32, 32))
+	if (tiles_given)
+		memset(tiles_given, 0, GAME_TILES_SIZE);
+	if (sprites_given)
+		memset(sprites_given, 0, GAME_SPRITES_SIZE);
+	if (!read_sheets(folder, "tiles", tiles, tiles_given, GAME_TILES_SIZE, "tiles", 8, 32, 32))
 		return g_problem;
-	if (!read_sheets(folder, "sprites", sprites, GAME_SPRITES_SIZE, "sprites", 16, 16, 128))
+	if (!read_sheets(folder, "sprites", sprites, sprites_given, GAME_SPRITES_SIZE, "sprites", 16, 16, 128))
 		return g_problem;
 	return NULL;
 }

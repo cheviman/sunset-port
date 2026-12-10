@@ -1,8 +1,8 @@
 # Name:        CMakeLists.txt
 # Description: build of the Sunset Riders runtime and its development tools
-# Version:     0.5.2
+# Version:     0.6.0
 # Created:     22-11-2026
-# Modified:    07-12-2026
+# Modified:    10-12-2026
 # Author:      Sebastian Toyos
 cmake_minimum_required(VERSION 3.20)
 project(ssriders C CXX)
@@ -71,17 +71,22 @@ endif()
 # its runtime (runtime/src/game_program.c: the frame, the interrupts, the TRAPs, the tables it reads by name), with
 # the sound board, on the assets alone (game/assets.h: assets.c the program's data, assets_graphics.c the tiles,
 # the sprites and the EEPROM, from PNG sheets (png.c), assets_sound.c the samples and the sound program's data,
-# music.c its music from MIDI files). ports/headless runs it with no screen, a script's controls and a hash a frame,
-# as kref writes them; its --assets-check reads the ROM set to compare the assets with it
+# music.c its music from MIDI files; assets_pack.c over the shared module, tools/core/runtime/assets, loads them whole
+# from the folder, from the pack or from the ROM set through assets_layout.c, and writes the pack).
+# ports/headless runs it with no screen, a script's controls and a hash a frame, as kref writes them; its
+# --assets-check reads the ROM set to compare the assets with it, and ssriders_assets_check compares the folder's
+# pack with the ROM set's
 set(SSRIDERS_DECOMPILED_DIR ${CMAKE_SOURCE_DIR}/src CACHE PATH "The game's C (tools/decompile.py)")
 file(GLOB SSRIDERS_DECOMPILED CONFIGURE_DEPENDS ${SSRIDERS_DECOMPILED_DIR}/*.c ${SSRIDERS_DECOMPILED_DIR}/*/*.c)
 list(FILTER SSRIDERS_DECOMPILED EXCLUDE REGEX "/sound/[^/]*\.c$")    # (the sound program's, tools/decompile_sound.py)
 if(SSRIDERS_DECOMPILED AND TARGET ssriders_sound)
+	include(${CMAKE_SOURCE_DIR}/tools/core/runtime/assets/assets.cmake)
 	add_library(ssriders_game STATIC runtime/src/game_program.c runtime/src/assets.c runtime/src/assets_graphics.c
 		runtime/src/assets_sound.c runtime/src/music.c runtime/src/png.c runtime/src/tasks.c runtime/src/game.c
-		${SSRIDERS_DECOMPILED})
+		runtime/src/assets_pack.c runtime/src/assets_layout.c ${SSRIDERS_DECOMPILED})
 	target_include_directories(ssriders_game PUBLIC runtime/include ${SSRIDERS_DECOMPILED_DIR} PRIVATE runtime/src)
-	target_link_libraries(ssriders_game PUBLIC ssriders_runtime ssriders_sound)
+	# (the ROM set's reader is the game's first run too: the assets straight from the set, through the layout)
+	target_link_libraries(ssriders_game PUBLIC ssriders_runtime ssriders_sound ssriders_rom_set arcade_assets)
 	if(MSVC)
 		target_compile_options(ssriders_game PRIVATE /bigobj /wd4244 /wd4146)
 	else()
@@ -90,6 +95,12 @@ if(SSRIDERS_DECOMPILED AND TARGET ssriders_sound)
 
 	add_executable(ssriders_game_headless ports/headless/main.c)
 	target_link_libraries(ssriders_game_headless PRIVATE ssriders_game ssriders_rom_set)
+
+	# The assets pack's check (ports/headless/assets_check.c): the folder's pack and the ROM set's the same, byte for
+	# byte; and the writer of runtime/src/assets_layout.c (--write-layout)
+	add_executable(ssriders_assets_check ports/headless/assets_check.c)
+	target_include_directories(ssriders_assets_check PRIVATE runtime/src)
+	target_link_libraries(ssriders_assets_check PRIVATE ssriders_game arcade_assets_tool)
 
 	# The game in a window (ports/sdl): SDL 3 from the system, or on Windows the development package unpacked in
 	# build/downloads/sdl3, its library beside the executable. It opens no ROM set
