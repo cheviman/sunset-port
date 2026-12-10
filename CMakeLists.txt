@@ -272,3 +272,6 @@ if(SSRIDERS_REFERENCE_TOOLS)
 	endif()
 	include(${CMAKE_SOURCE_DIR}/tools/core/konami/reference/reference.cmake)
 endif()
+
+# The console version (console/PLAN.md), built from the arcade's targets above
+include(${CMAKE_SOURCE_DIR}/console/console.cmake)

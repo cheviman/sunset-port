@@ -1,0 +1,6 @@
+# The game's functions the console build (Sunset Riders: Most Wanted Edition) puts its own in place of
+# (console/*.c): tools/decompile.py writes their definitions as CONSOLE_ORIGINAL(name), which is original_name
+# there and the game's own elsewhere.
+dispatch_attract_step     # the console's front end in the attract mode: its presentation, its menu over the title (console/console.c)
+dispatch_game_mode_scene  # QUIT GAME and RESTART end the game inside its own frame, as its bonus stage leaves for the attract
+draw_join_now_text        # no coins at home: PRESS and START in turn where a player's box says JOIN NOW
