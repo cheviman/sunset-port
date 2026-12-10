@@ -64,6 +64,8 @@
 #define TRAIN_STAGE             1u      /* stage 2: its layer B holds only the train, over the ground of layer A */
 #define TRAIN_LAYER             1
 #define TRAIN_GONE_VIEW         (-368)  /* its view once it has left, for the fight: 80 pixels right of the screen */
+#define HAWKEYE_STAGE           1u      /* stage 2 again: its boss fights by the board's edges (board_fight) */
+#define HAWKEYE_FROM            0x7100u /* layer A's progress well short of the fight's first spawn, 0x7480 */
 #define SCENE_CARD              2u      /* the game_scene a stage's end goes to, the next one's card in it */
 #define SCENE_OPENING           3u      /* the stage's opening, before SCENE_STAGE */
 #define OPENING_SCREEN_UP       4u      /* its scene_step from which the stage's screen is up */
@@ -620,9 +622,39 @@ static void apply_sides(void)
 	ssriders_video_set_fixed_band((right - left) / 2, SSRIDERS_VIDEO_HEIGHT);
 }
 
+/* ---- a fight by the board's edges ------------------------------------------------------------------------------- */
+
+static int g_edges_left, g_edges_right;     /* the game's edges past the board's, last frame */
+
+/* HAWKEYE HANK HATFIELD's fight, from well before it to his fall. With WIDE he was seen to stop calling his men and
+   never jump to the right-hand crate, and a fight is not to change with the picture */
+static bool board_fight(void)
+{
+	return game_scene == SCENE_STAGE && stage_number == HAWKEYE_STAGE && layer_a_progress >= HAWKEYE_FROM
+		&& !boss_defeated;
+}
+
+/* The game's edges after apply_sides has given it the picture's: in a board_fight the board's own instead, the
+   program's window boxes with them, panned there so that nobody is snapped in. The picture stays as wide */
+static void board_fight_edges(void)
+{
+	if (!board_fight())
+	{
+		g_edges_left = screen_more_left;
+		g_edges_right = screen_more_right;
+		return;
+	}
+	g_edges_left = pan_to(g_edges_left, 0);
+	g_edges_right = pan_to(g_edges_right, 0);
+	screen_more_left = g_edges_left;
+	screen_more_right = g_edges_right;
+	widen_boxes(g_edges_left, g_edges_right);
+}
+
 static void wide_off(void)
 {
 	g_side = g_left = g_right = g_hidden_left = g_hidden_right = 0;
+	g_edges_left = g_edges_right = 0;     /* (nothing to pan from when WIDE comes back) */
 	for (int layer = 0; layer < WIDE_LAYERS; layer++)
 		forget_ring(layer);
 	apply_sides();
@@ -663,6 +695,7 @@ void console_wide_frame(void)
 		fill_sides(layer);
 	}
 	apply_sides();
+	board_fight_edges();
 }
 
 /* The picture's columns past the board's at each side, the black ones among them */
@@ -736,8 +769,8 @@ uint32_t check_camera_x_bounds(uint32_t camera_record)
 		return kept;
 	/* (dropped at the board's edge: kept while that side shows any of it) */
 	if (past < 0)
-		return screen_more_left && past >= -(screen_more_left + SLOT_KEPT_FROM - SLOT_BOARD_X + SLOT_PIXELS);
-	return past < SLOT_KEPT_SPAN + screen_more_right;
+		return g_left && past >= -(g_left + SLOT_KEPT_FROM - SLOT_BOARD_X + SLOT_PIXELS);
+	return past < SLOT_KEPT_SPAN + g_right;
 }
 
 /* The x a block is written with: its own, but where the sides show it and the program would write nothing (an x from
@@ -749,7 +782,7 @@ static uint16_t slot_written_x(uint8_t layer, uint16_t x)
 	const int layer_x = (int)mem_read16(SCROLL_LAYER_ENTRY(entry)->x_position_place);
 	/* its first pixel on the screen: the ring's block starts at or left of its x */
 	const int at = (int16_t)x - SLOT_BOARD_X - ((x + layer_x - 0x160) & (SLOT_PIXELS - 1));
-	const int from = -screen_more_left, to = SSRIDERS_VIDEO_WIDTH + screen_more_right;
+	const int from = -g_left, to = SSRIDERS_VIDEO_WIDTH + g_right;
 
 	if (at + SLOT_PIXELS > 0 && at < SSRIDERS_VIDEO_WIDTH)
 		return x;       /* (on the board's screen) */
@@ -803,10 +836,10 @@ static void place_ahead(uint8_t layer, uint32_t *p_colour_a, uint32_t *p_colour_
 		uint32_t cursor = entry + 2u, x = 0, y = 0, no_free_slot = 0;
 		int side;
 
-		if (position == 0xFFFFu || ahead <= 0 || !(screen_more_left || screen_more_right))
+		if (position == 0xFFFFu || ahead <= 0 || !(g_left || g_right))
 			return;
 		side = entry_side(entry);
-		if (!side || ahead > (side > 0 ? screen_more_right : screen_more_left))
+		if (!side || ahead > (side > 0 ? g_right : g_left))
 			return;
 		/* (no scroll past its place to correct for: x and y as the list has them) */
 		decode_sprite_pair_entry(0, &x, &y, &cursor, &no_free_slot);
