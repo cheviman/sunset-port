@@ -537,6 +537,12 @@ goes in one of those, and the C is written again. What it takes depends on what 
   function or table), **a `result` line, a `register` line with a seed, or a setting of the profile** (an option
   below): the analysis or the flow entry is made again, 35 minutes. The key says so by itself; nothing is deleted
   by hand.
+- **A side of the screen** (`constant` and `window` lines, in symbols.txt's section of the screen's edges): the
+  places where the code puts an object in, takes it away, stops it, keeps it in or turns it back at a side are written
+  by the edge and how far past it they are (`PAST_RIGHT(0x10)`, `X_BETWEEN(x, PAST_LEFT(0x70), PAST_LEFT(0))`, in
+  `runtime/include/game/support.h`). On the board they are the original's numbers; a build with `SSRIDERS_CONSOLE`
+  adds the extra width at each side, `screen_more_left` and `screen_more_right`, which the port defines and sets
+  every frame, and the edges move with it.
 - **A routine that works on memory by its address**: a line in `MEMORY_ROUTINES` with its reason. It changes only how
   `py tools/noise_report.py` counts, not the C, so nothing is regenerated.
 - **An option of the core**: the profile's switches (`COPY_BACK_DIRECT`, `CARRIED_JOINS_IN_PLACE`,
