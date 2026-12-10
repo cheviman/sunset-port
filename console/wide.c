@@ -1,0 +1,586 @@
+/**
+ *    Name:        wide.c
+ *    Description: the console version's WIDE (OPTIONS > VIDEO): the picture wider than the board's 288 columns, the
+ *                 stage's map past them, the sprites there and the game's screen edges moved out with them
+ *    Version:     0.1.0
+ *    Created:     10-12-2026
+ *    Modified:    10-12-2026
+ *    Author:      Sebastian Toyos
+ *
+ *    license:BSD-3-Clause
+ *    The video draws the extra columns (ssriders_video_set_wide: layers A and B and the sprites; the fixed layer,
+ *    the scores and the texts, stays 288 wide, in the middle). A layer's tile map is a ring of 512 pixels that the
+ *    game fills as it scrolls, a few columns ahead of the screen: WIDE writes the ring's columns outside the board's
+ *    window from the stage's own map (its grid of blocks and the blocks' tiles, as the game reads them), before each
+ *    frame. The game takes its objects away, keeps them in and puts them in where the wider screen ends
+ *    (screen_more_left and screen_more_right, game/support.h's PAST_LEFT and PAST_RIGHT; and the screen window boxes
+ *    of its data, widened here while WIDE shows more).
+ *
+ *    WIDE shows more only in a game's play, where the screen is the stage's map: never in the attract mode (its demos
+ *    replay recorded controls, which moved edges would put out of step), a screen of its own (a stage's poster, a
+ *    bounty card) or a flipped screen. The picture is as wide as WIDE says all the play. A side goes no further than
+ *    the map does: at a map's end the picture takes the columns on the other side, panning there (the left one up to
+ *    WIDE_MOST_LEFT), and what neither side has (a map narrower than the picture) is black, half at each side.
+ */
+#include "console_internal.h"
+
+#include "game/assets.h"
+#include "ssriders/video.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#define WIDE_PAN                4       /* the columns a side moves in a frame as the picture pans */
+/* The most the left side takes, as the picture moves to it at a map's end: an object's x is 0 112 columns left of the
+   board's window, and the program's tests of x below 0 (their sign, no edge to move) stay out of sight */
+#define WIDE_MOST_LEFT          112
+#define BOARD_MAP_X             336     /* a layer's x less this: the map's pixel at the board's column 0 */
+#define RING_TILES_X            64      /* a tile map's columns and rows of 8 x 8 tiles */
+#define RING_TILES_Y            32
+#define RING_FIRST_COLUMN       12      /* the ring's column of the map's column 0 */
+#define RING_FIRST_ROW          2       /* its row of the map's row 0 */
+#define STRIP_BACK              384     /* the game draws its strips at x, scrolling on, and x less this, back */
+#define WIDE_MOST_MOVE          16      /* the pixels a layer scrolls in a frame, at the most: further is another view */
+#define MAP_PLACE               0x800   /* a tile map's cells in the K052109's RAM */
+#define CODE_PLACE              0x2000  /* and its codes there, past its colours */
+#define FLIP_REGISTER           0x1E80
+#define CANYON_STAGE            5u      /* (layer B's blank tile is another there, as write_blank_tile_entry) */
+#define NO_COLUMN               (-0x10000)
+#define OBJECTS                 128
+#define PLAYER_OBJECTS_FIRST    57      /* 181C80-18287F: the players' objects, their shots among them */
+#define PLAYER_OBJECTS_END      81
+#define WIDE_LAYERS             2
+
+/* The columns each side takes, with square pixels: 398 x 224 is 16:9, 498 20:9 and 358 16:10 */
+static const int k_sides[WIDE_KINDS] = { 0, 55, 105, 35 };
+
+/* The screen window boxes of the program's data (struct window_box: x_min, x_max, y_min, y_max), each as wide as the
+   board's screen or a margin past it. 'left_only' for the box of the screen's left part, whose right edge is no edge
+   of the screen */
+static const struct
+{
+	uint32_t address;
+	bool left_only;
+} k_boxes[] =
+{
+	{ entity_group_bounds_box_ADDRESS, false },
+	{ box_01448e_ADDRESS, false },
+	{ moving_scenery_bounds_box_ADDRESS, false },
+	{ box_01449e_ADDRESS, false },
+	{ box_0144a6_ADDRESS, false },
+	{ box_0144ae_ADDRESS, false },
+	{ box_0144b6_ADDRESS, false },
+	{ box_0144be_ADDRESS, false },
+	{ box_0144c6_ADDRESS, false },
+	{ box_0144ce_ADDRESS, false },
+	{ box_04720e_ADDRESS, false },
+	{ enemy_window_box_ADDRESS, false },
+	{ box_04721e_ADDRESS, true },
+};
+#define BOXES   ((int)(sizeof(k_boxes) / sizeof(k_boxes[0])))
+
+/* The decompilation's screen edges moved (runtime/include/game/support.h: the places where the game takes an object
+   away, stops it or keeps it in past a side): the sides now, as the game's next frame sees them */
+int screen_more_left, screen_more_right;
+
+/* A layer's map as the game has it now */
+typedef struct
+{
+	uint32_t grid;          /* its grid of blocks, from the first entry */
+	uint32_t grid_end;      /* past its last */
+	uint32_t blocks;        /* the blocks' tiles: 32 bytes a block, 4 rows of 4 tiles, colour and code */
+	int position, height;   /* the layer's x and y */
+	int rows;               /* the map's height, in 256 pixels */
+	int pixels;             /* its width */
+	int tile_map;           /* the K052109's: 1 A, 2 B */
+	bool words, looping, drawn;
+} wide_map;
+
+static int g_side;                                          /* WIDE's columns a side now, 0 without WIDE */
+static int g_left, g_right;                                 /* the map's columns each side shows */
+static int g_hidden_left, g_hidden_right;                   /* the picture's black ones, past those */
+static bool g_menus;                                        /* this frame is a menu's (console_wide_menus) */
+static int g_ring_column[WIDE_LAYERS][RING_TILES_X];        /* the map's column each of the ring's holds */
+static int g_ring_top[WIDE_LAYERS], g_ring_height[WIDE_LAYERS], g_ring_dirty[WIDE_LAYERS];
+static int g_ring_view[WIDE_LAYERS];                        /* the map's pixel at the board's column 0, last frame */
+static uint8_t g_box_original[sizeof(k_boxes) / sizeof(k_boxes[0])][4];    /* x_min and x_max as the program has them */
+static int g_boxes_left, g_boxes_right;                     /* what the boxes are widened by */
+static bool g_boxes_taken;
+
+static int floor_divide(int value, int by)
+{
+	return value >= 0 ? value / by : -((by - 1 - value) / by);
+}
+
+static int least(int a, int b)
+{
+	return a < b ? a : b;
+}
+
+static wide_map read_map(int layer)
+{
+	const unsigned control = layer ? (unsigned)layer_control_flags >> 4 : (unsigned)layer_control_flags;
+	wide_map map;
+
+	map.tile_map = 1 + layer;
+	map.words = (control & 2u) != 0u;
+	map.looping = (control & 4u) != 0u;
+	map.drawn = (control & 8u) == 0u;
+	if (layer == 0)
+	{
+		map.grid = stage_record_spare_three;
+		map.grid_end = layer_a_block_table;
+		map.blocks = layer_a_map_data;
+		map.position = (int16_t)(layer_a_x >> 16);
+		map.height = (int16_t)(layer_a_y >> 16);
+		map.rows = layer_a_map_rows;
+		map.pixels = layer_a_tile_setting;
+	}
+	else
+	{
+		map.grid = stage_record_spare_four;
+		map.grid_end = layer_b_block_table;
+		map.blocks = layer_b_map_data;
+		map.position = (int16_t)(layer_b_x >> 16);
+		map.height = (int16_t)(layer_b_y >> 16);
+		map.rows = layer_b_map_rows >> 8;
+		map.pixels = layer_b_tile_setting;
+	}
+	return map;
+}
+
+/* The map's row of tiles one above the screen's first (its row 0 the map's top) */
+static int map_top(const wide_map *map)
+{
+	return floor_divide(map->rows * 256 - map->height - 8, 8) - 1;
+}
+
+/* What the map's cell ('column', 'row', in 8 x 8 tiles) holds: past the map, the game's blank tile */
+static void map_cell(const wide_map *map, int column, int row, uint8_t *colour, uint8_t *code)
+{
+	int block_x = floor_divide(column, 4);
+	const int block_y = floor_divide(row, 4);
+
+	if (map->looping)
+		block_x &= 15;
+	if (block_x >= 0 && block_y >= 0 && block_y < map->rows * 8)
+	{
+		const uint32_t entry = (uint32_t)(block_y * 8 + (block_x & 7) + (block_x >> 3) * map->rows * 64);
+		const uint32_t place = map->grid + entry * (map->words ? 2u : 1u);
+
+		if (place < map->grid_end)
+		{
+			const uint32_t block = map->words ? mem_read16(place) & 0x1FFu : mem_read8(place);
+			const uint32_t tile = map->blocks + block * 32u + (uint32_t)(row & 3) * 8u + (uint32_t)(column & 3) * 2u;
+
+			*colour = (uint8_t)mem_read8(tile);
+			*code = (uint8_t)mem_read8(tile + 1u);
+			return;
+		}
+	}
+	*colour = map->tile_map == 2 && stage_number == CANYON_STAGE ? 0x05 : 0x00;
+	*code = map->tile_map == 2 && stage_number == CANYON_STAGE ? 0x61 : 0x10;
+}
+
+/* The place in the K052109's RAM of the ring's cell that shows the map's ('column', 'row') */
+static int ring_place(const wide_map *map, int column, int row)
+{
+	return map->tile_map * MAP_PLACE + ((row + RING_FIRST_ROW) & (RING_TILES_Y - 1)) * RING_TILES_X
+		+ ((column + RING_FIRST_COLUMN) & (RING_TILES_X - 1));
+}
+
+static bool ring_shows(const wide_map *map, int column, int row)
+{
+	const int place = ring_place(map, column, row);
+	uint8_t colour, code;
+
+	map_cell(map, column, row, &colour, &code);
+	return ssriders_board.tile_ram[place] == colour && ssriders_board.tile_ram[CODE_PLACE + place] == code;
+}
+
+/* Whether the board's own columns show the map, most of them (a poster or a card there is a screen of its own; an
+   animation or a thing broken changes a few tiles). 'differ' and 'cells', when asked for, say how many do not */
+static bool shows_map(const wide_map *map, int *differ, int *cells)
+{
+	const int view = map->position - BOARD_MAP_X;
+	const int first = floor_divide(view + 7, 8) + 1, last = floor_divide(view + SSRIDERS_VIDEO_WIDTH, 8) - 2;
+	const int top = map_top(map) + 2;
+	int different = 0, count = 0;
+
+	if (map->drawn)
+		for (int row = top; row < top + 28; row += 4)
+			for (int column = first; column <= last; column++, count++)
+				different += !ring_shows(map, column, row);
+	if (differ)
+		*differ = different;
+	if (cells)
+		*cells = count;
+	return different * 2 <= count;
+}
+
+/* Whether WIDE is asked for and the game is in a play, whatever its screen shows */
+static bool in_play(void)
+{
+	return console_settings.wide > WIDE_OFF && console_settings.wide < WIDE_KINDS && game_mode == GAME_MODE_PLAY
+		&& game_scene >= SCENE_STAGE && !screen_building && !(ssriders_board.tile_ram[FLIP_REGISTER] & 0x01);
+}
+
+/* WIDE's columns a side now, 0 out of a play on the stage's map, and the columns of the map each side is to show:
+   those, no further than the maps go, what one side cannot take going to the other */
+static int sides_target(int *left, int *right)
+{
+	int side, room_left = WIDE_MOST_LEFT, room_right = SSRIDERS_VIDEO_MAX_MORE;
+
+	*left = *right = 0;
+	if (!in_play())
+		return 0;
+	for (int layer = 0; layer < WIDE_LAYERS; layer++)
+	{
+		const wide_map map = read_map(layer);
+		const int view = map.position - BOARD_MAP_X;
+
+		if (!shows_map(&map, NULL, NULL))
+			return 0;
+		if (!map.drawn || map.looping || !map.pixels)
+			continue;    /* (a map the game loops, or does not draw, has no ends) */
+		room_left = least(room_left, view < 0 ? 0 : view);
+		room_right = least(room_right, map.pixels - view - SSRIDERS_VIDEO_WIDTH < 0 ? 0
+			: map.pixels - view - SSRIDERS_VIDEO_WIDTH);
+	}
+	side = k_sides[console_settings.wide];
+	*left = least(side, room_left);
+	*right = least(side, room_right);
+	*right += least(2 * side - *left - *right, room_right - *right);
+	*left += least(2 * side - *left - *right, room_left - *left);
+	return side;
+}
+
+static int pan_to(int now, int target)
+{
+	return now + (target > now ? least(WIDE_PAN, target - now) : -least(WIDE_PAN, now - target));
+}
+
+/* The sides this frame: at once as WIDE comes, goes or changes, panning while the maps' room changes in a play */
+static void move_sides(void)
+{
+	int left, right, unmapped;
+	const int side = sides_target(&left, &right);
+
+	if (side != g_side)
+	{
+		g_left = left;
+		g_right = right;
+	}
+	else
+	{
+		g_left = pan_to(g_left, left);
+		g_right = pan_to(g_right, right);
+	}
+	g_side = side;
+	unmapped = 2 * side > g_left + g_right ? 2 * side - g_left - g_right : 0;
+	g_hidden_left = unmapped / 2;
+	g_hidden_right = unmapped - unmapped / 2;
+}
+
+static void forget_ring(int layer)
+{
+	for (int column = 0; column < RING_TILES_X; column++)
+		g_ring_column[layer][column] = NO_COLUMN;
+}
+
+/* Whether a strip of the game's may have put another column of the map where the ring has 'column': its strips are
+   4 columns from x / 32 on, and from (x - 384) / 32 back, and columns 64 apart share the ring's */
+static bool strip_over(int position, int column)
+{
+	const int strips[2] = { floor_divide(position, 32) * 4, floor_divide(position - STRIP_BACK, 32) * 4 };
+
+	for (int strip = 0; strip < 2; strip++)
+		if (((column - strips[strip]) & (RING_TILES_X - 1)) < 4 && (column < strips[strip] || column >= strips[strip] + 4))
+			return true;
+	return false;
+}
+
+/* The ring's columns outside the board's window, from the map: those not written yet (the others keep what the game
+   changes in them: an animation, a thing broken) */
+static void fill_sides(int layer)
+{
+	const wide_map map = read_map(layer);
+	const int view = map.position - BOARD_MAP_X;
+	/* (the next frame is drawn with the scroll the game leaves in this one: the columns it comes to are written too,
+	   as far on as it moved in the last one, within the ring's 64) */
+	const int moved = view - g_ring_view[layer] > WIDE_MOST_MOVE || g_ring_view[layer] - view > WIDE_MOST_MOVE ? 0
+		: view - g_ring_view[layer];
+	int first = floor_divide(view - g_left - g_hidden_left + least(moved, 0), 8);
+	int last = floor_divide(view + SSRIDERS_VIDEO_WIDTH + g_right + g_hidden_right - 1 + (moved > 0 ? moved : 0), 8);
+	const int top = map_top(&map);
+
+	g_ring_view[layer] = view;
+	if (!map.drawn)
+		return;
+	if (last - first >= RING_TILES_X)
+	{
+		if (moved > 0)
+			first = last - RING_TILES_X + 1;
+		else
+			last = first + RING_TILES_X - 1;
+	}
+	/* (a map that scrolls up or down has its rows written anew, a whole ring of 64 columns at a time, by the game:
+	   the sides' are written again while it does) */
+	if (map.height != g_ring_height[layer] || top != g_ring_top[layer])
+		g_ring_dirty[layer] = 3;
+	g_ring_height[layer] = map.height;
+	g_ring_top[layer] = top;
+	if (g_ring_dirty[layer])
+	{
+		g_ring_dirty[layer]--;
+		forget_ring(layer);
+	}
+	for (int column = first; column <= last; column++)
+	{
+		const int slot = (column + RING_FIRST_COLUMN) & (RING_TILES_X - 1);
+
+		if (column * 8 + 8 > view && column * 8 < view + SSRIDERS_VIDEO_WIDTH)
+		{
+			g_ring_column[layer][slot] = column;    /* (the board's: the game's own) */
+			continue;
+		}
+		if (g_ring_column[layer][slot] == column && !strip_over(map.position, column))
+			continue;
+		for (int row = top; row < top + RING_TILES_Y; row++)
+		{
+			const int place = ring_place(&map, column, row);
+			uint8_t colour, code;
+
+			map_cell(&map, column, row, &colour, &code);
+			ssriders_board.tile_ram[place] = colour;
+			ssriders_board.tile_ram[CODE_PLACE + place] = code;
+		}
+		g_ring_column[layer][slot] = column;
+	}
+}
+
+/* A word of the program's data, big endian, where the assets keep it */
+static void put_word(uint32_t address, int value)
+{
+	uint8_t *high = (uint8_t *)assets_data_at(address), *low = (uint8_t *)assets_data_at(address + 1u);
+
+	if (high && low)
+	{
+		*high = (uint8_t)(value >> 8);
+		*low = (uint8_t)value;
+	}
+}
+
+/* The screen window boxes as wide as the picture: the program's own with no sides */
+static void widen_boxes(int left, int right)
+{
+	if (left == g_boxes_left && right == g_boxes_right)
+		return;
+	for (int box = 0; box < BOXES; box++)
+	{
+		const uint32_t address = k_boxes[box].address;
+		int x_min, x_max, wider;
+
+		if (!g_boxes_taken)
+			for (int byte = 0; byte < 4; byte++)
+			{
+				const uint8_t *data = assets_data_at(address + (uint32_t)byte);
+
+				g_box_original[box][byte] = data ? *data : 0;
+			}
+		x_min = (int16_t)(g_box_original[box][0] << 8 | g_box_original[box][1]);
+		x_max = (int16_t)(g_box_original[box][2] << 8 | g_box_original[box][3]);
+		/* (an edge the program has at 0 or more stays so: some are compared with no sign) */
+		wider = x_min - left;
+		put_word(address, x_min >= 0 && wider < 0 ? 0 : wider);
+		put_word(address + 2u, k_boxes[box].left_only ? x_max : x_max + right);
+	}
+	g_boxes_taken = true;
+	g_boxes_left = left;
+	g_boxes_right = right;
+}
+
+/* The sides onto the video and the game */
+static void apply_sides(void)
+{
+	const int left = g_left + g_hidden_left, right = g_right + g_hidden_right;
+
+	/* the game's edges where the picture shows the map to */
+	screen_more_left = g_left;
+	screen_more_right = g_right;
+	widen_boxes(g_left, g_right);
+	ssriders_video_set_wide(left, right);
+	/* the scores and the texts in the picture's middle: the whole fixed layer moved there */
+	ssriders_video_set_fixed_band((right - left) / 2, SSRIDERS_VIDEO_HEIGHT);
+}
+
+static void wide_off(void)
+{
+	g_side = g_left = g_right = g_hidden_left = g_hidden_right = 0;
+	for (int layer = 0; layer < WIDE_LAYERS; layer++)
+		forget_ring(layer);
+	apply_sides();
+}
+
+void console_wide_frame(void)
+{
+	const bool menus = g_menus;
+
+	g_menus = false;
+	if (!menus)
+		move_sides();
+	if (menus || !g_side)
+	{
+		wide_off();
+		return;
+	}
+	for (int layer = 0; layer < WIDE_LAYERS; layer++)
+		fill_sides(layer);
+	apply_sides();
+}
+
+/* The picture's columns past the board's at each side, the black ones among them */
+void console_wide_sides(int *left, int *right)
+{
+	*left = g_left + g_hidden_left;
+	*right = g_right + g_hidden_right;
+}
+
+/* The picture's columns no map reaches, at its ends: the console paints them black over the frame */
+int console_wide_hidden_left(void)
+{
+	return g_hidden_left;
+}
+
+int console_wide_hidden_right(void)
+{
+	return g_hidden_right;
+}
+
+/* The menus and the presentation are the board's 288 columns: said at each of their frames, before the port's call
+   to console_wide_frame */
+void console_wide_menus(void)
+{
+	g_menus = true;
+	wide_off();
+}
+
+void wide_power_on(void)
+{
+	memset(g_ring_top, 0, sizeof(g_ring_top));
+	memset(g_ring_height, 0, sizeof(g_ring_height));
+	memset(g_ring_dirty, 0, sizeof(g_ring_dirty));
+	memset(g_ring_view, 0, sizeof(g_ring_view));
+	wide_off();
+}
+
+/* ---- checks (ssriders_console_game_headless --wide-check) ---- */
+
+/* The columns of WIDE's sides whose tiles on the screen are not their map's (an animation's tiles count too). In a
+   play where WIDE shows no more because the board's screen is not the stage's map, 1 */
+int console_wide_check(char *text, size_t size)
+{
+	int columns[WIDE_LAYERS] = { 0, 0 };
+
+	if (size)
+		text[0] = '\0';
+	if (!g_side)
+	{
+		for (int layer = 0; layer < WIDE_LAYERS && in_play() && game_scene == SCENE_STAGE; layer++)
+		{
+			const wide_map map = read_map(layer);
+			int differ, cells;
+
+			if (!shows_map(&map, &differ, &cells))
+			{
+				snprintf(text, size, "WIDE off in stage %d's play: %d of %d tiles of layer %c on the screen are not its map's",
+					stage_number + 1, differ, cells, 'A' + layer);
+				return 1;
+			}
+		}
+		return 0;
+	}
+	for (int layer = 0; layer < WIDE_LAYERS; layer++)
+	{
+		const wide_map map = read_map(layer);
+		const int view = map.position - BOARD_MAP_X;
+		const int first = floor_divide(view - g_left, 8), last = floor_divide(view + SSRIDERS_VIDEO_WIDTH + g_right - 1, 8);
+		const int top = map_top(&map) + 1;
+
+		for (int column = first; column <= last && map.drawn; column++)
+		{
+			if (column * 8 + 8 > view && column * 8 < view + SSRIDERS_VIDEO_WIDTH)
+				continue;
+			for (int row = top; row < top + 29; row++)
+				if (!ring_shows(&map, column, row))
+				{
+					columns[layer]++;
+					break;
+				}
+		}
+	}
+	if (columns[0] + columns[1])
+		snprintf(text, size, "WIDE %d+%d: columns of the sides that are not the map's: %d of layer A, %d of B", g_left,
+			g_right, columns[0], columns[1]);
+	return columns[0] + columns[1];
+}
+
+/* The objects but the players' that are in use now and were not, or were and are not now ('appeared' false), with
+   their x in WIDE's sides. A shot or a burst born or ending there counts too: the text says which to look at */
+static int count_in_sides(int16_t *seen, bool appeared, const char *what, char *text, size_t size)
+{
+	int count = 0;
+	size_t length = 0;
+
+	if (size)
+		text[0] = '\0';
+	for (int index = 0; index < OBJECTS; index++)
+	{
+		const struct object *object = OBJECT(OBJECT_ADDRESS((uint32_t)index));
+		const bool in_use = (object->flags & 1u) != 0u;
+		const bool was_in_use = seen[index] != INT16_MIN;
+		const int position = appeared ? (int16_t)object->x : seen[index];
+		const bool changed = appeared ? in_use && !was_in_use : !in_use && was_in_use;
+
+		seen[index] = in_use ? (int16_t)object->x : INT16_MIN;
+		if (!changed || (index >= PLAYER_OBJECTS_FIRST && index < PLAYER_OBJECTS_END))
+			continue;
+		if ((position < SCREEN_LEFT && position >= SCREEN_LEFT - g_left)
+			|| (position >= SCREEN_RIGHT && position < SCREEN_RIGHT + g_right))
+		{
+			if (length < size)
+				length += (size_t)snprintf(text + length, size - length, "%s object %d %s at x %04X; ", count ? "" : "WIDE:",
+					index, what, (unsigned)position & 0xFFFFu);
+			count++;
+		}
+	}
+	return count;
+}
+
+int console_wide_spawn_check(char *text, size_t size)
+{
+	static int16_t seen[OBJECTS];
+	static bool started;
+
+	if (!started)
+	{
+		for (int index = 0; index < OBJECTS; index++)
+			seen[index] = INT16_MIN;
+		started = true;
+	}
+	return count_in_sides(seen, true, "put in sight", text, size);
+}
+
+int console_wide_gone_check(char *text, size_t size)
+{
+	static int16_t seen[OBJECTS];
+	static bool started;
+
+	if (!started)
+	{
+		for (int index = 0; index < OBJECTS; index++)
+			seen[index] = INT16_MIN;
+		started = true;
+	}
+	return count_in_sides(seen, false, "gone in sight", text, size);
+}

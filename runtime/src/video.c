@@ -5,10 +5,14 @@
  *                 from the board's memories as the board shows them
  *    Version:     0.1.0
  *    Created:     07-12-2026
- *    Modified:    07-12-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
+ *    A port's WIDE (ssriders_video_set_wide; the arcade has none) draws more columns at the sides of the board's: layers
+ *    A and B and the sprites there too, the fixed layer in the board's 288 alone (set_fixed_band moves it). With none
+ *    the picture is the board's, pixel for pixel, and the wider one is not kept.
+ *
  *    Behavior follows MAME 0.289 pixel for pixel: konami/tmnt2.cpp's ssriders screen update and callbacks (Nicola
  *    Salmoria: tmnt2_base_state's tile callback, lgtnfght's sprite callback and screen update, ssriders' shadow mode
  *    and dimming), the K052109's, the K053244/K053245's and the K053251's (konami/k052109.cpp,
@@ -47,12 +51,16 @@
 #include <stdbool.h>
 #include <string.h>
 
-#define BITMAP_WIDTH    384
+/* the bitmap's columns left of the raw frame's column 0 and right of its 384, for WIDE's sides */
+#define BITMAP_LEFT     SSRIDERS_VIDEO_MAX_MORE
+#define BITMAP_WIDTH    (BITMAP_LEFT + 384 + SSRIDERS_VIDEO_MAX_MORE)
 #define BITMAP_HEIGHT   264
 #define CLIP_LEFT       16
 #define CLIP_RIGHT      (CLIP_LEFT + SSRIDERS_VIDEO_WIDTH - 1)
 #define CLIP_TOP        SSRIDERS_VBLANK_END
 #define CLIP_BOTTOM     (CLIP_TOP + SSRIDERS_VIDEO_HEIGHT - 1)
+/* where the bitmap keeps the raw frame's pixel (x, y), x from -BITMAP_LEFT */
+#define AT(x, y)        ((y) * BITMAP_WIDTH + BITMAP_LEFT + (x))
 #define MAP_WIDTH       512
 #define MAP_HEIGHT      256
 #define MAP_TILES       (64 * 32)
@@ -111,7 +119,15 @@ typedef struct
 	int left, right, top, bottom;
 } clip_rect;
 
-static const clip_rect k_visible = { CLIP_LEFT, CLIP_RIGHT, CLIP_TOP, CLIP_BOTTOM };
+/* the screen, and WIDE's sides of it */
+static clip_rect g_visible = { CLIP_LEFT, CLIP_RIGHT, CLIP_TOP, CLIP_BOTTOM };
+
+/* WIDE: the columns of the frame being drawn at each side and the band of the fixed layer, as the next frame will
+   have them (g_next_), and the wider picture, which its width and left side go with */
+static int g_left, g_right, g_next_left, g_next_right;
+static int g_band_dx, g_band_rows, g_next_band_dx, g_next_band_rows;
+static uint32_t g_wide[SSRIDERS_VIDEO_MAX_WIDTH * SSRIDERS_VIDEO_HEIGHT];
+static int g_wide_width = SSRIDERS_VIDEO_WIDTH, g_wide_left;
 
 /* the K052109: its RAM as the chip has it (the board's, at the last VBLANK edge) and the registers it keeps */
 static uint8_t g_tile_ram[SSRIDERS_TILE_RAM_SIZE];
@@ -239,6 +255,11 @@ void ssriders_video_reset(void)
 	g_shade = COLOURS;
 	memset(g_palette_raw, 0, sizeof(g_palette_raw));
 	g_made = false;
+	g_left = g_right = g_next_left = g_next_right = 0;
+	g_band_dx = g_band_rows = g_next_band_dx = g_next_band_rows = 0;
+	g_visible = (clip_rect){ CLIP_LEFT, CLIP_RIGHT, CLIP_TOP, CLIP_BOTTOM };
+	g_wide_width = SSRIDERS_VIDEO_WIDTH;
+	g_wide_left = 0;
 }
 
 /* k052109.cpp's update_scroll, for layers A and B */
@@ -433,8 +454,9 @@ static inline void draw_tile_run(uint16_t *line, uint8_t *line_priority, int run
 }
 
 /* k052109's tilemap_draw as tmnt2.cpp calls it: the map 'map' over the bitmap without its pen 0, its pixels
-   marked 'priority' in the priority bitmap */
-static void draw_layer(int map, uint8_t priority)
+   marked 'priority' in the priority bitmap. Inside 'window', whose column x shows what the screen's column x - 'shift'
+   does (0 but for the fixed layer's band, WIDE) */
+static void draw_layer(int map, uint8_t priority, const clip_rect *window, int shift)
 {
 	const layer *scroll = &g_layers[map];
 	const bool flipped = scroll->flipped;
@@ -465,25 +487,25 @@ static void draw_layer(int map, uint8_t priority)
 	{
 		/* One scroll for the whole layer, as nearly every frame has: a tile at a time, its lines one after another,
 		   and a tile that shows nothing passed at once */
-		const int px_first = wrap(CLIP_LEFT - rowscroll[0], MAP_WIDTH);
+		const int px_first = wrap(window->left - shift - rowscroll[0], MAP_WIDTH);
 		int lines, run;
 
-		for (int y = CLIP_TOP; y <= CLIP_BOTTOM; y += lines)
+		for (int y = window->top; y <= window->bottom; y += lines)
 		{
 			const int py = wrap(y - colscroll[0], MAP_HEIGHT);
 
 			lines = 8 - (py & 7);    /* (to the end of the row of tiles) */
-			if (lines > CLIP_BOTTOM - y + 1)
-				lines = CLIP_BOTTOM - y + 1;
-			for (int x = CLIP_LEFT, px = px_first; x <= CLIP_RIGHT; x += run, px = (px + run) & (MAP_WIDTH - 1))
+			if (lines > window->bottom - y + 1)
+				lines = window->bottom - y + 1;
+			for (int x = window->left, px = px_first; x <= window->right; x += run, px = (px + run) & (MAP_WIDTH - 1))
 			{
 				const int map_x = flipped ? MAP_WIDTH - 1 - px : px, map_y = flipped ? MAP_HEIGHT - 1 - py : py;
 				const int cell = (map_y >> 3) * 64 + (map_x >> 3);
 				const tile_info *info = &scroll->tiles[cell];
 
 				run = 8 - (px & 7);
-				if (run > CLIP_RIGHT - x + 1)
-					run = CLIP_RIGHT - x + 1;
+				if (run > window->right - x + 1)
+					run = window->right - x + 1;
 				if (tile_empty(info->code))
 					continue;
 				for (int index = 0; index < lines; index++)
@@ -493,7 +515,7 @@ static void draw_layer(int map, uint8_t priority)
 					const uint32_t pens = tile_row(info->code, info->flip_y ? 7 - row : row);
 
 					if (pens)
-						draw_tile_run(&g_bitmap[(y + index) * BITMAP_WIDTH + x], &g_priority[(y + index) * BITMAP_WIDTH + x],
+						draw_tile_run(&g_bitmap[AT(x, y + index)], &g_priority[AT(x, y + index)],
 							run, pens, map_x & 7, flipped, info->colour * 16, priority);
 				}
 			}
@@ -503,7 +525,7 @@ static void draw_layer(int map, uint8_t priority)
 
 	/* A scroll by rows, by columns or both: a line at a time (a line's scroll is one, and a column of the map has
 	   one too) */
-	for (int y = CLIP_TOP; y <= CLIP_BOTTOM; y++)
+	for (int y = window->top; y <= window->bottom; y++)
 	{
 		int line_scroll = rowscroll[0], line_py = 0, start_x = 0, run;
 
@@ -521,14 +543,14 @@ static void draw_layer(int map, uint8_t priority)
 			line_py = wrap(y - colscroll[0], MAP_HEIGHT);
 			line_scroll = rowscroll[line_py / (MAP_HEIGHT / rows)];
 		}
-		for (int x = CLIP_LEFT, px = wrap(CLIP_LEFT - line_scroll, MAP_WIDTH); x <= CLIP_RIGHT;
+		for (int x = window->left, px = wrap(window->left - shift - line_scroll, MAP_WIDTH); x <= window->right;
 			x += run, px = (px + run) & (MAP_WIDTH - 1))
 		{
 			int py = line_py;
 
 			run = 8 - (px & 7);
-			if (run > CLIP_RIGHT - x + 1)
-				run = CLIP_RIGHT - x + 1;
+			if (run > window->right - x + 1)
+				run = window->right - x + 1;
 			if (mixed)
 				py = wrap(y - colscroll[((start_x + (px & ~7)) >> 3) & 0x3F], MAP_HEIGHT);
 			else if (cols != 1)
@@ -540,10 +562,22 @@ static void draw_layer(int map, uint8_t priority)
 			const uint32_t pens = tile_row(info->code, info->flip_y ? 7 - (map_y & 7) : map_y & 7);
 
 			if (pens)
-				draw_tile_run(&g_bitmap[y * BITMAP_WIDTH + x], &g_priority[y * BITMAP_WIDTH + x], run, pens, map_x & 7,
+				draw_tile_run(&g_bitmap[AT(x, y)], &g_priority[AT(x, y)], run, pens, map_x & 7,
 					flipped, info->colour * 16, priority);
 		}
 	}
+}
+
+/* The fixed layer: the screen's columns, its band's rows moved with WIDE (set_fixed_band) */
+static void draw_fixed_layer(uint8_t priority)
+{
+	const clip_rect band = { CLIP_LEFT + g_band_dx, CLIP_RIGHT + g_band_dx, CLIP_TOP, CLIP_TOP + g_band_rows - 1 };
+	const clip_rect rest = { CLIP_LEFT, CLIP_RIGHT, CLIP_TOP + g_band_rows, CLIP_BOTTOM };
+
+	if (band.top <= band.bottom)
+		draw_layer(0, priority, &band, g_band_dx);
+	if (rest.top <= rest.bottom)
+		draw_layer(0, priority, &rest, 0);
 }
 
 /* The sixteen pens of a row of a 16 x 16 sprite cell (the K053244's sprite layout: 128 bytes a cell, rows 0-7 of
@@ -621,8 +655,8 @@ static void draw_cell(int code, int colour, bool flip_x, bool flip_y, int left, 
 	for (int y = top; y <= bottom; y++, source_y += flip_y ? -1 : 1)
 	{
 		const uint64_t pens = cell_row(code, source_y);
-		uint16_t *line = &g_bitmap[y * BITMAP_WIDTH + left];
-		uint8_t *line_priority = &g_priority[y * BITMAP_WIDTH + left];
+		uint16_t *line = &g_bitmap[AT(left, y)];
+		uint8_t *line_priority = &g_priority[AT(left, y)];
 
 		if (!pens)
 			continue;
@@ -692,8 +726,8 @@ static void draw_cell_zoomed(int code, int colour, bool flip_x, bool flip_y, int
 	for (int y = top; y <= bottom; y++, source_y += dy)
 	{
 		const uint64_t pens = cell_row(code, source_y >> 16);
-		uint16_t *line = &g_bitmap[y * BITMAP_WIDTH + left];
-		uint8_t *line_priority = &g_priority[y * BITMAP_WIDTH + left];
+		uint16_t *line = &g_bitmap[AT(left, y)];
+		uint8_t *line_priority = &g_priority[AT(left, y)];
 		int32_t sx = source_x;
 
 		if (!pens)
@@ -812,14 +846,14 @@ static void draw_sprites(bool highlights)
 		/* at most 1024 x 512 around the sprite's place */
 		clip_rect clip = { ox - 0x200, ox + 0x1FF, oy - 0x100, oy + 0xFF };
 
-		if (clip.left < k_visible.left)
-			clip.left = k_visible.left;
-		if (clip.right > k_visible.right)
-			clip.right = k_visible.right;
-		if (clip.top < k_visible.top)
-			clip.top = k_visible.top;
-		if (clip.bottom > k_visible.bottom)
-			clip.bottom = k_visible.bottom;
+		if (clip.left < g_visible.left)
+			clip.left = g_visible.left;
+		if (clip.right > g_visible.right)
+			clip.right = g_visible.right;
+		if (clip.top < g_visible.top)
+			clip.top = g_visible.top;
+		if (clip.bottom > g_visible.bottom)
+			clip.bottom = g_visible.bottom;
 
 		/* the coordinates are the sprite's centre */
 		ox -= (zoom_x * width) >> 13;
@@ -1022,24 +1056,39 @@ static void draw(ssriders_frame *frame)
 		}
 	}
 
+	const int width = g_visible.right - g_visible.left + 1;
+	const bool wide = width > SSRIDERS_VIDEO_WIDTH;
+
 	for (int y = CLIP_TOP; y <= CLIP_BOTTOM; y++)
 	{
-		uint16_t *line = &g_bitmap[y * BITMAP_WIDTH + CLIP_LEFT];
+		uint16_t *line = &g_bitmap[AT(g_visible.left, y)];
 
-		for (int x = 0; x <= CLIP_RIGHT - CLIP_LEFT; x++)
+		for (int x = 0; x < width; x++)
 			line[x] = (uint16_t)(16 * background);
-		memset(&g_priority[y * BITMAP_WIDTH + CLIP_LEFT], 0, (size_t)(CLIP_RIGHT - CLIP_LEFT + 1));
+		memset(&g_priority[AT(g_visible.left, y)], 0, (size_t)width);
 	}
-	draw_layer(order[0], 1);
-	draw_layer(order[1], 2);
-	draw_layer(order[2], 4);
+	for (int pass = 0; pass < 3; pass++)
+		if (order[pass] == 0)
+			draw_fixed_layer((uint8_t)(1 << pass));
+		else
+			draw_layer(order[pass], (uint8_t)(1 << pass), &g_visible, 0);
 	draw_sprites(highlights);
 
 	dimming(contrasts);
 	load_palette(contrasts);
+	/* the pens into colours, a line at a time: the board's picture, or WIDE's with its sides and the board's 288
+	   columns out of it */
+	g_wide_width = width;
+	g_wide_left = g_left;
 	for (int y = 0; y < SSRIDERS_VIDEO_HEIGHT; y++)
-		line_colours(&frame->pixels[y * SSRIDERS_VIDEO_WIDTH], &g_bitmap[(CLIP_TOP + y) * BITMAP_WIDTH + CLIP_LEFT],
-			SSRIDERS_VIDEO_WIDTH);
+	{
+		uint32_t *board = &frame->pixels[y * SSRIDERS_VIDEO_WIDTH];
+		uint32_t *colours = wide ? &g_wide[y * SSRIDERS_VIDEO_MAX_WIDTH] : board;
+
+		line_colours(colours, &g_bitmap[AT(g_visible.left, CLIP_TOP + y)], width);
+		if (wide)
+			memcpy(board, colours + g_left, SSRIDERS_VIDEO_WIDTH * sizeof(uint32_t));
+	}
 }
 
 void ssriders_video_vblank_end(void)
@@ -1051,8 +1100,38 @@ void ssriders_video_vblank_end(void)
 void ssriders_video_vblank_start(ssriders_frame *frame)
 {
 	load_chips();
+	g_left = g_next_left;
+	g_right = g_next_right;
+	g_visible.left = CLIP_LEFT - g_left;
+	g_visible.right = CLIP_RIGHT + g_right;
+	/* (the band only with a wider picture, and inside it) */
+	g_band_dx = g_next_band_dx < -g_left ? -g_left : g_next_band_dx > g_right ? g_right : g_next_band_dx;
+	g_band_rows = g_left || g_right ? g_next_band_rows : 0;
 	if (frame)
 		draw(frame);
+}
+
+void ssriders_video_set_wide(int left, int right)
+{
+	g_next_left = left < 0 ? 0 : (left > SSRIDERS_VIDEO_MAX_MORE ? SSRIDERS_VIDEO_MAX_MORE : left);
+	g_next_right = right < 0 ? 0 : (right > SSRIDERS_VIDEO_MAX_MORE - g_next_left ? SSRIDERS_VIDEO_MAX_MORE - g_next_left : right);
+}
+
+void ssriders_video_set_fixed_band(int dx, int rows)
+{
+	g_next_band_dx = dx;
+	g_next_band_rows = rows < 0 ? 0 : (rows > SSRIDERS_VIDEO_HEIGHT ? SSRIDERS_VIDEO_HEIGHT : rows);
+}
+
+const uint32_t *ssriders_video_wide_frame(int *width)
+{
+	*width = g_wide_width;
+	return g_wide;
+}
+
+int ssriders_video_wide_left(void)
+{
+	return g_wide_width > SSRIDERS_VIDEO_WIDTH ? g_wide_left : 0;
 }
 
 uint64_t ssriders_video_hash(const ssriders_frame *frame)
