@@ -18,9 +18,26 @@ foreach(config IN ITEMS "" _DEBUG _RELEASE _RELWITHDEBINFO _MINSIZEREL)
 	set(CMAKE_RUNTIME_OUTPUT_DIRECTORY${config} ${SSRIDERS_BIN_DIR})
 endforeach()
 
+# Release by default: unoptimised, the game's C does not keep its pace on a slow machine. (A generator of several
+# configurations takes the one --config names)
+get_property(SSRIDERS_MULTI_CONFIG GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+if(NOT SSRIDERS_MULTI_CONFIG AND NOT CMAKE_BUILD_TYPE)
+	set(CMAKE_BUILD_TYPE Release CACHE STRING "The build's type" FORCE)
+endif()
+
+# The packages a player downloads carry SDL inside the window port, built from its own source: the package is the
+# executable alone, no library beside it
+option(SSRIDERS_STATIC_SDL "Build SDL from its source into the window port" OFF)
+
 if(MSVC)
 	add_compile_options(/W3 /utf-8)
 	add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
+	# with SSRIDERS_STATIC_SDL the C runtime goes inside the executables too: they need no Visual C++ redistributable
+	# on the player's machine (set before the first library: every one of them with the same runtime)
+	if(SSRIDERS_STATIC_SDL)
+		set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+		set(CMAKE_POLICY_DEFAULT_CMP0091 NEW)    # (SDL's targets too)
+	endif()
 endif()
 
 # The board as the program sees it, its video (runtime/src/video.c: the K052109's layers, the K053244/K053245's
@@ -102,19 +119,108 @@ if(SSRIDERS_DECOMPILED AND TARGET ssriders_sound)
 	target_include_directories(ssriders_assets_check PRIVATE runtime/src)
 	target_link_libraries(ssriders_assets_check PRIVATE ssriders_game arcade_assets_tool)
 
-	# The game in a window (ports/sdl): SDL 3 from the system, or on Windows the development package unpacked in
-	# build/downloads/sdl3, its library beside the executable. It opens no ROM set
-	set(SSRIDERS_SDL3_UNPACKED "")
-	if(WIN32)
-		file(GLOB SSRIDERS_SDL3_UNPACKED ${CMAKE_SOURCE_DIR}/build/downloads/sdl3/SDL3-*/cmake)
-	endif()
-	find_package(SDL3 CONFIG QUIET HINTS ${SSRIDERS_SDL3_UNPACKED})
-	if(SDL3_FOUND)
-		add_executable(ssriders WIN32 ports/sdl/main.c)
-		target_link_libraries(ssriders PRIVATE ssriders_game SDL3::SDL3)
+	# The game in a window (ports/sdl). SDL 3, one version on every platform that has it (ports/PLAN.md): from the
+	# system, or on Windows its development package for Visual C++ unpacked in build/downloads/sdl3, a library beside
+	# the executable; or, with SSRIDERS_STATIC_SDL, SDL built from its own source into the executable (its release's
+	# source archive by its hash, the one in build/downloads/sdl3-source where it is there)
+	set(SSRIDERS_SDL_VERSION 3.4.20)
+	set(SSRIDERS_SDL_SHA256 f3bb06f55bed9557227a700af2ea62e49497ebdf58037732a731a5fb3ef8581f)
+	set(SSRIDERS_SDL_ARCHIVE SDL3-${SSRIDERS_SDL_VERSION}.tar.gz)
+	if(SSRIDERS_STATIC_SDL)
+		set(SSRIDERS_SDL_URL
+			https://github.com/libsdl-org/SDL/releases/download/release-${SSRIDERS_SDL_VERSION}/${SSRIDERS_SDL_ARCHIVE})
+		if(EXISTS ${CMAKE_SOURCE_DIR}/build/downloads/sdl3-source/${SSRIDERS_SDL_ARCHIVE})
+			set(SSRIDERS_SDL_URL ${CMAKE_SOURCE_DIR}/build/downloads/sdl3-source/${SSRIDERS_SDL_ARCHIVE})
+		endif()
+		include(FetchContent)
+		FetchContent_Declare(SDL3 URL ${SSRIDERS_SDL_URL} URL_HASH SHA256=${SSRIDERS_SDL_SHA256})
+		set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+		set(SDL_STATIC ON CACHE BOOL "" FORCE)
+		set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
+		FetchContent_MakeAvailable(SDL3)
+		set(SSRIDERS_SDL SDL3::SDL3-static)
+		set(SDL3_FOUND TRUE)
+	else()
+		set(SSRIDERS_SDL3_UNPACKED "")
 		if(WIN32)
+			file(GLOB SSRIDERS_SDL3_UNPACKED ${CMAKE_SOURCE_DIR}/build/downloads/sdl3/SDL3-*/cmake)
+		endif()
+		find_package(SDL3 CONFIG QUIET HINTS ${SSRIDERS_SDL3_UNPACKED})
+		set(SSRIDERS_SDL SDL3::SDL3)
+	endif()
+
+	if(SDL3_FOUND)
+		# SDL_GameControllerDB (ports/sdl/controllerdb, zlib License): the community's mappings of game controllers,
+		# this platform's lines inside the executable, for the controllers SDL does not know of by itself
+		if(APPLE)
+			set(SSRIDERS_CONTROLLER_PLATFORM "Mac OS X")
+		elseif(WIN32)
+			set(SSRIDERS_CONTROLLER_PLATFORM "Windows")
+		else()
+			set(SSRIDERS_CONTROLLER_PLATFORM "Linux")
+		endif()
+		set(SSRIDERS_CONTROLLER_DB_C ${CMAKE_BINARY_DIR}/controller_db.c)
+		add_custom_command(OUTPUT ${SSRIDERS_CONTROLLER_DB_C}
+			COMMAND ${CMAKE_COMMAND} -DDB=${CMAKE_SOURCE_DIR}/ports/sdl/controllerdb/gamecontrollerdb.txt
+				"-DPLATFORM=${SSRIDERS_CONTROLLER_PLATFORM}" -DOUT=${SSRIDERS_CONTROLLER_DB_C}
+				-P ${CMAKE_SOURCE_DIR}/ports/sdl/controllerdb/embed.cmake
+			DEPENDS ${CMAKE_SOURCE_DIR}/ports/sdl/controllerdb/gamecontrollerdb.txt
+				${CMAKE_SOURCE_DIR}/ports/sdl/controllerdb/embed.cmake
+			COMMENT "SDL_GameControllerDB's mappings for ${SSRIDERS_CONTROLLER_PLATFORM}"
+			VERBATIM)
+		add_library(ssriders_controller_db STATIC ${SSRIDERS_CONTROLLER_DB_C})
+		target_compile_definitions(ssriders_controller_db INTERFACE SSRIDERS_CONTROLLER_DB)
+
+		# A ROM set packed by 7-Zip (ports/sdl/rom_set_7z.c), with the LZMA SDK's 7z decoder (ports/sdl/lzma, public
+		# domain)
+		file(GLOB SSRIDERS_LZMA CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/ports/sdl/lzma/*.c)
+		add_library(ssriders_7z STATIC ports/sdl/rom_set_7z.c ${SSRIDERS_LZMA})
+		target_compile_definitions(ssriders_7z PRIVATE Z7_EXTRACT_ONLY)
+		target_include_directories(ssriders_7z PUBLIC ports/sdl)
+
+		# Its first run makes the assets pack from the player's ROM set (ports/sdl/first_run.c, ssriders_rom_set), its
+		# window written with Kenney Mini (CC0, ports/sdl/font), a picture beside the executable
+		add_executable(ssriders WIN32 MACOSX_BUNDLE ports/sdl/main.c ports/sdl/first_run.c ports/sdl/letters.c
+			ports/sdl/controls.c ports/sdl/font/font.bmp)
+		target_link_libraries(ssriders PRIVATE ssriders_game ssriders_rom_set ssriders_7z ssriders_controller_db
+			${SSRIDERS_SDL})
+		set_source_files_properties(ports/sdl/font/font.bmp PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+		if(NOT APPLE)
+			add_custom_command(TARGET ssriders POST_BUILD
+				COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_SOURCE_DIR}/ports/sdl/font/font.bmp
+					$<TARGET_FILE_DIR:ssriders>)
+		else()
+			# (first_run.c's app_folder: the folder a translocated .app was put in, CoreFoundation's URLs)
+			target_link_libraries(ssriders PRIVATE "-framework CoreFoundation")
+		endif()
+		if(UNIX AND NOT APPLE)
+			target_link_libraries(ssriders PRIVATE m)
+		endif()
+		if(WIN32 AND NOT SSRIDERS_STATIC_SDL)
 			add_custom_command(TARGET ssriders POST_BUILD
 				COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:ssriders>)
+		endif()
+
+		# the executable's icon on Windows, which SDL gives the window too: a picture of the player's own (local/ holds
+		# them, never committed), made an .ico as CMake configures (again when the picture changes)
+		set(SSRIDERS_PC_ICON ${CMAKE_SOURCE_DIR}/local/icon_cormano.png CACHE FILEPATH
+			"The executable's icon on Windows: a picture of the player's own")
+		if(WIN32 AND EXISTS "${SSRIDERS_PC_ICON}")
+			find_package(Python3 COMPONENTS Interpreter)
+			set(SSRIDERS_OWN_ICON ${CMAKE_BINARY_DIR}/icon)
+			if(Python3_FOUND)
+				execute_process(COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/ports/sdl/icon/make_icon.py
+					${SSRIDERS_PC_ICON} ${SSRIDERS_OWN_ICON}/own_icon.ico RESULT_VARIABLE SSRIDERS_OWN_ICON_MADE)
+				set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${SSRIDERS_PC_ICON})
+			endif()
+			if(Python3_FOUND AND SSRIDERS_OWN_ICON_MADE EQUAL 0)
+				file(WRITE ${SSRIDERS_OWN_ICON}/own_icon.rc
+					"// the player's own picture (CMakeLists.txt)\n1 ICON \"own_icon.ico\"\n")
+				target_sources(ssriders PRIVATE ${SSRIDERS_OWN_ICON}/own_icon.rc)
+				message(STATUS "The executable's icon: ${SSRIDERS_PC_ICON}")
+			else()
+				message(WARNING "${SSRIDERS_PC_ICON} could not be made an icon (ports/sdl/icon/make_icon.py)")
+			endif()
 		endif()
 	else()
 		message(STATUS "No SDL 3: the window port (ssriders) is not built")
