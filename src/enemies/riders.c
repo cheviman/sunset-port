@@ -3,7 +3,7 @@
  *    Description: the outlaws on horseback and their actions
  *    Version:     0.1.0
  *    Created:     29-11-2026
- *    Modified:    09-12-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Sunset Riders (arcade, Konami 1991): the game's 68000 program decompiled into C by
@@ -1410,7 +1410,7 @@ void refill_health_and_return_to_idle(uint32_t player)
 /* Stops the enemy's horizontal movement when it reaches the edge of the screen on either side. */
 void stop_enemy_at_screen_edge(uint32_t enemy)
 {
-	if (OBJECT(enemy)->x < 0x80u)
+	if (X_BETWEEN(OBJECT(enemy)->x, PAST_LEFT(0x70), PAST_LEFT(-0x10)))
 	{
 		if (OBJECT(enemy)->x_speed >= 0)
 			return;
@@ -1418,7 +1418,7 @@ void stop_enemy_at_screen_edge(uint32_t enemy)
 		OBJECT(enemy)->x_speed = 0;
 		return;
 	}
-	if (OBJECT(enemy)->x < 0x180u || OBJECT(enemy)->x_speed < 0)
+	if (X_BETWEEN(OBJECT(enemy)->x, PAST_LEFT(0x70), PAST_RIGHT(-0x10)) || OBJECT(enemy)->x_speed < 0)
 		return;
 	OBJECT(enemy)->x_acceleration = 0;
 	OBJECT(enemy)->x_speed = 0;
@@ -4850,10 +4850,10 @@ uint32_t handle_group_window_position(uint32_t x_position, uint32_t object)
 		if (timed_spawns_halted == 0u || boss_active != 0u)
 			return x_position;
 		angle = 0x40u;
-		if (OBJECT(object)->x >= 0x50u)
+		if (!X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_LEFT(0x20)))
 		{
 			angle = 0xC0u;
-			if (OBJECT(object)->x >= 0x1B0u)
+			if (!X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_RIGHT(0x20)))
 			{
 				if (angle == OBJECT(object)->angle)
 					return x_position;
@@ -4900,10 +4900,10 @@ uint32_t handle_group_window_position(uint32_t x_position, uint32_t object)
 		if (timed_spawns_halted == 0u || boss_active != 0u)
 			return x_position;
 		angle = 0x40u;
-		if (OBJECT(object)->x >= 0x50u)
+		if (!X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_LEFT(0x20)))
 		{
 			angle = 0xC0u;
-			if (OBJECT(object)->x >= 0x1B0u)
+			if (!X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_RIGHT(0x20)))
 			{
 				if (angle == OBJECT(object)->angle)
 					return x_position;

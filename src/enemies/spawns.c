@@ -3,7 +3,7 @@
  *    Description: where and when the outlaws come in
  *    Version:     0.1.0
  *    Created:     29-11-2026
- *    Modified:    09-12-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Sunset Riders (arcade, Konami 1991): the game's 68000 program decompiled into C by
@@ -1309,7 +1309,7 @@ void update_enemy_horse_position(uint32_t object)
 		OBJECT(object)->x_speed = 0x100;
 		return;
 	}
-	if (OBJECT(object)->x < 0x180u)
+	if (X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_RIGHT(-0x10)))
 	{
 		empty_enemy_horse_state();
 		return;
@@ -1701,9 +1701,9 @@ void update_enemy_spawn_behaviour(uint32_t seed, uint32_t enemy, uint32_t *p_tim
 	}
 	*p_timer = (*p_timer & ~0xFFFFu) | OBJECT(enemy)->x;
 	enemy_x = *p_timer;
-	*p_timer = (*p_timer & ~0xFFFFu) | (uint16_t)(enemy_x - 0x60u);
+	*p_timer = (*p_timer & ~0xFFFFu) | (uint16_t)(enemy_x - PAST_LEFT(0x10));
 	probe_x_8_15 = *p_timer;
-	if (enemy_x < 0x60u)
+	if (enemy_x < PAST_LEFT(0x10))
 	{
 		OBJECT(enemy)->mirrored = 0u;
 		OBJECT(enemy)->action = 9u;
@@ -1712,7 +1712,7 @@ void update_enemy_spawn_behaviour(uint32_t seed, uint32_t enemy, uint32_t *p_tim
 	}
 	*p_timer = (*p_timer & ~0xFFFFu) | (uint16_t)(*p_timer - 0x20u);
 	probe_x_8_15 = *p_timer;
-	if ((uint16_t)*p_timer >= 0x100u)
+	if ((uint16_t)*p_timer >= SCREEN_SPAN(-0x10, -0x10))
 	{
 		OBJECT(enemy)->mirrored = 0u;
 		OBJECT(enemy)->action = 9u;
@@ -1906,15 +1906,15 @@ void update_npc_random_action(uint32_t seed, uint32_t npc, uint32_t *p_timer_val
 
 	*p_timer_value = (*p_timer_value & ~0xFFFFu) | OBJECT(npc)->x;
 	npc_x = *p_timer_value;
-	*p_timer_value = (*p_timer_value & ~0xFFFFu) | (uint16_t)(npc_x - 0x60u);
+	*p_timer_value = (*p_timer_value & ~0xFFFFu) | (uint16_t)(npc_x - PAST_LEFT(0x10));
 	probe_x_8_15 = *p_timer_value;
-	if (npc_x < 0x60u)
+	if (npc_x < PAST_LEFT(0x10))
 		OBJECT(npc)->step++;
 	else
 	{
 		*p_timer_value = (*p_timer_value & ~0xFFFFu) | (uint16_t)(*p_timer_value - 0x20u);
 		probe_x_8_15 = *p_timer_value;
-		if ((uint16_t)*p_timer_value >= 0x100u)
+		if ((uint16_t)*p_timer_value >= SCREEN_SPAN(-0x10, -0x10))
 			OBJECT(npc)->step++;
 		else
 		{

@@ -3,7 +3,7 @@
  *    Description: the objects' lists and slots, their states and the dispatch to their handlers
  *    Version:     0.1.0
  *    Created:     29-11-2026
- *    Modified:    09-12-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Sunset Riders (arcade, Konami 1991): the game's 68000 program decompiled into C by
@@ -124,7 +124,7 @@ void check_object_screen_bounds(uint32_t object)
 	uint16_t x = 0;
 
 	x = OBJECT(object)->x;
-	if (x < 0x60u || x >= 0x1A0u || OBJECT(object)->y >= 0x100u)
+	if (X_BETWEEN(x, PAST_LEFT(0x70), PAST_LEFT(0x10)) || !X_BETWEEN(x, PAST_LEFT(0x70), PAST_RIGHT(0x10)) || OBJECT(object)->y >= 0x100u)
 	{
 		OBJECT(object)->flags = 0u;
 		OBJECT(object)->contact_mask = 0u;
@@ -1758,13 +1758,13 @@ void resolve_rider_sprite_collisions(uint32_t tile_number, uint32_t object, uint
 			OBJECT(object)->mirrored = 1u;
 		else if (OBJECT(object + 0x80u)->action_time != 0u)
 		{
-			if ((int16_t)OBJECT(object)->x < 0 || OBJECT(object)->x < 0x61u)
+			if ((int16_t)OBJECT(object)->x < 0 || X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_LEFT(0xF)))
 				OBJECT(object)->mirrored = 1u;
-			else if (OBJECT(object)->x < 0x70u)
+			else if (X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_LEFT(0)))
 				OBJECT(object)->wait = 1u;
-			else if (OBJECT(object)->x >= 0x190u)
+			else if (!X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_RIGHT(0)))
 			{
-				if (OBJECT(object)->x >= 0x1C0u)
+				if (!X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_RIGHT(0x30)))
 					OBJECT(object)->mirrored = 0u;
 				else
 					OBJECT(object)->wait = 1u;
@@ -1967,13 +1967,13 @@ void update_rider_surface_state(uint32_t tile_number, uint32_t rider, uint32_t *
 			OBJECT(rider)->mirrored = 1u;
 		else if (OBJECT(rider + 0x80u)->action_time != 0u)
 		{
-			if ((int16_t)OBJECT(rider)->x < 0 || OBJECT(rider)->x < 0x61u)
+			if ((int16_t)OBJECT(rider)->x < 0 || X_BETWEEN(OBJECT(rider)->x, PAST_LEFT(0x70), PAST_LEFT(0xF)))
 				OBJECT(rider)->mirrored = 1u;
-			else if (OBJECT(rider)->x < 0x70u)
+			else if (X_BETWEEN(OBJECT(rider)->x, PAST_LEFT(0x70), PAST_LEFT(0)))
 				OBJECT(rider)->wait = 1u;
-			else if (OBJECT(rider)->x >= 0x190u)
+			else if (!X_BETWEEN(OBJECT(rider)->x, PAST_LEFT(0x70), PAST_RIGHT(0)))
 			{
-				if (OBJECT(rider)->x >= 0x1C0u)
+				if (!X_BETWEEN(OBJECT(rider)->x, PAST_LEFT(0x70), PAST_RIGHT(0x30)))
 					OBJECT(rider)->mirrored = 0u;
 				else
 					OBJECT(rider)->wait = 1u;
@@ -2193,13 +2193,13 @@ void rider_check_platform_landing(uint32_t tile_number, uint32_t rider, uint32_t
 			OBJECT(rider)->mirrored = 1u;
 		else if (OBJECT(rider + 0x80u)->action_time != 0u)
 		{
-			if ((int16_t)OBJECT(rider)->x < 0 || OBJECT(rider)->x < 0x61u)
+			if ((int16_t)OBJECT(rider)->x < 0 || X_BETWEEN(OBJECT(rider)->x, PAST_LEFT(0x70), PAST_LEFT(0xF)))
 				OBJECT(rider)->mirrored = 1u;
-			else if (OBJECT(rider)->x < 0x70u)
+			else if (X_BETWEEN(OBJECT(rider)->x, PAST_LEFT(0x70), PAST_LEFT(0)))
 				OBJECT(rider)->wait = 1u;
-			else if (OBJECT(rider)->x >= 0x190u)
+			else if (!X_BETWEEN(OBJECT(rider)->x, PAST_LEFT(0x70), PAST_RIGHT(0)))
 			{
-				if (OBJECT(rider)->x >= 0x1C0u)
+				if (!X_BETWEEN(OBJECT(rider)->x, PAST_LEFT(0x70), PAST_RIGHT(0x30)))
 					OBJECT(rider)->mirrored = 0u;
 				else
 					OBJECT(rider)->wait = 1u;
@@ -2359,13 +2359,13 @@ void resolve_rider_platform_collision(uint32_t tile_number, uint32_t rider, uint
 			OBJECT(rider)->mirrored = 1u;
 		else if (OBJECT(rider + 0x80u)->action_time != 0u)
 		{
-			if ((int16_t)OBJECT(rider)->x < 0 || OBJECT(rider)->x < 0x61u)
+			if ((int16_t)OBJECT(rider)->x < 0 || X_BETWEEN(OBJECT(rider)->x, PAST_LEFT(0x70), PAST_LEFT(0xF)))
 				OBJECT(rider)->mirrored = 1u;
-			else if (OBJECT(rider)->x < 0x70u)
+			else if (X_BETWEEN(OBJECT(rider)->x, PAST_LEFT(0x70), PAST_LEFT(0)))
 				OBJECT(rider)->wait = 1u;
-			else if (OBJECT(rider)->x >= 0x190u)
+			else if (!X_BETWEEN(OBJECT(rider)->x, PAST_LEFT(0x70), PAST_RIGHT(0)))
 			{
-				if (OBJECT(rider)->x >= 0x1C0u)
+				if (!X_BETWEEN(OBJECT(rider)->x, PAST_LEFT(0x70), PAST_RIGHT(0x30)))
 					OBJECT(rider)->mirrored = 0u;
 				else
 					OBJECT(rider)->wait = 1u;

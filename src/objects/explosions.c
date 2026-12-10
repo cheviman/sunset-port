@@ -3,7 +3,7 @@
  *    Description: explosions, hit effects and other effects
  *    Version:     0.1.0
  *    Created:     29-11-2026
- *    Modified:    09-12-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Sunset Riders (arcade, Konami 1991): the game's 68000 program decompiled into C by
@@ -33,7 +33,7 @@ void start_explosion(uint32_t object)
    its slot. */
 void check_explosion_bounds(uint32_t object)
 {
-	if (OBJECT(object)->x < 8u || OBJECT(object)->x >= 0x1F8u)
+	if (X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_LEFT(0x68)) || !X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_RIGHT(0x68)))
 	{
 		OBJECT(object)->step++;
 		scene_step++;
@@ -528,12 +528,12 @@ void update_hit_stun_timer(uint32_t object)
 		OBJECT(object)->x_speed = 0x480;
 		return;
 	}
-	if (OBJECT(object)->x < 0x168u)
+	if (X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_RIGHT(-0x28)))
 	{
 		OBJECT(object)->x_speed = 0x430;
 		return;
 	}
-	if (OBJECT(object)->x <= 0x1A8u)
+	if (X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_RIGHT(0x19)))
 		return;
 	OBJECT(object)->x_speed = 0x3D0;
 }

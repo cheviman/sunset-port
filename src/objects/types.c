@@ -3,7 +3,7 @@
  *    Description: the objects' kinds and their handlers
  *    Version:     0.1.0
  *    Created:     29-11-2026
- *    Modified:    09-12-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Sunset Riders (arcade, Konami 1991): the game's 68000 program decompiled into C by
@@ -1948,7 +1948,7 @@ uint32_t update_scenery_position_timer(uint32_t return_value, uint32_t scenery)
 	uint16_t sprite_zoom_x = 0;
 	uint8_t timer = 0, delay_byte = 0;
 
-	if ((int16_t)OBJECT(scenery)->x < 0x80)
+	if ((int16_t)OBJECT(scenery)->x < PAST_LEFT(-0x10))
 	{
 		OBJECT(scenery)->flags = 0u;
 		OBJECT(scenery)->contact_mask = 0u;
@@ -2594,7 +2594,7 @@ void limit_type_39_x_speed(uint32_t object)
    speed into the two halves of link. */
 void update_scroll_from_offsets(uint32_t object)
 {
-	if ((int16_t)OBJECT(object)->x <= -0x30)
+	if ((int16_t)OBJECT(object)->x <= PAST_LEFT(0xA0))
 	{
 		OBJECT(object)->flags = 0u;
 		OBJECT(object)->contact_mask = 0u;

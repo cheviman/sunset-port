@@ -3,7 +3,7 @@
  *    Description: the bosses: their states, actions and battles
  *    Version:     0.1.0
  *    Created:     29-11-2026
- *    Modified:    09-12-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Sunset Riders (arcade, Konami 1991): the game's 68000 program decompiled into C by
@@ -1529,8 +1529,8 @@ void boss_check_screen_position(uint32_t speed_z, uint32_t boss, uint32_t *p_scr
 
 	*p_screen_x = (*p_screen_x & ~0xFFFFu) | OBJECT(boss)->x;
 	raw_screen_x = *p_screen_x;
-	*p_screen_x = (*p_screen_x & ~0xFFFFu) | (uint16_t)(raw_screen_x - 0x60u);
-	if (raw_screen_x < 0x60u)
+	*p_screen_x = (*p_screen_x & ~0xFFFFu) | (uint16_t)(raw_screen_x - PAST_LEFT(0x10));
+	if (raw_screen_x < PAST_LEFT(0x10))
 	{
 		probe_x_8_15 = *p_screen_x;
 		reset_player_to_idle(boss);
@@ -1538,7 +1538,7 @@ void boss_check_screen_position(uint32_t speed_z, uint32_t boss, uint32_t *p_scr
 	else
 	{
 		*p_screen_x = (*p_screen_x & ~0xFFFFu) | (uint16_t)(*p_screen_x - 0x20u);
-		if ((uint16_t)*p_screen_x >= 0x100u)
+		if ((uint16_t)*p_screen_x >= SCREEN_SPAN(-0x10, -0x10))
 		{
 			probe_x_8_15 = *p_screen_x;
 			reset_player_to_idle(boss);
@@ -1767,9 +1767,9 @@ void update_boss_state(uint32_t *p_scroll_position, uint32_t *p_boss_flags, uint
 		}
 		if ((section_flags & 0x80u) == 0u && (OBJECT(*p_boss)->status & 0x8000u) == 0u && OBJECT(*p_boss)->state != 5u && (uint8_t)(OBJECT(*p_boss + 0x80u)->x_acceleration >> 8u) == 0u)
 		{
-			*p_scroll_position = OBJECT(*p_boss)->x_fixed - 0x630000u;
+			*p_scroll_position = OBJECT(*p_boss)->x_fixed - FIXED_X(PAST_LEFT(0xD));
 			probe_x_8_15 = *p_scroll_position;
-			if (*p_scroll_position >= 0x1350000u)
+			if (*p_scroll_position >= FIXED_X(SCREEN_SPAN(0xD, 8)))
 			{
 				spawn_or_clear_boss_group(*p_boss, p_scroll_position, p_boss_flags, p_count, p_sprite_attributes, p_sprite_flags, p_count_3, p_source_data, p_source_data_2, p_sound_data, p_carry);
 				return;
@@ -2049,7 +2049,7 @@ void update_object_screen_x_clamped(uint32_t object, uint32_t *p_sprite_flags, u
 		return;
 	}
 	status = OBJECT(object)->status;
-	if ((int32_t)*p_screen_x <= 0x1700000)
+	if ((int32_t)*p_screen_x <= FIXED_X(PAST_RIGHT(-0x20)))
 	{
 		if ((section_flags & 0x80u) != 0u)
 		{
@@ -2063,7 +2063,7 @@ void update_object_screen_x_clamped(uint32_t object, uint32_t *p_sprite_flags, u
 			update_mounted_sprite_batch(object, p_sprite_flags, p_screen_x, p_sprite_data, p_new_screen_x, p_sprite_y_low, p_sprite_y_high, p_carry);
 			return;
 		}
-		if ((boss_carrier_object == 0u || OBJECT(object)->x_speed < 0) && (int32_t)*p_screen_x < 0x900000)
+		if ((boss_carrier_object == 0u || OBJECT(object)->x_speed < 0) && (int32_t)*p_screen_x < FIXED_X(PAST_LEFT(-0x20)))
 		{
 			if ((status & 0x402u) == 0u)
 			{
@@ -2089,7 +2089,7 @@ void update_object_screen_x_clamped(uint32_t object, uint32_t *p_sprite_flags, u
 				update_mounted_sprite_batch(object, p_sprite_flags, p_screen_x, p_sprite_data, p_new_screen_x, p_sprite_y_low, p_sprite_y_high, p_carry);
 				return;
 			}
-			if (current_position < 0x900000u)
+			if (current_position < FIXED_X(PAST_LEFT(-0x20)))
 			{
 				*p_screen_x = current_position;
 				OBJECT(object)->terrain_flags |= 0x8000u;
@@ -2099,7 +2099,7 @@ void update_object_screen_x_clamped(uint32_t object, uint32_t *p_sprite_flags, u
 				update_mounted_sprite_batch(object, p_sprite_flags, p_screen_x, p_sprite_data, p_new_screen_x, p_sprite_y_low, p_sprite_y_high, p_carry);
 				return;
 			}
-			*p_screen_x = 0x900000u;
+			*p_screen_x = FIXED_X(PAST_LEFT(-0x20));
 			OBJECT(object)->terrain_flags |= 0x8000u;
 			OBJECT(object)->x_fixed = *p_screen_x;
 			OBJECT(object + 0x80u)->saved_x_fixed = OBJECT(object)->x_fixed;
@@ -2122,7 +2122,7 @@ void update_object_screen_x_clamped(uint32_t object, uint32_t *p_sprite_flags, u
 		{
 			move_object_y_within_limit(object, p_speed_offset, p_new_screen_x, p_carry);
 			if (OBJECT(object)->x_speed >= 0)
-				*p_screen_x = 0x1700000u;
+				*p_screen_x = FIXED_X(PAST_RIGHT(-0x20));
 			OBJECT(object)->terrain_flags |= 0x4000u;
 			OBJECT(object)->x_fixed = *p_screen_x;
 			OBJECT(object + 0x80u)->saved_x_fixed = OBJECT(object)->x_fixed;
@@ -2134,7 +2134,7 @@ void update_object_screen_x_clamped(uint32_t object, uint32_t *p_sprite_flags, u
 		if (*p_carry)
 		{
 			if (OBJECT(object)->x_speed >= 0)
-				*p_screen_x = 0x1700000u;
+				*p_screen_x = FIXED_X(PAST_RIGHT(-0x20));
 			OBJECT(object)->terrain_flags |= 0x4000u;
 		}
 		else
@@ -2723,9 +2723,9 @@ void update_horse_rider_mount(uint32_t *p_sprite_flags, uint32_t *p_mount_y_posi
 		OBJECT(*p_horse_rider + 0x80u)->x_fixed = OBJECT(*p_horse_rider)->y_fixed;
 		add_linked_object_offset(*p_horse_rider, &ignored_2, p_linked_object);
 		get_object_speed_offset(*p_horse_rider, &ignored_2, p_mount_y_position, &current_position);
-		if ((int32_t)*p_mount_y_position <= 0x1700000)
+		if ((int32_t)*p_mount_y_position <= FIXED_X(PAST_RIGHT(-0x20)))
 		{
-			if ((int32_t)*p_mount_y_position < 0x900000)
+			if ((int32_t)*p_mount_y_position < FIXED_X(PAST_LEFT(-0x20)))
 			{
 				if (OBJECT(*p_horse_rider)->x_speed < 0)
 					*p_mount_y_position = current_position;

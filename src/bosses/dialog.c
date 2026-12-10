@@ -3,7 +3,7 @@
  *    Description: the bosses' lines and the explosions of their defeat
  *    Version:     0.1.0
  *    Created:     29-11-2026
- *    Modified:    09-12-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Sunset Riders (arcade, Konami 1991): the game's 68000 program decompiled into C by
@@ -328,7 +328,7 @@ uint32_t init_explosion_effect(uint32_t object)
 	OBJECT(object + 0x100u)->draw_order = 8u;
 	OBJECT(object + 0x180u)->draw_order = 8u;
 	OBJECT(object)->animation = 0xCu;
-	OBJECT(object)->x = 0x1A0u;
+	OBJECT(object)->x = PAST_RIGHT(0x10);
 	OBJECT(object)->y = 0x38u;
 	OBJECT(object)->x_speed = -0x180;
 	featured_object = object;

@@ -3,7 +3,7 @@
  *    Description: the four cowboys: their moves, shots, hits, deaths and lives
  *    Version:     0.1.0
  *    Created:     29-11-2026
- *    Modified:    09-12-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Sunset Riders (arcade, Konami 1991): the game's 68000 program decompiled into C by
@@ -2646,7 +2646,7 @@ void resolve_rider_collision_state(uint32_t tile_number, uint32_t rider, uint32_
 				OBJECT(rider)->mirrored = 1u;
 			else if (OBJECT(rider + 0x80u)->action_time != 0u)
 			{
-				if ((int16_t)OBJECT(rider)->x < 0 || OBJECT(rider)->x < 0x58u)
+				if ((int16_t)OBJECT(rider)->x < 0 || X_BETWEEN(OBJECT(rider)->x, PAST_LEFT(0x70), PAST_LEFT(0x18)))
 				{
 					OBJECT(rider)->mirrored = 1u;
 					*p_x_position = (*p_x_position & ~0xFF00u) | (probe_x_8_15 & 0xFF00u);
@@ -2669,11 +2669,11 @@ void resolve_rider_collision_state(uint32_t tile_number, uint32_t rider, uint32_
 					}
 					return;
 				}
-				if (OBJECT(rider)->x < 0x70u)
+				if (X_BETWEEN(OBJECT(rider)->x, PAST_LEFT(0x70), PAST_LEFT(0)))
 					OBJECT(rider)->wait = 1u;
-				else if (OBJECT(rider)->x >= 0x190u)
+				else if (!X_BETWEEN(OBJECT(rider)->x, PAST_LEFT(0x70), PAST_RIGHT(0)))
 				{
-					if (OBJECT(rider)->x < 0x1C0u)
+					if (X_BETWEEN(OBJECT(rider)->x, PAST_LEFT(0x70), PAST_RIGHT(0x30)))
 					{
 						OBJECT(rider)->wait = 1u;
 						*p_x_position = (*p_x_position & ~0xFF00u) | (probe_x_8_15 & 0xFF00u);
@@ -2898,7 +2898,7 @@ uint32_t set_rider_facing_by_x(uint32_t object)
 	mirrored = 0u;
 	probe_x_8_15 = 0u;
 	OBJECT(object + 0x80u)->step = 1u;
-	if ((section_flags & 0x80u) != 0u || (int16_t)OBJECT(object)->x < 0 || OBJECT(object)->x < 0x58u || (OBJECT(object)->x < 0x1C0u && OBJECT(object)->x < 0x100u))
+	if ((section_flags & 0x80u) != 0u || (int16_t)OBJECT(object)->x < 0 || X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_LEFT(0x18)) || (X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_RIGHT(0x30)) && OBJECT(object)->x < 0x100u))
 		mirrored = (uint8_t)(mirrored + 1u);
 	OBJECT(object)->mirrored = mirrored;
 	OBJECT(object)->step = 0u;
@@ -2922,19 +2922,19 @@ uint32_t set_rider_facing_by_edges(uint32_t object)
 	}
 	if (OBJECT(object + 0x80u)->action_time == 0u)
 		return set_rider_facing_by_x(object);
-	if ((int16_t)OBJECT(object)->x < 0 || OBJECT(object)->x < 0x58u)
+	if ((int16_t)OBJECT(object)->x < 0 || X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_LEFT(0x18)))
 	{
 		OBJECT(object)->mirrored = 1u;
 		OBJECT(object)->step = 0u;
 		return facing_result;
 	}
-	if (OBJECT(object)->x < 0x70u || OBJECT(object)->x >= 0x1C0u)
+	if (X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_LEFT(0)) || !X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_RIGHT(0x30)))
 	{
 		OBJECT(object)->mirrored = 0u;
 		OBJECT(object)->step = 0u;
 		return facing_result;
 	}
-	if (OBJECT(object)->x >= 0x190u)
+	if (!X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_RIGHT(0)))
 	{
 		OBJECT(object)->mirrored = 1u;
 		OBJECT(object)->step = 0u;
@@ -3098,13 +3098,13 @@ void update_rider_mounted_state(uint32_t tile_number, uint32_t rider, uint32_t *
 				OBJECT(rider)->mirrored = 1u;
 			else if (OBJECT(rider + 0x80u)->action_time != 0u)
 			{
-				if ((int16_t)OBJECT(rider)->x < 0 || OBJECT(rider)->x < 0x58u)
+				if ((int16_t)OBJECT(rider)->x < 0 || X_BETWEEN(OBJECT(rider)->x, PAST_LEFT(0x70), PAST_LEFT(0x18)))
 					OBJECT(rider)->mirrored = 1u;
-				else if (OBJECT(rider)->x < 0x70u)
+				else if (X_BETWEEN(OBJECT(rider)->x, PAST_LEFT(0x70), PAST_LEFT(0)))
 					OBJECT(rider)->wait = 1u;
-				else if (OBJECT(rider)->x >= 0x190u)
+				else if (!X_BETWEEN(OBJECT(rider)->x, PAST_LEFT(0x70), PAST_RIGHT(0)))
 				{
-					if (OBJECT(rider)->x >= 0x1C0u)
+					if (!X_BETWEEN(OBJECT(rider)->x, PAST_LEFT(0x70), PAST_RIGHT(0x30)))
 						OBJECT(rider)->mirrored = 0u;
 					else
 						OBJECT(rider)->wait = 1u;
@@ -3372,7 +3372,7 @@ void update_rider_platform_state(uint32_t tile_number, uint32_t object, uint32_t
 				OBJECT(object)->mirrored = 1u;
 			else if (OBJECT(object + 0x80u)->action_time != 0u)
 			{
-				if ((int16_t)OBJECT(object)->x < 0 || OBJECT(object)->x < 0x58u)
+				if ((int16_t)OBJECT(object)->x < 0 || X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_LEFT(0x18)))
 				{
 					OBJECT(object)->mirrored = 1u;
 					*p_x_position = (*p_x_position & ~0xFF00u) | (probe_x_8_15 & 0xFF00u);
@@ -3395,11 +3395,11 @@ void update_rider_platform_state(uint32_t tile_number, uint32_t object, uint32_t
 					}
 					return;
 				}
-				if (OBJECT(object)->x < 0x70u)
+				if (X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_LEFT(0)))
 					OBJECT(object)->wait = 1u;
-				else if (OBJECT(object)->x >= 0x190u)
+				else if (!X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_RIGHT(0)))
 				{
-					if (OBJECT(object)->x < 0x1C0u)
+					if (X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_RIGHT(0x30)))
 					{
 						OBJECT(object)->wait = 1u;
 						*p_x_position = (*p_x_position & ~0xFF00u) | (probe_x_8_15 & 0xFF00u);
@@ -3626,7 +3626,7 @@ void check_rider_map_and_shoot(uint32_t tile_number, uint32_t object, uint32_t *
 				OBJECT(object)->mirrored = 1u;
 			else if (OBJECT(object + 0x80u)->action_time != 0u)
 			{
-				if ((int16_t)OBJECT(object)->x < 0 || OBJECT(object)->x < 0x58u)
+				if ((int16_t)OBJECT(object)->x < 0 || X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_LEFT(0x18)))
 				{
 					OBJECT(object)->mirrored = 1u;
 					*p_screen_x = (*p_screen_x & ~0xFF00u) | (probe_x_8_15 & 0xFF00u);
@@ -3649,11 +3649,11 @@ void check_rider_map_and_shoot(uint32_t tile_number, uint32_t object, uint32_t *
 					}
 					return;
 				}
-				if (OBJECT(object)->x < 0x70u)
+				if (X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_LEFT(0)))
 					OBJECT(object)->wait = 1u;
-				else if (OBJECT(object)->x >= 0x190u)
+				else if (!X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_RIGHT(0)))
 				{
-					if (OBJECT(object)->x < 0x1C0u)
+					if (X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_RIGHT(0x30)))
 					{
 						OBJECT(object)->wait = 1u;
 						*p_screen_x = (*p_screen_x & ~0xFF00u) | (probe_x_8_15 & 0xFF00u);
@@ -5556,10 +5556,10 @@ uint32_t check_object_screen_position(uint32_t object)
 	if (view_offset < 0xD0u)
 	{
 		x = OBJECT(object)->x;
-		view_offset = (uint16_t)(x - 0x60u);
-		if (x >= 0x60u)
+		view_offset = (uint16_t)(x - PAST_LEFT(0x10));
+		if (x >= PAST_LEFT(0x10))
 		{
-			on_screen = view_offset < 0x148u;
+			on_screen = view_offset < SCREEN_SPAN(0x10, 0x18);
 			probe_x_8_15 = view_offset;
 			return on_screen;
 		}
@@ -9152,10 +9152,10 @@ uint32_t update_group_window_facing(uint32_t x_position, uint32_t group_object)
 		if (boss_active != 0u || timed_spawns_halted == 0u)
 			return x_position;
 		angle = 0x40u;
-		if (OBJECT(group_object)->x >= 0x50u)
+		if (!X_BETWEEN(OBJECT(group_object)->x, PAST_LEFT(0x70), PAST_LEFT(0x20)))
 		{
 			angle = 0xC0u;
-			if (OBJECT(group_object)->x >= 0x1B0u)
+			if (!X_BETWEEN(OBJECT(group_object)->x, PAST_LEFT(0x70), PAST_RIGHT(0x20)))
 			{
 				if (angle == OBJECT(group_object)->angle)
 					return x_position;
@@ -9202,10 +9202,10 @@ uint32_t update_group_window_facing(uint32_t x_position, uint32_t group_object)
 		if (boss_active != 0u || timed_spawns_halted == 0u)
 			return x_position;
 		angle = 0x40u;
-		if (OBJECT(group_object)->x >= 0x50u)
+		if (!X_BETWEEN(OBJECT(group_object)->x, PAST_LEFT(0x70), PAST_LEFT(0x20)))
 		{
 			angle = 0xC0u;
-			if (OBJECT(group_object)->x >= 0x1B0u)
+			if (!X_BETWEEN(OBJECT(group_object)->x, PAST_LEFT(0x70), PAST_RIGHT(0x20)))
 			{
 				if (angle == OBJECT(group_object)->angle)
 					return x_position;

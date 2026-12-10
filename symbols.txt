@@ -31616,3 +31616,141 @@ local apply_late_block_hits_to_players 012310 r5 later_y_gap
 local apply_late_block_hits_to_players 0122F6 r6 later_x_overlap_limit
 local apply_late_block_hits_to_players 01230A r7 later_y_overlap_limit
 elements glyph_byte u8 rom
+
+# ======== the screen's edges an object's screen x is checked against ========
+# The board shows screen x 0070-018F; the code puts objects in, takes them away, stops them, keeps them in or turns
+# them back a little past one side or the other, each with its own numbers. Here they are by the edge and the margin
+# past it (runtime/include/game/support.h: SCREEN_LEFT 70, SCREEN_RIGHT 190, PAST_LEFT(m) = 70 - m, PAST_RIGHT(m) =
+# 190 + m, SCREEN_SPAN(l, r) = PAST_RIGHT(r) - PAST_LEFT(l), X_BETWEEN(x, from, to) = from <= x < to as the CPU's
+# unsigned 16-bit test, WIDER_LEFT(d) and WIDER_RIGHT(d) = d + what the port shows more there, FIXED_X(x) = x in
+# 16.16), the same numbers on the board, and a port with a wider screen (SCREEN_MORE_LEFT, SCREEN_MORE_RIGHT) moves
+# them. constant lines: a signed compare, x less the left limit compared with the span (the code keeps the
+# difference), a 16.16 or a placement; window lines: an unsigned test of x against LOW-HIGH (HIGH not in it), x <
+# HIGH being LOW 0, the 0 an x left of the screen wraps past (PAST_LEFT(0x70)). The places inside the screen (a boss
+# that stops at 00C0, an enemy that turns at 0100, the spans an enemy attacks from) are the play's, not the edges',
+# and keep their numbers. So do the tests of x < 0 (70 past the left edge: a sign test, no number to name), the
+# camera's (calculate_camera_scroll_bounds, check_camera_x_bounds) and the ROM's window_box tables (data, no code).
+#
+# ---- taken away ----
+# off the play area: left of 0060 or at 01A0 or right of it
+window check_object_screen_bounds 0 60 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0x10)
+window check_object_screen_bounds 0 1A0 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0x10)
+# a boss's projectiles outside 0060-018F: those that move sideways, and the part_animation 5 ones' flag
+window update_boss_projectiles 60 190 X_BETWEEN PAST_LEFT(0x10) PAST_RIGHT(0)
+constant update_boss_projectile_screen_pos 60 PAST_LEFT(0x10)
+constant update_boss_projectile_screen_pos 130 SCREEN_SPAN(0x10, 0)
+# left of 0080 (16 pixels in), signed
+constant update_scenery_position_timer 80 PAST_LEFT(-0x10)
+# at -0030 or left of it, signed (FFD0 is -0030)
+constant update_scroll_from_offsets FFD0 PAST_LEFT(0xA0)
+# the horse rider's group objects left of 0070
+window update_group_scroll_position 0 70 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0)
+# the enemy slot table cleared once x + 30, or x + 10, goes negative
+constant reset_enemy_slot_table 30 WIDER_LEFT(0x30)
+constant clear_slot_table_if_offscreen 10 WIDER_LEFT(0x10)
+# the boss's groups cleared outside 0063-0197 (x_fixed)
+constant update_boss_state 630000 FIXED_X(PAST_LEFT(0xD))
+constant update_boss_state 1350000 FIXED_X(SCREEN_SPAN(0xD, 8))
+# ---- stopped, kept in, turned back ----
+# the speed ends at 0090 or 0170 (32 pixels in), by the side the object faces
+window check_object_screen_limit 0 90 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(-0x20)
+window check_object_screen_limit 0 170 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(-0x20)
+window stop_object_at_screen_edge 0 90 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(-0x20)
+window stop_object_at_screen_edge 0 170 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(-0x20)
+# an enemy stopped left of 0080 or at 0180 or right of it
+window stop_enemy_at_screen_edge 0 80 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(-0x10)
+window stop_enemy_at_screen_edge 0 180 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(-0x10)
+# a boss on its mount kept in 0090-0170 (x_fixed)
+constant update_object_screen_x_clamped 900000 FIXED_X(PAST_LEFT(-0x20))
+constant update_object_screen_x_clamped 1700000 FIXED_X(PAST_RIGHT(-0x20))
+constant update_horse_rider_mount 900000 FIXED_X(PAST_LEFT(-0x20))
+constant update_horse_rider_mount 1700000 FIXED_X(PAST_RIGHT(-0x20))
+# held at 0010 at the least (the window is the test, the constant the x it is given)
+window clamp_object_x_to_minimum 0 10 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0x60)
+constant clamp_object_x_to_minimum 10 PAST_LEFT(0x60)
+# turned back outside 0008-01F7
+window dark_horse_death_sequence 0 8 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0x68)
+window dark_horse_death_sequence 0 1F8 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0x68)
+window check_explosion_bounds 0 8 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0x68)
+window check_explosion_bounds 0 1F8 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0x68)
+# a group object herded back: left of 0050 it faces right, from 01B0 on it faces left
+window handle_group_window_position 0 50 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0x20)
+window handle_group_window_position 0 1B0 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0x20)
+window update_group_window_facing 0 50 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0x20)
+window update_group_window_facing 0 1B0 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0x20)
+# held at the right edge: faster left of 0168, slower right of 01A8
+window update_hit_stun_timer 0 168 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(-0x28)
+window update_hit_stun_timer 0 1A9 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0x19)
+# retired left of 0048, signed (its flags cleared, the scene's next step)
+constant retire_object_at_left_edge 48 PAST_LEFT(0x28)
+# ---- riders turned near the sides: left of 0061 (or 0058) and left of 0070, at 0190 and at 01C0 or right of it ----
+window resolve_rider_sprite_collisions 0 61 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0xF)
+window resolve_rider_sprite_collisions 0 70 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0)
+window resolve_rider_sprite_collisions 0 190 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0)
+window resolve_rider_sprite_collisions 0 1C0 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0x30)
+window update_rider_surface_state 0 61 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0xF)
+window update_rider_surface_state 0 70 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0)
+window update_rider_surface_state 0 190 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0)
+window update_rider_surface_state 0 1C0 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0x30)
+window rider_check_platform_landing 0 61 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0xF)
+window rider_check_platform_landing 0 70 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0)
+window rider_check_platform_landing 0 190 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0)
+window rider_check_platform_landing 0 1C0 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0x30)
+window resolve_rider_platform_collision 0 61 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0xF)
+window resolve_rider_platform_collision 0 70 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0)
+window resolve_rider_platform_collision 0 190 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0)
+window resolve_rider_platform_collision 0 1C0 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0x30)
+window resolve_rider_collision_state 0 58 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0x18)
+window resolve_rider_collision_state 0 70 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0)
+window resolve_rider_collision_state 0 190 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0)
+window resolve_rider_collision_state 0 1C0 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0x30)
+window check_rider_map_and_shoot 0 58 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0x18)
+window check_rider_map_and_shoot 0 70 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0)
+window check_rider_map_and_shoot 0 190 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0)
+window check_rider_map_and_shoot 0 1C0 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0x30)
+window update_rider_mounted_state 0 58 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0x18)
+window update_rider_mounted_state 0 70 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0)
+window update_rider_mounted_state 0 190 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0)
+window update_rider_mounted_state 0 1C0 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0x30)
+window update_rider_platform_state 0 58 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0x18)
+window update_rider_platform_state 0 70 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0)
+window update_rider_platform_state 0 190 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0)
+window update_rider_platform_state 0 1C0 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0x30)
+window set_rider_facing_by_edges 0 58 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0x18)
+window set_rider_facing_by_edges 0 70 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0)
+window set_rider_facing_by_edges 0 190 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0)
+window set_rider_facing_by_edges 0 1C0 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0x30)
+# (its 0100, the middle of the screen, is the play's)
+window set_rider_facing_by_x 0 58 X_BETWEEN PAST_LEFT(0x70) PAST_LEFT(0x18)
+window set_rider_facing_by_x 0 1C0 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0x30)
+# ---- acts only while on the screen, or once past a side ----
+# the visible columns, 0060-01A7, as x less 0060
+constant check_object_screen_position 60 PAST_LEFT(0x10)
+constant check_object_screen_position 148 SCREEN_SPAN(0x10, 0x18)
+# 16 pixels in from the edges, 0080-017F, as x less 0060 and then less 20 more
+constant set_timers_from_difficulty_if_in_range 60 PAST_LEFT(0x10)
+constant set_timers_from_difficulty_if_in_range 100 SCREEN_SPAN(-0x10, -0x10)
+constant update_enemy_spawn_behaviour 60 PAST_LEFT(0x10)
+constant update_enemy_spawn_behaviour 100 SCREEN_SPAN(-0x10, -0x10)
+constant update_npc_random_action 60 PAST_LEFT(0x10)
+constant update_npc_random_action 100 SCREEN_SPAN(-0x10, -0x10)
+constant boss_check_screen_position 60 PAST_LEFT(0x10)
+constant boss_check_screen_position 100 SCREEN_SPAN(-0x10, -0x10)
+# 0080-0180, as x less 0080
+constant check_rider_screen_bounds 80 PAST_LEFT(-0x10)
+constant check_rider_screen_bounds 101 SCREEN_SPAN(-0x10, -0xF)
+constant update_timed_horizontal_move 80 PAST_LEFT(-0x10)
+constant update_timed_horizontal_move 101 SCREEN_SPAN(-0x10, -0xF)
+# sprites are looked for left of 0198, an enemy hits left of 0180, the riderless horse runs from 0180 on
+window find_sprite_in_window_if_close 0 198 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(8)
+window update_enemy_blink_cycle 0 180 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(-0x10)
+window update_enemy_horse_position 0 180 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(-0x10)
+# the horse rider that has run off to the right: from 01B0 and from 01DC on
+window set_timer_on_threshold 0 1B0 X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0x20)
+window spawn_boss_group_facing_right 0 1DC X_BETWEEN PAST_LEFT(0x70) PAST_RIGHT(0x4C)
+# ---- put in at a side ----
+constant init_explosion_effect 1A0 PAST_RIGHT(0x10)
+# a spawn list's entries start 10 pixels ahead of the scroll and are put at 01B0 less how far past that they are:
+# both move together, so that each starts earlier and at the same place of the stage
+constant fill_spawn_slots_from_lists 100000 FIXED_X(WIDER_RIGHT(0x10))
+constant allocate_wave_entry 1B00000 FIXED_X(PAST_RIGHT(0x20))

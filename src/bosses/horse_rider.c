@@ -3,7 +3,7 @@
  *    Description: the boss who fights on horseback
  *    Version:     0.1.0
  *    Created:     29-11-2026
- *    Modified:    09-12-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Sunset Riders (arcade, Konami 1991): the game's 68000 program decompiled into C by
@@ -6403,9 +6403,9 @@ void boss_spawn_group_facing_right(uint32_t boss, uint32_t *p_sprite_index, uint
 /* Raises the object's x to a minimum of 16 and, when it was below, clears all flags except bit 4. */
 void clamp_object_x_to_minimum(uint32_t object)
 {
-	if (OBJECT(object)->x < 0x10u)
+	if (X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_LEFT(0x60)))
 	{
-		OBJECT(object)->x = 0x10u;
+		OBJECT(object)->x = PAST_LEFT(0x60);
 		OBJECT(object)->flags &= 0x10u;
 	}
 }
@@ -6500,7 +6500,7 @@ void update_group_scroll_position(uint32_t *p_player_index, uint32_t *p_scroll_o
 
 	clear_object_slots(*p_group, p_scroll_offset, p_end_address);
 	*p_scroll_offset = apply_scroll_movement_to_object(*p_scroll_offset, *p_group);
-	if (OBJECT(*p_group)->x < 0x70u)
+	if (X_BETWEEN(OBJECT(*p_group)->x, PAST_LEFT(0x70), PAST_LEFT(0)))
 	{
 		if (*p_group == SPRITE_RAM + 0x1C80u || *p_group == SPRITE_RAM + 0x1F80u || *p_group == SPRITE_RAM + 0x2280u || *p_group == SPRITE_RAM + 0x2580u)
 			clear_group_state(*p_group, p_player_index, p_scroll_offset, p_end_address, &ignored);
@@ -7617,7 +7617,7 @@ void spawn_boss_group_facing_right(uint32_t object, uint32_t *p_sprite_index, ui
 	uint32_t ignored_6 = 0;
 	uint32_t count = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0;
 
-	if (OBJECT(object)->x < 0x1DCu)
+	if (X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_RIGHT(0x4C)))
 		return;
 	OBJECT(object)->x_speed = 0;
 	count = 0x153u;
@@ -8917,7 +8917,7 @@ void boss_slide_scroll(uint32_t boss, uint32_t *p_direction_flag, uint32_t *p_sp
 /* Sets the object's counter at offset 0x35 to 0x28 when the value at offset 0x50 reaches 0x1B0 or more. */
 void set_timer_on_threshold(uint32_t object)
 {
-	if (OBJECT(object)->x >= 0x1B0u)
+	if (!X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_RIGHT(0x20)))
 		OBJECT(object)->counter = 0x28u;
 }
 

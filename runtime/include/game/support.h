@@ -3,9 +3,9 @@
  *    Description: what the decompiled 68000 program (src/) uses besides its own C: the work RAM, the program's data
  *                 from the assets, the board's devices on the bus, the frame and the interrupts, and the 68000's
  *                 arithmetic where the IR does not spell it out
- *    Version:     0.2.0
+ *    Version:     0.3.0
  *    Created:     29-11-2026
- *    Modified:    08-12-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -54,6 +54,40 @@ extern "C" {
 #else
 #define CONSOLE_ORIGINAL(name) name
 #endif
+
+/* ---- the screen's edges, as an object's screen x reads them ----
+   The board shows screen x 0070-018F (SCREEN_LEFT up to SCREEN_RIGHT: an object's x goes to its sprite, and the
+   K053245's offsets put the first of the 288 columns at x 0070); an object is put in, taken away, stopped, kept in
+   or turned back a little past one side or the other. The code's numbers for those places are written by the edge
+   and how far past it they are (symbols.txt constant and window lines), so that a port with a wider screen moves
+   them: SCREEN_MORE_LEFT and SCREEN_MORE_RIGHT are how much more it shows at each side (a port's console build,
+   SSRIDERS_CONSOLE, sets screen_more_left and screen_more_right every frame), 0 on the board. */
+#define SCREEN_LEFT  0x70
+#define SCREEN_RIGHT 0x190
+#ifdef SSRIDERS_CONSOLE
+extern int screen_more_left, screen_more_right;
+#define SCREEN_MORE_LEFT  screen_more_left
+#define SCREEN_MORE_RIGHT screen_more_right
+#else
+#define SCREEN_MORE_LEFT  0
+#define SCREEN_MORE_RIGHT 0
+#endif
+/* The x 'margin' past the left edge (to its left) and past the right edge (the first x right of it); a negative
+   margin is inside the screen */
+#define PAST_LEFT(margin)  (SCREEN_LEFT - SCREEN_MORE_LEFT - (margin))
+#define PAST_RIGHT(margin) (SCREEN_RIGHT + SCREEN_MORE_RIGHT + (margin))
+/* How many x there are from PAST_LEFT(left_margin) up to PAST_RIGHT(right_margin): what the code compares an x less
+   PAST_LEFT(left_margin) with, unsigned, to tell whether it is in between */
+#define SCREEN_SPAN(left_margin, right_margin) (PAST_RIGHT(right_margin) - PAST_LEFT(left_margin))
+/* Whether x is 'from' or right of it and left of 'to', as the CPU tells it: x less 'from' below the range's length,
+   unsigned in 16 bits (an x left of 0 is right of every other, as FFxx) */
+#define X_BETWEEN(x, from, to) ((uint16_t)((x) - (from)) < (uint16_t)((to) - (from)))
+/* A distance the code counts from a side, with what a wider screen shows more there: what it adds to an x before it
+   asks whether the sum is negative, or how far ahead of the scroll something starts */
+#define WIDER_LEFT(distance)  ((distance) + SCREEN_MORE_LEFT)
+#define WIDER_RIGHT(distance) ((distance) + SCREEN_MORE_RIGHT)
+/* x as the objects' x_fixed has it, 16.16 (signed: the code compares it both ways) */
+#define FIXED_X(x) ((x) * 0x10000)
 
 /* ---- the work RAM ---- */
 

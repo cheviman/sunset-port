@@ -3,7 +3,7 @@
  *    Description: a stage's set-up: its scenes, scenery and display
  *    Version:     0.1.0
  *    Created:     29-11-2026
- *    Modified:    09-12-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Sunset Riders (arcade, Konami 1991): the game's 68000 program decompiled into C by
@@ -2177,7 +2177,7 @@ void update_scenery_collision_state(uint32_t tile_number, uint32_t object, uint3
    screen. */
 void clear_slot_table_if_offscreen(uint32_t object)
 {
-	if ((int16_t)(OBJECT(object)->x + 0x10u) < 0)
+	if ((int16_t)(OBJECT(object)->x + WIDER_LEFT(0x10)) < 0)
 		clear_enemy_slot_table(object);
 }
 

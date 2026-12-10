@@ -3,7 +3,7 @@
  *    Description: the cowboys' states: standing, sliding, jumping and the controls that change them
  *    Version:     0.1.0
  *    Created:     29-11-2026
- *    Modified:    09-12-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Sunset Riders (arcade, Konami 1991): the game's 68000 program decompiled into C by
@@ -493,8 +493,8 @@ void update_timed_horizontal_move(uint32_t boss, uint32_t *p_target_x, uint32_t 
 	}
 	else
 	{
-		*p_y_speed = (*p_y_speed & ~0xFFFFu) | (uint16_t)(*p_y_speed - 0x80u);
-		if ((uint16_t)*p_y_speed >= 0x101u)
+		*p_y_speed = (*p_y_speed & ~0xFFFFu) | (uint16_t)(*p_y_speed - PAST_LEFT(-0x10));
+		if ((uint16_t)*p_y_speed >= SCREEN_SPAN(-0x10, -0xF))
 		{
 			probe_tile_kind_0_15 = *p_y_speed;
 			reset_player_to_idle(boss);
@@ -629,8 +629,8 @@ uint32_t check_rider_screen_bounds(uint32_t result_carry, uint32_t player)
 		reset_player_to_idle(player);
 		return result_carry;
 	}
-	screen_x_offset -= 0x80u;
-	if (screen_x_offset >= 0x101u)
+	screen_x_offset -= PAST_LEFT(-0x10);
+	if (screen_x_offset >= SCREEN_SPAN(-0x10, -0xF))
 	{
 		probe_tile_kind_0_15 = screen_x_offset;
 		reset_player_to_idle(player);

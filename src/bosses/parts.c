@@ -3,7 +3,7 @@
  *    Description: the bosses' parts, sprites and shots
  *    Version:     0.1.0
  *    Created:     29-11-2026
- *    Modified:    09-12-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Sunset Riders (arcade, Konami 1991): the game's 68000 program decompiled into C by
@@ -316,7 +316,7 @@ void update_boss_projectiles(uint32_t count, uint32_t priority_flags, uint32_t s
 						apply_scroll_movement_to_object(final_y, object);
 						final_y = update_entity_scroll_position(object);
 						x = OBJECT(object)->x;
-						if ((uint16_t)OBJECT(object)->x_speed == 0u || (x >= 0x60 && x <= 0x18F))
+						if ((uint16_t)OBJECT(object)->x_speed == 0u || X_BETWEEN(x, PAST_LEFT(0x10), PAST_RIGHT(0)))
 						{
 							if ((uint16_t)OBJECT(object)->y_speed == 0u)
 							{
@@ -1493,8 +1493,8 @@ void update_boss_projectile_screen_pos(uint32_t projectile, uint32_t *p_x_positi
 	else
 	{
 		*p_x_position = (*p_x_position & ~0xFFFFu) | OBJECT(projectile)->x;
-		*p_x_position = (*p_x_position & ~0xFFFFu) | (uint16_t)(*p_x_position - 0x60u);
-		if ((uint16_t)*p_x_position >= 0x130u)
+		*p_x_position = (*p_x_position & ~0xFFFFu) | (uint16_t)(*p_x_position - PAST_LEFT(0x10));
+		if ((uint16_t)*p_x_position >= SCREEN_SPAN(0x10, 0))
 		{
 			*p_off_screen = 1u;
 			probe_x_8_15 = *p_x_position;

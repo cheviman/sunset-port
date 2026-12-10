@@ -3,7 +3,7 @@
  *    Description: the bosses' entrances and the outlaws they call
  *    Version:     0.1.0
  *    Created:     29-11-2026
- *    Modified:    09-12-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Sunset Riders (arcade, Konami 1991): the game's 68000 program decompiled into C by
@@ -382,7 +382,7 @@ uint32_t spawn_type_minus_83(uint32_t table)
    0x50 plus 0x30 is negative. */
 void reset_enemy_slot_table(uint32_t table)
 {
-	if (camera_stopped != 0u || (int16_t)(OBJECT(table)->x + 0x30u) < 0)
+	if (camera_stopped != 0u || (int16_t)(OBJECT(table)->x + WIDER_LEFT(0x30)) < 0)
 		clear_enemy_slot_table(table);
 }
 

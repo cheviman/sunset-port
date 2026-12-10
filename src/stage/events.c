@@ -3,7 +3,7 @@
  *    Description: a stage's events as it scrolls: the commands that bring in objects and change its state
  *    Version:     0.1.0
  *    Created:     29-11-2026
- *    Modified:    09-12-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Sunset Riders (arcade, Konami 1991): the game's 68000 program decompiled into C by
@@ -567,7 +567,7 @@ void fill_spawn_slots_from_lists(uint32_t *p_object_type, uint32_t *p_shift_amou
 		slot_count = 0xFu;
 		probe_tile_kind_0_15 = 0xFu;
 		*p_entry_table = spawn_list_front;
-		*p_available_space = AT32(layer_a_progress, -2) + 0x100000u;
+		*p_available_space = AT32(layer_a_progress, -2) + FIXED_X(WIDER_RIGHT(0x10));
 		ground_distance_0_7 = *p_available_space;
 		shift_amount = spawn_shift_front;
 		*p_object_type = 0u;
@@ -578,7 +578,7 @@ void fill_spawn_slots_from_lists(uint32_t *p_object_type, uint32_t *p_shift_amou
 		if ((int16_t)slot_count >= 0)
 		{
 			*p_entry_table = spawn_list_back;
-			*p_available_space = layer_b_progress + 0x100000u;
+			*p_available_space = layer_b_progress + FIXED_X(WIDER_RIGHT(0x10));
 			ground_distance_0_7 = *p_available_space;
 			shift_amount = spawn_shift_back;
 			*p_object_type = 0x40u;
@@ -628,7 +628,7 @@ void allocate_wave_entry(uint8_t object_type, uint8_t shift_amount, uint32_t ava
 			WAVE_SLOT(*p_entry_table)->spawn_flags = object_type;
 			*p_remaining_value = 0u - *p_remaining_value;
 			WAVE_SLOT(*p_entry_table)->distance = *p_remaining_value;
-			WAVE_SLOT(*p_entry_table)->x_fixed = *p_remaining_value + 0x1B00000u;
+			WAVE_SLOT(*p_entry_table)->x_fixed = *p_remaining_value + FIXED_X(PAST_RIGHT(0x20));
 			*p_remaining_value = SPAWN_TRIGGER(*p_wave_data)->position & 0x3Fu;
 			*p_remaining_value = (uint16_t)(*p_remaining_value << 3);
 			*p_wave_data += 2u;
@@ -4238,7 +4238,7 @@ void find_sprite_in_window_if_close(uint32_t object, uint32_t *p_y_range, uint32
 {
 	uint32_t window = 0;
 
-	if (OBJECT(object)->x < 0x198u)
+	if (X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_RIGHT(8)))
 	{
 		window = object;
 		find_visible_sprite_in_window(window, p_y_range, p_x_range, p_y_distance, p_sprite_slot);
@@ -4516,7 +4516,7 @@ uint32_t spawn_enemy_type_44(uint32_t object)
    its second part's flags for four steps and sets it for the next four, making the part blink. */
 void update_enemy_blink_cycle(uint32_t enemy)
 {
-	if (OBJECT(enemy)->x < 0x180u)
+	if (X_BETWEEN(OBJECT(enemy)->x, PAST_LEFT(0x70), PAST_RIGHT(-0x10)))
 		OBJECT(enemy)->combat = 0x40u;
 	OBJECT(enemy)->wait++;
 	if ((OBJECT(enemy)->wait & 7u) < 4u)

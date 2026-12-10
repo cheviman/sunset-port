@@ -3,7 +3,7 @@
  *    Description: the outlaws: their actions, aim, shots and states
  *    Version:     0.1.0
  *    Created:     29-11-2026
- *    Modified:    09-12-2026
+ *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Sunset Riders (arcade, Konami 1991): the game's 68000 program decompiled into C by
@@ -576,7 +576,7 @@ void dark_horse_death_sequence(uint32_t *p_frame_flags, uint32_t *p_frame_value,
 	uint32_t ignored = 0, ignored_2 = 0, ignored_3 = 0;
 
 	trigger_object_explosion(*p_boss);
-	if (OBJECT(*p_boss)->x >= 8u && OBJECT(*p_boss)->x < 0x1F8u)
+	if (!X_BETWEEN(OBJECT(*p_boss)->x, PAST_LEFT(0x70), PAST_LEFT(0x68)) && X_BETWEEN(OBJECT(*p_boss)->x, PAST_LEFT(0x70), PAST_RIGHT(0x68)))
 		return;
 	OBJECT(*p_boss)->x_acceleration = 0;
 	OBJECT(*p_boss)->x_speed = 0;
@@ -1473,11 +1473,11 @@ uint32_t check_object_screen_limit(uint8_t direction, uint32_t object)
 {
 	if (direction != 0u)
 	{
-		if (OBJECT(object)->x >= 0x90u)
+		if (!X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_LEFT(-0x20)))
 			return 0u;
 		return 1u;
 	}
-	if (OBJECT(object)->x >= 0x170u)
+	if (!X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_RIGHT(-0x20)))
 		return 1u;
 	return 0u;
 }
@@ -1804,12 +1804,12 @@ void stop_object_at_screen_edge(uint32_t object)
 {
 	if (OBJECT(object)->mirrored != 0u)
 	{
-		if (OBJECT(object)->x >= 0x90u)
+		if (!X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_LEFT(-0x20)))
 			return;
 		OBJECT(object)->x_speed = 0;
 		return;
 	}
-	if (OBJECT(object)->x >= 0x170u)
+	if (!X_BETWEEN(OBJECT(object)->x, PAST_LEFT(0x70), PAST_RIGHT(-0x20)))
 	{
 		OBJECT(object)->x_speed = 0;
 		return;
@@ -2304,7 +2304,7 @@ void settle_object_on_ground(uint32_t object)
 /* When the object's x falls below 0x48, advances scene_step and clears its flags and contact_mask. */
 void retire_object_at_left_edge(uint32_t object)
 {
-	if ((int16_t)OBJECT(object)->x < 0x48)
+	if ((int16_t)OBJECT(object)->x < PAST_LEFT(0x28))
 	{
 		scene_step++;
 		OBJECT(object)->flags = 0u;
@@ -4195,8 +4195,8 @@ void set_timers_from_difficulty_if_in_range(uint32_t object)
 	uint16_t x = 0;
 
 	x = OBJECT(object)->x;
-	action_time_byte = (uint16_t)(x - 0x60u);
-	if (x < 0x60u)
+	action_time_byte = (uint16_t)(x - PAST_LEFT(0x10));
+	if (x < PAST_LEFT(0x10))
 	{
 		OBJECT(object)->action = 1u;
 		OBJECT(object)->step = 0u;
@@ -4204,7 +4204,7 @@ void set_timers_from_difficulty_if_in_range(uint32_t object)
 		return;
 	}
 	action_time_byte -= 0x20u;
-	if (action_time_byte >= 0x100u)
+	if (action_time_byte >= SCREEN_SPAN(-0x10, -0x10))
 	{
 		OBJECT(object)->action = 1u;
 		OBJECT(object)->step = 0u;
