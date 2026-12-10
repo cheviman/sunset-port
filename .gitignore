@@ -15,3 +15,7 @@ CLAUDE.md
 
 # The local worker's brief (cranker-llm)
 .cranker/
+
+# Sebas's own pictures for the icons and the splash, and the CI's kits
+local/
+kits/
