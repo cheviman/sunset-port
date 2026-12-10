@@ -36,7 +36,8 @@ const char *game_load_rom_set(const char *source);
 /* The board after its reset with the program's data from the assets, the program at its reset; the test switch held
    if 'service'. With 'sound', its sound board at power on (ssriders/sound_board.h); without it the board's answers
    stand in for the Z80's (runtime/src/machine.c), as in a kref with none of its sound options: the two compare only
-   when both have it or neither does. NULL, or what failed */
+   when both have it or neither does. The sound program's data is the last load's, however it was asked for (game_load,
+   game_load_rom_set or game_assets_*_load_into). NULL, or what failed */
 const char *game_reset(bool service, bool sound);
 
 /* Closes the frame's sound, which the ports call when the frame is done (after their controls) */
