@@ -1,4 +1,4 @@
-Sunset Riders Arcade and Sunset Riders
+Sunset Riders Arcade and Sunset Riders Most Wanted Edition
 ======================================
 
 Konami's Sunset Riders (1991), the arcade game for four players, as a native game: decompiled to C and
@@ -7,7 +7,7 @@ package: it takes the game's graphics and sounds out of your own ROM set.
 
 Two games come in it, the same program:
 - Sunset Riders Arcade, the arcade game as it is: coins, the test mode, the four players.
-- Sunset Riders (Most Wanted Edition), the console version: the game made for playing at home, with menus
+- Sunset Riders Most Wanted Edition, the console version: the game made for playing at home, with menus
   of its own and no coins (START brings a player in).
 
 What you need
@@ -28,13 +28,14 @@ ssriders.log: send them with a report of a problem.
 
 macOS: the .apps are not signed with a certificate. The first time, open one with a right click and Open (on
 macOS 15 and later: System Settings, Privacy & Security, Open Anyway). Each comes in a package of its own:
-ssriders-macos-universal.zip has Sunset Riders, ssriders-arcade-macos-universal.zip Sunset Riders Arcade.
+ssriders-macos-universal.zip has Sunset Riders Most Wanted Edition, ssriders-arcade-macos-universal.zip Sunset
+Riders Arcade.
 
-Linux and the Steam Deck (ssriders-linux-x64.tar.gz): start "./Sunset Riders" or "./Sunset Riders Arcade"
-from the folder; the games need the usual libraries of a desktop (X11 or Wayland, ALSA, PulseAudio or
-PipeWire), which they load themselves. ./install.sh (the Steam Deck's desktop mode: double click it) copies
-the folder to ~/Games, puts the games in the applications menu and adds them to Steam; ./uninstall.sh takes
-them out.
+Linux and the Steam Deck (ssriders-linux-x64.tar.gz): start "./Sunset Riders Most Wanted Edition" or "./Sunset
+Riders Arcade" from the folder; the games need the usual libraries of a desktop (X11 or Wayland, ALSA,
+PulseAudio or PipeWire), which they load themselves. ./install.sh (the Steam Deck's desktop mode: double click
+it) copies the folder to ~/Games, puts the games in the applications menu and adds them to Steam;
+./uninstall.sh takes them out.
 
 Raspberry Pi (ssriders-raspberrypi-arm64.tar.gz): a Raspberry Pi 3 or later (3, Zero 2 W, 4, 400, 5, 500)
 with the 64-bit Raspberry Pi OS, Debian 12 "Bookworm" or later. Start the games as on Linux: in a terminal of
@@ -47,7 +48,7 @@ Playing
   Coins 1-4 (Arcade)         5, 6, 7, 8
   Service (Arcade)           9
   The test switch            F2 (held: the test mode)
-  START (Sunset Riders)      Enter or 1 (players 2 to 4: 2, 3, 4)
+  START (Most Wanted)        Enter or 1 (players 2 to 4: 2, 3, 4)
   Full screen                F11 or Alt+Enter
   Smooth or sharp pixels     F3
   Integer scale              F4
@@ -56,14 +57,14 @@ Playing
 Players 2 to 4 on the keyboard: R F D G with A and S; I J K L with right Ctrl and right Shift; the keypad
 (8 2 4 6) with 0 and period.
 
-Game controllers are players 1 to 4 in the order they are plugged in: the pad or the left stick moves,
-A shoots, B jumps, Back puts a coin in (in Sunset Riders, Start brings a player in and pauses). A
-controller the games do not know, or know wrong, takes its line (SDL_GameControllerDB's format) in
+Game controllers are players 1 to 4 in the order they are plugged in: the pad or the left stick moves, A
+shoots, B jumps, Back puts a coin in (in Sunset Riders Most Wanted Edition, Start brings a player in and
+pauses). A controller the games do not know, or know wrong, takes its line (SDL_GameControllerDB's format) in
 gamecontrollerdb.txt beside the games.
 
-In Sunset Riders, the menu opens after the Konami presentation: ARCADE, BOUNTY HUNT, MULTIPLAYER, OPTIONS
-(the cabinet's switches, the controls of each player, the picture: size, pixels, INTEGER SCALE, WIDE,
-VSYNC; the volume and a sound test) and EXIT.
+In Sunset Riders Most Wanted Edition, the menu opens after the Konami presentation: ARCADE, BOUNTY HUNT,
+MULTIPLAYER, OPTIONS (the cabinet's switches, the controls of each player, the picture: size, pixels, INTEGER
+SCALE, WIDE, VSYNC; the volume and a sound test) and EXIT.
 
 From a command line, Sunset Riders Arcade with --service starts the game in its test mode, as the
 cabinet's switch does.

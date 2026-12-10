@@ -49,7 +49,7 @@ ssriders_maker(ssriders_apk_maker "Sunset Riders APK" ports/android/apk/main.c p
 	ports/android/apk/zip.c ports/android/apk/sign.c ports/android/apk/key.c ports/android/apk/ecdsa.c
 	ports/android/apk/window.c ports/switch/nsp/crypto.c)
 target_compile_definitions(ssriders_apk_maker PRIVATE SSRIDERS_APK_WINDOW
-	[[FOLDER_TITLE="The folder for Sunset Riders.apk and Sunset Riders Arcade.apk"]])
+	[[FOLDER_TITLE="The folder for Sunset Riders Most Wanted Edition.apk and Sunset Riders Arcade.apk"]])
 if(WIN32)
 	target_link_libraries(ssriders_apk_maker PRIVATE bcrypt)    # (BCryptGenRandom: the key)
 endif()

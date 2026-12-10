@@ -8,11 +8,11 @@
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
- *    BOUNTY HUNT's page has the console's own modes (console/bounty.c), FREE PLAY with its first stage on its line
- *    and two lines under the list saying what the chosen one is; MULTIPLAYER's pages are lan.c's (console/PLAN.md
- *    11). The menu is a centred list; the pages under it have each line's name on the left and its value on the
- *    right, which LEFT and RIGHT change in place, round and round (as OutRunners'). KONAMI CODE's line shows once the code has
- *    been entered on the menu (console/konami.c).
+ *    BOUNTY HUNT's page has the console's own modes (console/bounty.c) and two lines under the list saying what the
+ *    chosen one is; MULTIPLAYER's pages are lan.c's (console/PLAN.md 11). The menu is a centred list; the pages
+ *    under it have each line's name on the left and its value on the right, which LEFT and RIGHT change in place,
+ *    round and round (as OutRunners'). KONAMI CODE's line shows once the code has been entered on the menu
+ *    (console/konami.c).
  */
 #include "console_internal.h"
 #include "ssriders/sound_board.h"    /* (the sound program's RAM: whether a song plays) */
@@ -32,8 +32,7 @@
 #define SIGNATURE_Y      215   /* under the title's KONAMI, level with its copyright line */
 #define SIGNATURE_COLOUR 0xD0D0D0u
 #define RIDERS           4     /* Steve, Billy, Bob, Cormano */
-#define STAGES           8     /* FREE PLAY's first */
-/* SOUND TEST's: the sound program's effects (commands 01-71, effects.txt: FM and PCM, the riders' voices among them)
+/* SOUND TEST's: the sound program's effects (commands 01-71, effects.txt: FM and PCM, the riders' guns among them)
    and its songs (80-98, music.txt; 93 the attract's); 00 stops everything */
 #define EFFECTS          0x71
 #define SONG_FIRST       0x80
@@ -80,7 +79,7 @@ enum { VIDEO_WINDOW, VIDEO_FULL_SCREEN, VIDEO_PIXELS, VIDEO_INTEGER_SCALE, VIDEO
 	VIDEO_SCREEN, VIDEO_BACK, VIDEO_ITEMS };
 #endif
 enum { SOUND_DEMO, SOUND_VOLUME, SOUND_OUTPUT, SOUND_TEST, SOUND_BACK, SOUND_ITEMS };
-enum { TEST_MUSIC, TEST_VOICE, TEST_EFFECT, TEST_STOP, TEST_BACK, TEST_ITEMS };
+enum { TEST_MUSIC, TEST_EFFECT, TEST_STOP, TEST_BACK, TEST_ITEMS };
 
 #ifdef SSRIDERS_SYSTEM_EXIT
 static const char *const menu_items[MENU_ITEMS] = { "ARCADE", "BOUNTY HUNT", "MULTIPLAYER", "OPTIONS",
@@ -91,7 +90,7 @@ static const char *const menu_items[MENU_ITEMS] = { "ARCADE", "BOUNTY HUNT", "MU
 #endif
 static const char *const wide_names[WIDE_KINDS] = { "OFF", "16:9", "20:9", "16:10", "AUTO" };
 static const int wide_order[WIDE_KINDS] = { WIDE_AUTO, WIDE_OFF, WIDE_16_10, WIDE_16_9, WIDE_20_9 };    /* (VIDEO's) */
-static int test_song, test_voice, test_effect = MOVE_SOUND - 1;    /* SOUND TEST's: a song, a voice, from command 01 */
+static int test_song, test_effect = MOVE_SOUND - 1;    /* SOUND TEST's: a song, an effect, from command 01 */
 typedef struct
 {
 	uint8_t command;
@@ -108,17 +107,14 @@ static const sound_name songs[] = {
 	{ 0x97u, "SONG 97" },
 };
 #define SONGS            ((int)(sizeof(songs) / sizeof(songs[0])))
-/* ... its voices: the riders', as each is confirmed on the game's own choice (character_select_confirm_sounds) */
-static const sound_name voices[] = {
-	{ 0x21u, "STEVE" }, { 0x22u, "BILLY" }, { 0x3Du, "BOB" }, { 0x3Eu, "CORMANO" },
-};
-#define VOICES           ((int)(sizeof(voices) / sizeof(voices[0])))
-/* ... and the effects the functions queueing them tell (the others are a number alone) */
+/* ... and the effects the functions queueing them tell (the others are a number alone); a rider's gun is the one his
+   choice is confirmed with (character_select_confirm_sounds) */
 static const sound_name effect_names[] = {
 	{ 0x01u, "COIN" }, { 0x03u, "EXPLOSION" }, { 0x06u, "ENEMY HIT" }, { 0x07u, "ATTACK" }, { 0x08u, "RIDER FALL" },
 	{ 0x0Au, "FIRE" }, { 0x13u, "JUMP" }, { 0x14u, "HURT" }, { 0x15u, "LANDING" }, { 0x17u, "EXPLOSION 2" },
-	{ 0x18u, "DISMOUNT" }, { 0x19u, "ITEM" }, { 0x1Eu, "HORSE" }, { 0x20u, "RIDER SHOT" }, { 0x23u, "ENEMY PAIN" },
-	{ 0x25u, "BOUNTY" }, { 0x2Eu, "BOSS BLAST" }, { 0x2Fu, "BOSS BLAST 2" }, { 0x3Cu, "DEATH" },
+	{ 0x18u, "DISMOUNT" }, { 0x19u, "ITEM" }, { 0x1Eu, "HORSE" }, { 0x20u, "RIDER SHOT" }, { 0x21u, "STEVE SHOT" },
+	{ 0x22u, "BILLY SHOT" }, { 0x23u, "ENEMY PAIN" }, { 0x25u, "BOUNTY" }, { 0x2Eu, "BOSS BLAST" },
+	{ 0x2Fu, "BOSS BLAST 2" }, { 0x3Cu, "DEATH" }, { 0x3Du, "BOB SHOT" }, { 0x3Eu, "CORMANO SHOT" },
 	{ 0x5Au, "STAGE CLEAR" }, { 0x5Cu, "ROUND START" }, { 0x69u, "COUNTDOWN" }, { 0x6Bu, "COIN DROP" },
 	{ 0x6Cu, "COIN PICKUP" }, { 0x6Eu, "EXTRA LIFE" }, { 0x6Fu, "FOOTSTEPS" }, { 0x70u, "RIDER CHANGE" },
 };
@@ -132,9 +128,9 @@ static const char *effect_name(uint8_t command)
 }
 static const char *const bounty_items[BOUNTY_ITEMS] = { "FREE PLAY", "BOSS RUSH", "BONUS STAGES", "LONE RIDER",
 	"BACK" };
-/* (what the chosen mode is, under the lines; FREE PLAY's first line is its stage's wanted man) */
+/* (what the chosen mode is, under the lines) */
 static const char *const bounty_about[BOUNTY_BACK][2] = {
-	{ "", "AS MANY CONTINUES AS YOU LIKE" },
+	{ "THE WHOLE GAME,", "AS MANY CONTINUES AS YOU LIKE" },
 	{ "THE WANTED MEN ONE AFTER ANOTHER", "EACH FROM HIS POSTER" },
 	{ "BOTH BONUS STAGES IN A ROW", "1 TO 4 PLAYERS" },
 	{ "ONE PLAYER, THE WHOLE GAME,", "AGAINST WHAT FOUR WOULD FACE" },
@@ -391,11 +387,6 @@ static void sound_test_page(int by, bool picked)
 			enqueue_sound_byte(songs[test_song].command);
 		}
 		break;
-	case TEST_VOICE:
-		test_voice = step(test_voice, by, 0, VOICES - 1);
-		if (picked)
-			enqueue_sound_byte(voices[test_voice].command);
-		break;
 	case TEST_EFFECT:
 		test_effect = step(test_effect, by, 0, EFFECTS - 1);
 		if (picked)
@@ -457,18 +448,14 @@ static void konami_page(int by, bool picked, bool started)
 	}
 }
 
-/* LEFT and RIGHT on FREE PLAY's line choose its stage; SHOOT or START starts the line's mode */
-static void bounty_page(int by, bool picked)
+/* SHOOT or START starts the line's mode */
+static void bounty_page(bool picked)
 {
-	if (console.line == BOUNTY_BACK)
-	{
-		if (picked)
-			back_to(PAGE_MENU, MENU_BOUNTY);
+	if (!picked)
 		return;
-	}
-	if (console.line == BOUNTY_FREE_PLAY && by)
-		console.hunt_stage = step(console.hunt_stage, by, 0, STAGES - 1);
-	else if (picked)
+	if (console.line == BOUNTY_BACK)
+		back_to(PAGE_MENU, MENU_BOUNTY);
+	else
 		bounty_start(HUNT_FREE_PLAY + console.line, console.chooser);
 }
 
@@ -477,7 +464,7 @@ static uint32_t menu_values(void)
 {
 	const uint8_t *bytes = (const uint8_t *)&console_settings;
 	const int values[] = { console.konami_stage, console.infinite_lives, console.invincible, console.one_shot,
-		console.same_rider, console.controls_player, console.hunt_stage };
+		console.same_rider, console.controls_player };
 	uint32_t hash = 2166136261u;
 
 	for (size_t at = 0; at < sizeof(console_settings); at++)
@@ -608,7 +595,7 @@ static void menu_actions_frame(uint32_t actions)
 		menu_page(picked);
 		break;
 	case PAGE_BOUNTY:
-		bounty_page(by, picked);
+		bounty_page(picked);
 		break;
 	case PAGE_KONAMI:
 		konami_page(by, PRESSED(actions, ACTION_ACCEPT), PRESSED(actions, ACTION_START));
@@ -675,6 +662,10 @@ static void value_line(console_picture *picture, int top, int row, int line, con
 
 	line_text(picture, top, row, line, name);
 	snprintf(text, sizeof(text), "< %s >", value);
+	/* (a value too long for its line, DIFFICULTY's MEDIUM HARD: its arrows close to it, a letter's space from the name) */
+	if (SSRIDERS_VIDEO_WIDTH - NAME_X - draw_text_width(text, 1)
+		< NAME_X + draw_text_width(name, 1) + draw_text_width(" ", 1))
+		snprintf(text, sizeof(text), "<%s>", value);
 	draw_text(picture, SSRIDERS_VIDEO_WIDTH - NAME_X - draw_text_width(text, 1), y, 1, chosen ? INK_GOLD : INK_BLUE,
 		text);
 }
@@ -686,7 +677,9 @@ static const char *on_off(bool on)
 
 static void options_overlay(console_picture *picture)
 {
-	static const char *const difficulties[8] = { "1 EASIEST", "2", "3", "4", "5", "6", "7", "8 HARDEST" };
+	/* (the names of the test mode's DIFFICULTY LEVEL, difficulty_level_font_pointers') */
+	static const char *const difficulties[8] = { "EASIEST", "VERY EASY", "EASY", "MEDIUM", "MEDIUM HARD", "HARD",
+		"VERY HARD", "HARDEST" };
 	const int top = 64;
 	char text[16];
 
@@ -783,7 +776,6 @@ static void sound_test_overlay(console_picture *picture)
 
 	draw_text_centred(picture, 48, 2, INK_HEADING, "SOUND TEST");
 	value_line(picture, top, TEST_MUSIC, TEST_MUSIC, "MUSIC", songs[test_song].name);
-	value_line(picture, top, TEST_VOICE, TEST_VOICE, "VOICE", voices[test_voice].name);
 	snprintf(text, sizeof(text), "%02X%s%s", (unsigned)(1 + test_effect), *known ? " " : "", known);
 	value_line(picture, top, TEST_EFFECT, TEST_EFFECT, "EFFECT", text);
 	line_text(picture, top, TEST_STOP, TEST_STOP, "STOP");
@@ -808,16 +800,13 @@ static void konami_page_overlay(console_picture *picture)
 static void bounty_overlay_page(console_picture *picture)
 {
 	const int top = 80, about = 164;
-	char text[32];
 
 	draw_text_centred(picture, 48, 2, INK_HEADING, "BOUNTY HUNT");
-	snprintf(text, sizeof(text), "FREE PLAY  < STAGE %d >", console.hunt_stage + 1);
 	for (int item = 0; item < BOUNTY_ITEMS; item++)
-		centred_line(picture, top, item, item == BOUNTY_FREE_PLAY ? text : bounty_items[item], false);
+		centred_line(picture, top, item, bounty_items[item], false);
 	if (console.line >= BOUNTY_BACK)
 		return;
-	draw_text_centred(picture, about, 1, INK_BLUE,
-		console.line == BOUNTY_FREE_PLAY ? bounty_stage_name(console.hunt_stage) : bounty_about[console.line][0]);
+	draw_text_centred(picture, about, 1, INK_BLUE, bounty_about[console.line][0]);
 	draw_text_centred(picture, about + LINE_HEIGHT, 1, INK_BLUE, bounty_about[console.line][1]);
 }
 

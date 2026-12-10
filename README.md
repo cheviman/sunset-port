@@ -6,7 +6,7 @@ the Raspberry Pi, the Nintendo Switch, Android, iPhone and iPad, and Anbernic's 
 state, picture and sound. Two games come out of it:
 
 - **Sunset Riders Arcade**: the arcade game as it is: coins, the test mode, four players.
-- **Sunset Riders**: the console version, "Most Wanted Edition", the arcade game made for playing at home.
+- **Sunset Riders Most Wanted Edition**: the console version, the arcade game made for playing at home.
 
 This repository contains no game data: you bring your own ROM set (MAME's `ssriders`, 4 Players ver EAC, the file
 `ssriders.zip`), and the game takes its assets out of it.
@@ -15,8 +15,8 @@ This repository contains no game data: you bring your own ROM set (MAME's `ssrid
   <img src="docs/screenshots/console_four_riders_wide.png" width="49%" alt="Four riders on horseback beside the train, stage 2, in 16:9">
   <img src="docs/screenshots/river_wide.png" width="49%" alt="Four riders crossing the river on horseback, stage 7, in 16:9">
   <br>
-  <img src="docs/screenshots/console_title_menu.png" width="24%" alt="Sunset Riders' menu under the title: ARCADE, BOUNTY HUNT, MULTIPLAYER, OPTIONS, EXIT">
-  <img src="docs/screenshots/console_bounty_hunt.png" width="24%" alt="The BOUNTY HUNT page: FREE PLAY from stage 3, BOSS RUSH, BONUS STAGES, LONE RIDER">
+  <img src="docs/screenshots/console_title_menu.png" width="24%" alt="Sunset Riders Most Wanted Edition's menu under the title: ARCADE, BOUNTY HUNT, MULTIPLAYER, OPTIONS, EXIT">
+  <img src="docs/screenshots/console_bounty_hunt.png" width="24%" alt="The BOUNTY HUNT page: FREE PLAY, BOSS RUSH, BONUS STAGES, LONE RIDER">
   <img src="docs/screenshots/choose_your_rider.png" width="24%" alt="Steve, Billy, Bob and Cormano on the rider choice">
   <img src="docs/screenshots/wanted_poster.png" width="24%" alt="Simon Greedwell's WANTED poster, $10,000">
 </p>
@@ -24,21 +24,22 @@ This repository contains no game data: you bring your own ROM set (MAME's `ssrid
 ## Playing it
 
 Download the package for Windows, Linux or macOS from the [releases](https://github.com/cheviman/sunset-port/releases)
-(on macOS each game comes in a package of its own, `ssriders-macos-universal.zip` for Sunset Riders and
-`ssriders-arcade-macos-universal.zip` for Sunset Riders Arcade; a Raspberry Pi 3 or later, with the 64-bit Raspberry
-Pi OS, takes `ssriders-raspberrypi-arm64.tar.gz`). Keep `ssriders.zip` beside the game, or drop it on its window when
-it asks: the first time, it takes the assets out of it.
+(on macOS each game comes in a package of its own, `ssriders-macos-universal.zip` for Sunset Riders Most Wanted
+Edition and `ssriders-arcade-macos-universal.zip` for Sunset Riders Arcade; a Raspberry Pi 3 or later, with the 64-bit
+Raspberry Pi OS, takes `ssriders-raspberrypi-arm64.tar.gz`). Keep `ssriders.zip` beside the game, or drop it on its
+window when it asks: the first time, it takes the assets out of it.
 
 Each device has a package of its own, its games without assets (Android's, when the release signs them), ready to take
 them out of your `ssriders.zip` on the device, beside the tool that makes your own of them on a computer (for Windows,
 macOS and Linux):
 
-- **Nintendo Switch** (`ssriders-switch.zip`): `Sunset Riders.nro` and `Sunset Riders Arcade.nro` for the Homebrew
-  Menu, with `ssriders.zip` in `/switch/ssriders/` on the SD card; or the NSP tool makes them for the HOME menu.
-- **Android** (`ssriders-android.zip`): the APK tool makes `Sunset Riders.apk` and `Sunset Riders Arcade.apk` with the
-  assets inside, signed with a key of yours ([ports/android/apk](ports/android/apk/README.md)); a release signed with
-  the project's key also has them in `ready/`, without assets, with `ssriders.zip` in the app's folder. Phones,
-  tablets, and TVs with Android TV or Google TV.
+- **Nintendo Switch** (`ssriders-switch.zip`): `Sunset Riders Most Wanted Edition.nro` and `Sunset Riders Arcade.nro`
+  for the Homebrew Menu, with `ssriders.zip` in `/switch/ssriders/` on the SD card; or the NSP tool makes them for the
+  HOME menu.
+- **Android** (`ssriders-android.zip`): the APK tool makes `Sunset Riders Most Wanted Edition.apk` and `Sunset Riders
+  Arcade.apk` with the assets inside, signed with a key of yours ([ports/android/apk](ports/android/apk/README.md)); a
+  release signed with the project's key also has them in `ready/`, without assets, with `ssriders.zip` in the app's
+  folder. Phones, tablets, and TVs with Android TV or Google TV.
 - **iPhone and iPad** (`ssriders-ios.zip`): the two games as unsigned .ipa files, for iOS and iPadOS 13 or later,
   installed by sideloading: the tool you install them with signs them for your device.
 - **Anbernic's H700 handhelds** (`ssriders-anbernic.zip`, RG40XX H...): the folder for PORTS, with `ssriders.zip` in
@@ -47,22 +48,22 @@ macOS and Linux):
 What a tool makes has the game's data in it: it is yours alone, never share it. Each package's `README.txt` says how.
 
 The pre-release **testing**, in the releases too, has the next release's changes for the players to try before it
-comes out: made again at each push to the branch `testing`, Sunset Riders' OPTIONS showing which (`V1.0.0-TEST1`). It
-may not work yet; what you find goes in the issues.
+comes out: made again at each push to the branch `testing`, Sunset Riders Most Wanted Edition's OPTIONS showing which
+(`V1.0.0-TEST1`). It may not work yet; what you find goes in the issues.
 
 ## The console version
 
 - **ARCADE**: the arcade's game with no coins: START brings a player in at any time, up to four, each picking a rider
-  (Steve, Billy, Bob or Cormano; two can be the same rider). With OPTIONS > COINS INSERT, as the cabinet: keys 5 to 8
-  or a controller's Back put a player's coin in.
-- **BOUNTY HUNT**: FREE PLAY (from any stage, as many continues as you like), BOSS RUSH (the wanted men one after
+  (Steve, Billy, Bob or Cormano; two can be the same rider), and again at each continue. With OPTIONS > COINS INSERT,
+  as the cabinet: keys 5 to 8 or a controller's Back put a player's coin in.
+- **BOUNTY HUNT**: FREE PLAY (the whole game, as many continues as you like), BOSS RUSH (the wanted men one after
   another, each from his poster), BONUS STAGES (both bonus stages in a row, 1 to 4 players) and LONE RIDER (one
   player, the whole game, against what four would face).
 - **MULTIPLAYER**: up to four computers on the local network in one game (below).
 - **OPTIONS**: CONTROLS (each of four players' keys and buttons, AUTO SHOOT), DIFFICULTY, LIVES, CONTINUES, VIDEO
   (WINDOW, FULL SCREEN, PIXELS sharp, smooth, bilinear or CRT, INTEGER SCALE, WIDE off, 16:9, 20:9, 16:10 or AUTO by
   the screen's shape, VSYNC, FPS, SCREEN normal or upside down), SOUND (DEMO SOUND, VOLUME, OUTPUT stereo or mono,
-  SOUND TEST with the songs', voices' and effects' names), COINS (UNLIMITED or INSERT).
+  SOUND TEST with the songs' and effects' names), COINS (UNLIMITED or INSERT).
 - **The menu's picture behind it**: the title, a WANTED poster or the first stage's scenery (`menu_screen` in
   `ssriders.ini`).
 - **The pause** in a game: CONTINUE, RESTART, QUIT GAME; START skips a stage's poster.
@@ -77,9 +78,9 @@ may not work yet; what you find goes in the issues.
   F4 the integer scale, F2 (held) the test mode. Players 2 to 4 on the keyboard: R F D G with A and S; I J K L with
   right Ctrl and right Shift; the keypad (8 2 4 6) with 0 and period. OPTIONS > CONTROLS changes each player's keys
   and buttons.
-- **Game controller**: the pad or the left stick moves, A shoots, B jumps, Back puts a coin in (in Sunset Riders,
-  Start brings a player in and pauses). Each controller is a player, in the order they are plugged in. One the game
-  does not know, or knows wrong, takes its line of
+- **Game controller**: the pad or the left stick moves, A shoots, B jumps, Back puts a coin in (in Sunset Riders Most
+  Wanted Edition, Start brings a player in and pauses). Each controller is a player, in the order they are plugged in.
+  One the game does not know, or knows wrong, takes its line of
   [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB)'s format in `gamecontrollerdb.txt`, beside
   the game on Windows (in `~/.local/share/Sunset Riders` on Linux, `~/Library/Application Support/Sunset Riders` on
   macOS): the game reads it when it starts, and its line goes over the game's own.
@@ -121,9 +122,9 @@ cmake -S . -B build/cmake -DSSRIDERS_STATIC_SDL=ON
 cmake --build build/cmake --config Release
 ```
 
-The games are `Sunset Riders Arcade` (the arcade game) and `Sunset Riders` (the console version), in `build/bin/`:
-they take their assets out of `ssriders.zip` the first time (beside them, or in `rom/`), and on Windows `cmake --build
-build/cmake --config Release --target ssriders_package` packs them as the releases do, in
+The games are `Sunset Riders Arcade` (the arcade game) and `Sunset Riders Most Wanted Edition` (the console version),
+in `build/bin/`: they take their assets out of `ssriders.zip` the first time (beside them, or in `rom/`), and on
+Windows `cmake --build build/cmake --config Release --target ssriders_package` packs them as the releases do, in
 `build/package/ssriders-windows-x64.zip`. Without SDL 3 they are not built (CMake warns: `No SDL 3`), and what is left
 in `build/bin/` is the development tools: `ssriders_game_headless` and `ssriders_console_game_headless` run the game
 with no window for the checks and close; `kref`, `oracle_m68k`, `oracle_m68k_step` and `ssriders_assets_check` are the

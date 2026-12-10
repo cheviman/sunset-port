@@ -1,5 +1,5 @@
 # Name:        console.cmake
-# Description: build of the console version (Sunset Riders: Most Wanted Edition, console/PLAN.md), included by
+# Description: build of the console version (Sunset Riders Most Wanted Edition, console/PLAN.md), included by
 #              CMakeLists.txt after the arcade's targets, whose sources and libraries it takes
 # Version:     0.1.0
 # Created:     10-12-2026

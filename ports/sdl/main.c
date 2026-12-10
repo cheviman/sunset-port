@@ -92,7 +92,7 @@
 #include <string.h>
 
 #ifdef SSRIDERS_CONSOLE
-#define TITLE               "Sunset Riders"
+#define TITLE               "Sunset Riders Most Wanted Edition"
 #define FILE_NAME           "ssriders"
 #define SETTINGS_FILE       "ssriders.ini"          /* (the console's settings: console_settings_open, _save) */
 #else

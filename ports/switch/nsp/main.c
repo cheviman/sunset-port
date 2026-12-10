@@ -85,7 +85,7 @@ int main(int argc, char **argv)
 				"  --keys    the console's keys (prod.keys; by default beside it, or in .switch in the user's folder)\n"
 				"  --rom     the arcade ROM set (ssriders.zip, MAME's, 4 Players ver EAC; by default beside it)\n"
 				"  --switch  the game's Switch build: main, main.npdm, control.nacp, icon.jpg (by default switch beside it)\n"
-				"  --out     the .nsp to write (by default Sunset Riders.nsp beside it)\n"
+				"  --out     the .nsp to write (by default Sunset Riders Most Wanted Edition.nsp beside it)\n"
 				"  --icon    the HOME menu's icon, a 256 x 256 JPEG of yours (by default icon.jpg beside it, else the build's)\n");
 			return 2;
 		}

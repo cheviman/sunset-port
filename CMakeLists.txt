@@ -5,7 +5,7 @@
 # Modified:    10-12-2026
 # Author:      Sebastian Toyos
 cmake_minimum_required(VERSION 3.20)
-project(ssriders VERSION 1.0.0 LANGUAGES C CXX)    # (the port's release: Sunset Riders' OPTIONS shows it)
+project(ssriders VERSION 1.0.0 LANGUAGES C CXX)    # (the port's release: Sunset Riders Most Wanted Edition's OPTIONS shows it)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -310,7 +310,7 @@ endif()
 include(${CMAKE_SOURCE_DIR}/console/console.cmake)
 
 # The computers' names and icons (ports/PLAN.md C; Windows' icon is the window's block's): on macOS the .apps
-# "Sunset Riders Arcade" and "Sunset Riders" with the port's .icns (tools/make_icon.py) in their Resources, on Linux
+# "Sunset Riders Arcade" and "Sunset Riders Most Wanted Edition" with the port's .icns (tools/make_icon.py) in their Resources, on Linux
 # the .png beside the games (their package's installer takes it: ports/linux). The packages' other names for Linux are
 # the CI's and ports/raspberrypi's
 if(TARGET ssriders AND CMAKE_SYSTEM_NAME STREQUAL "Darwin")
@@ -319,8 +319,8 @@ if(TARGET ssriders AND CMAKE_SYSTEM_NAME STREQUAL "Darwin")
 		MACOSX_BUNDLE_GUI_IDENTIFIER io.github.cheviman.sunset-riders-arcade)
 	set(SSRIDERS_APPS ssriders)
 	if(TARGET ssriders_console)
-		set_target_properties(ssriders_console PROPERTIES OUTPUT_NAME "Sunset Riders"
-			MACOSX_BUNDLE_BUNDLE_NAME "Sunset Riders" MACOSX_BUNDLE_GUI_IDENTIFIER io.github.cheviman.sunset-riders)
+		set_target_properties(ssriders_console PROPERTIES OUTPUT_NAME "Sunset Riders Most Wanted Edition"
+			MACOSX_BUNDLE_BUNDLE_NAME "Sunset Riders Most Wanted Edition" MACOSX_BUNDLE_GUI_IDENTIFIER io.github.cheviman.sunset-riders)
 		target_link_libraries(ssriders_console PRIVATE objc)    # (main.c's mac_full_screen: the window's NSWindow)
 		list(APPEND SSRIDERS_APPS ssriders_console)
 	endif()
@@ -341,7 +341,7 @@ elseif(TARGET ssriders AND CMAKE_SYSTEM_NAME STREQUAL "Linux"
 endif()
 
 # The Windows package (ssriders_package): what a player downloads, build/package/ssriders-windows-x64.zip, a folder
-# ssriders with Sunset Riders Arcade.exe and Sunset Riders.exe, the console version (SDL and the C runtime inside
+# ssriders with Sunset Riders Arcade.exe and Sunset Riders Most Wanted Edition.exe, the console version (SDL and the C runtime inside
 # them), the pictures they read beside them (font.bmp, input_prompts.bmp, chevimanports.bmp), the package's README.txt
 # (docs/package), the project's LICENSE.txt, and licenses/ with the terms of what is in it or what it follows:
 # MAME's and ymfm's (the board's video and sound), arcade-lan's (the LAN game, where there is one), SDL's,
@@ -361,7 +361,7 @@ if(WIN32 AND SSRIDERS_STATIC_SDL AND TARGET ssriders_console)
 		COMMAND ${CMAKE_COMMAND} -E rm -rf ${SSRIDERS_PACKED} ${SSRIDERS_PACKAGE_DIR}/${SSRIDERS_PACKAGE_NAME}.zip
 		COMMAND ${CMAKE_COMMAND} -E make_directory ${SSRIDERS_PACKED}/licenses
 		COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:ssriders> "${SSRIDERS_PACKED}/Sunset Riders Arcade.exe"
-		COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:ssriders_console> "${SSRIDERS_PACKED}/Sunset Riders.exe"
+		COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:ssriders_console> "${SSRIDERS_PACKED}/Sunset Riders Most Wanted Edition.exe"
 		COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/ports/sdl/font/font.bmp
 			${CMAKE_SOURCE_DIR}/ports/sdl/prompts/input_prompts.bmp ${CMAKE_SOURCE_DIR}/console/art/chevimanports.bmp
 			${SSRIDERS_PACKED}
@@ -382,7 +382,7 @@ if(WIN32 AND SSRIDERS_STATIC_SDL AND TARGET ssriders_console)
 		COMMAND ${CMAKE_COMMAND} -E tar cf ${SSRIDERS_PACKAGE_NAME}.zip --format=zip ssriders
 		WORKING_DIRECTORY ${SSRIDERS_PACKAGE_DIR}
 		DEPENDS ssriders ssriders_console
-		COMMENT "Packing Sunset Riders Arcade and Sunset Riders: build/package/${SSRIDERS_PACKAGE_NAME}.zip"
+		COMMENT "Packing Sunset Riders Arcade and Sunset Riders Most Wanted Edition: build/package/${SSRIDERS_PACKAGE_NAME}.zip"
 		VERBATIM)
 endif()
 

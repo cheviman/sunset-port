@@ -345,7 +345,7 @@ static void game_controls(const uint8_t pressed[CONSOLE_PLAYERS], const uint8_t 
 		}
 		if (start)
 		{
-			/* of one not in it: the line to choose his rider (outside a stage, in on his own); of one in it, in a
+			/* of one not in it: the line to choose his rider (where it cannot open, in on his own); of one in it, in a
 			   scene (no pause there): its button, which skips what the game lets a button skip */
 			if (!in && !(console_coins_on() && seat >= 0 && console_credited(player))
 				&& riders_change_open(player))

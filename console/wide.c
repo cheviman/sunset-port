@@ -19,14 +19,17 @@
  *    of its data, widened here while WIDE shows more). The stage's animated tiles (water, wheels) go on in the sides
  *    too: the program's functions for them are replaced here (console/replaced.txt).
  *
- *    WIDE shows more only in a game's play, where the screen is the stage's map: never in the attract mode (its demos
- *    replay recorded controls, which moved edges would put out of step), a screen of its own (a stage's poster, a
- *    bounty card) or a flipped screen. The picture is as wide as WIDE says all the play. A side goes no further than
- *    the map does: at a map's end the picture takes the columns on the other side, panning there (the left one up to
- *    WIDE_MOST_LEFT), and what neither side has (a map narrower than the picture) is black, half at each side. A map
- *    the game loops has no end, but it starts at its column 0 all the same. Stage 2's train is a thing on the ground,
- *    not a place: it holds no side to its ends, only the left one back until it comes on. A stage starts with all the
- *    extra columns on the right, and the picture stays put until the scroll has the board's screen in its middle.
+ *    WIDE shows more only in a game's play, where the screen is the stage's map: never in the attract mode's demos
+ *    (they replay recorded controls, which moved edges would put out of step), a screen of its own (a stage's poster, a
+ *    bounty card) or a flipped screen. The presentation and the attract's story up to its sunset are all of WIDE's
+ *    columns, the layers' own (story_wide).
+ *
+ *    The picture is as wide as WIDE says all the play. A side goes no further than the map does: at a map's end the
+ *    picture takes the columns on the other side, panning there (the left one up to WIDE_MOST_LEFT), and what neither
+ *    side has (a map narrower than the picture) is black, half at each side. A map the game loops has no end, but it
+ *    starts at its column 0 all the same. Stage 2's train is a thing on the ground, not a place: it holds no side to
+ *    its ends, only the left one back until it comes on. A stage starts with all the extra columns on the right, and
+ *    the picture stays put until the scroll has the board's screen in its middle.
  */
 #include "console_internal.h"
 
@@ -130,6 +133,7 @@ static int g_side;                                          /* WIDE's columns a 
 static int g_left, g_right;                                 /* the map's columns each side shows */
 static int g_hidden_left, g_hidden_right;                   /* the picture's black ones, past those */
 static bool g_menus;                                        /* this frame is a menu's (console_wide_menus) */
+static bool g_presentation;                                 /* ... or the presentation's (console_wide_presentation) */
 static int g_ring_column[WIDE_LAYERS][RING_TILES_X];        /* the map's column each of the ring's holds */
 static int g_ring_top[WIDE_LAYERS], g_ring_height[WIDE_LAYERS], g_ring_dirty[WIDE_LAYERS];
 static int g_ring_view[WIDE_LAYERS];                        /* the map's pixel at the board's column 0, last frame */
@@ -263,10 +267,58 @@ static int map_top(const wide_map *map)
 	return floor_divide(map->rows * 256 - map->height - 8, 8) - 1;
 }
 
-/* What the map's cell ('column', 'row', in 8 x 8 tiles) holds: past the map, the game's blank tile */
+/* ---- stage 1's house ----
+   Stage 1's maps end at the right edge of the boss's house, with nothing past it: a wider picture could only take its
+   extra columns on the left, and the house stood off to the right. The columns past that end are the desert's from back
+   before the house, so the right side goes on there as any other; and as the scroll comes to its end the picture stops
+   with the house in its middle while the board goes the last 16 columns on. */
+#define HOUSE_STAGE             0u      /* stage 1, */
+#define HOUSE_MAP_PIXELS        3072    /* its maps' width */
+#define HOUSE_MIDDLE            2912    /* the house's middle: it takes the maps' last 320 pixels */
+/* How far back the columns past the end are from, in pixels (the open desert from 2496 on): there the columns before are
+   the same as the maps' last ones in the sky's rows, so the sky and the mountains go on across the end */
+#define DESERT_BACK             576
+
+static bool house_maps(void)
+{
+	return stage_number == HOUSE_STAGE && layer_a_tile_setting == HOUSE_MAP_PIXELS;
+}
+
+static bool past_house(int column)
+{
+	return house_maps() && column >= HOUSE_MAP_PIXELS / 8;
+}
+
+/* The map's column shown at 'column': past the house, layer A's desert and none of layer B, as in that desert */
+static int house_column(const wide_map *map, int column)
+{
+	if (!past_house(column))
+		return column;
+	return map->tile_map == 1 ? column - DESERT_BACK / 8 : -1;
+}
+
+/* The house in the picture's middle: once the board has it left of its own middle, the right side takes what the left
+   one gives up. At 20:9 the left side goes 9 columns past WIDE_MOST_LEFT, the picture's only (apply_sides) */
+static void centre_house(int side, int *left, int *right)
+{
+	int past;
+
+	if (!house_maps())
+		return;
+	past = read_map(0).position - BOARD_MAP_X - (HOUSE_MIDDLE - SSRIDERS_VIDEO_WIDTH / 2);
+	if (past > 0)
+	{
+		*left = side + past;
+		*right = side - past;
+	}
+}
+
+/* What the map's cell ('column', 'row', in 8 x 8 tiles) holds: past the map, the game's blank tile (past the house's,
+   the desert: house_column) */
 static void map_cell(const wide_map *map, int column, int row, uint8_t *colour, uint8_t *code)
 {
-	const int block_x = floor_divide(column, 4), block_y = floor_divide(row, 4);
+	const int shown = house_column(map, column);
+	const int block_x = floor_divide(shown, 4), block_y = floor_divide(row, 4);
 	/* (a looping map's pages first: its grid has only what the game has come to) */
 	int block = map->paged ? page_block(map, block_x, block_y) : -1;
 
@@ -274,7 +326,7 @@ static void map_cell(const wide_map *map, int column, int row, uint8_t *colour, 
 		block = grid_block(map, block_x, block_y);
 	if (block >= 0)
 	{
-		const uint32_t tile = map->blocks + (uint32_t)block * 32u + (uint32_t)(row & 3) * 8u + (uint32_t)(column & 3) * 2u;
+		const uint32_t tile = map->blocks + (uint32_t)block * 32u + (uint32_t)(row & 3) * 8u + (uint32_t)(shown & 3) * 2u;
 
 		*colour = (uint8_t)mem_read8(tile);
 		*code = (uint8_t)mem_read8(tile + 1u);
@@ -378,6 +430,8 @@ static int sides_target(int *left, int *right)
 			room_right = least(room_right, map.pixels - view - SSRIDERS_VIDEO_WIDTH < 0 ? 0
 				: map.pixels - view - SSRIDERS_VIDEO_WIDTH);
 	}
+	if (house_maps())
+		room_right = SSRIDERS_VIDEO_MAX_MORE;    /* (the maps go on in the desert: house_column) */
 	side = k_sides[console_wide_in_effect()];
 	/* (a stage starts with the board's own left edge, all the extra on the right, and the picture stays put while it
 	   scrolls till the board's screen is in its middle: the left side takes what layer A, the ground, has scrolled
@@ -387,6 +441,7 @@ static int sides_target(int *left, int *right)
 	*right = least(side, room_right);
 	*right += least(2 * side - *left - *right, room_right - *right);
 	*left += least(2 * side - *left - *right, room_left - *left);
+	centre_house(side, left, right);
 	return side;
 }
 
@@ -493,7 +548,8 @@ static void fill_sides(int layer)
 			g_ring_column[layer][slot] = column;    /* (the board's: the game's own) */
 			continue;
 		}
-		if (g_ring_column[layer][slot] == column && !strip_over(map.position, column))
+		/* (past the house the game's own strips are blank, written as the scroll comes: the desert again each frame) */
+		if (g_ring_column[layer][slot] == column && !strip_over(map.position, column) && !past_house(column))
 			continue;
 		for (int row = top; row < top + SIDE_ROWS; row++)
 		{
@@ -554,10 +610,11 @@ static void apply_sides(void)
 {
 	const int left = g_left + g_hidden_left, right = g_right + g_hidden_right;
 
-	/* the game's edges where the picture shows the map to */
-	screen_more_left = g_left;
+	/* the game's edges where the picture shows the map to, the left one no further than WIDE_MOST_LEFT (the house's
+	   picture goes past it at 20:9) */
+	screen_more_left = least(g_left, WIDE_MOST_LEFT);
 	screen_more_right = g_right;
-	widen_boxes(g_left, g_right);
+	widen_boxes(screen_more_left, g_right);
 	ssriders_video_set_wide(left, right);
 	/* the scores and the texts in the picture's middle: the whole fixed layer moved there */
 	ssriders_video_set_fixed_band((right - left) / 2, SSRIDERS_VIDEO_HEIGHT);
@@ -571,11 +628,26 @@ static void wide_off(void)
 	apply_sides();
 }
 
+/* The attract's story up to its sunset (the ride into town, the outlaw, the duel, the riders one by one): its scenes
+   are pictures wider than the board's, or black past them. From the sunset on, the 4:3 board's: its black bands are
+   the fixed layer's 288 columns, and its riders wait past the board's sides */
+static bool story_wide(void)
+{
+	return console.page == PAGE_ATTRACT && (uint8_t)mode_step == ATTRACT_STORY && scene_subsubstep < STORY_SUNSET;
+}
+
 void console_wide_frame(void)
 {
-	const bool menus = g_menus;
+	const bool menus = g_menus, presentation = g_presentation || story_wide();
 
-	g_menus = false;
+	g_menus = g_presentation = false;
+	if (presentation)
+	{
+		/* (all of WIDE's columns, the layers' own: no map's ring to fill, the game's edges and boxes the board's) */
+		wide_off();
+		ssriders_video_set_wide(k_sides[console_wide_in_effect()], k_sides[console_wide_in_effect()]);
+		return;
+	}
 	if (!menus)
 		move_sides();
 	if (menus || !g_side)
@@ -617,6 +689,15 @@ void console_wide_menus(void)
 {
 	g_menus = true;
 	wide_off();
+}
+
+/* The presentation is all of WIDE's columns, whatever the game's scene: the logo's step leaves the layers' sides blank,
+   and the cattle cross them. Said at each of its frames, before the port's call to console_wide_frame; the columns a
+   side */
+int console_wide_presentation(void)
+{
+	g_presentation = true;
+	return k_sides[console_wide_in_effect()];
 }
 
 void wide_power_on(void)

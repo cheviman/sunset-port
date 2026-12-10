@@ -78,7 +78,7 @@ int main(int argc, char **argv)
 		{
 			fprintf(stderr, "Usage: Sunset Riders Anbernic [--rom FILE] [--anbernic FOLDER] [--out FOLDER]\n"
 				"  --rom       the arcade ROM set (ssriders.zip, MAME's, 4 Players ver EAC; by default beside it)\n"
-				"  --anbernic  the game's Anbernic build: Sunset Riders.sh and the folder ssriders (by default\n"
+				"  --anbernic  the game's Anbernic build: Sunset Riders Most Wanted Edition.sh and the folder ssriders (by default\n"
 				"              anbernic beside it)\n"
 				"  --out       the folder PORTS goes in: your card's Roms, or any (by default beside it)\n");
 			return 2;

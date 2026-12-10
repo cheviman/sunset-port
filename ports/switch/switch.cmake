@@ -1,5 +1,5 @@
 # Name:        switch.cmake
-# Description: the Nintendo Switch build (devkitPro's toolchain): Sunset Riders (the console version) and Sunset Riders
+# Description: the Nintendo Switch build (devkitPro's toolchain): Sunset Riders Most Wanted Edition (the console version) and Sunset Riders
 #              Arcade, each as the pieces of its .nsp (the NSO, main.npdm, the NACP and the icon, and the console's
 #              pictures) and as an .nro (with the assets pack where this build has it)
 # Version:     0.1.0
@@ -131,7 +131,7 @@ function(ssriders_switch_game target name folder title_id program pictures)
 	set(SSRIDERS_SWITCH_OUTPUTS ${SSRIDERS_SWITCH_OUTPUTS} ${outputs} PARENT_SCOPE)
 endfunction()
 
-ssriders_switch_game(ssriders_switch "Sunset Riders" ssriders 0500535352440000 ssriders_console_game
+ssriders_switch_game(ssriders_switch "Sunset Riders Most Wanted Edition" ssriders 0500535352440000 ssriders_console_game
 	"${SSRIDERS_DEVICE_PICTURES}")
 ssriders_switch_game(ssriders_arcade_switch "Sunset Riders Arcade" ssriders-arcade 0500535352450000 ssriders_game "")
 if(NOT EXISTS ${SSRIDERS_SWITCH_PACK})

@@ -1,13 +1,13 @@
-Sunset Riders Arcade and Sunset Riders for Anbernic's H700 handhelds
+Sunset Riders Arcade and Sunset Riders Most Wanted Edition for Anbernic's H700 handhelds
 ====================================================================
 
-Konami's Sunset Riders (1991), the arcade game for four players, as a native game: decompiled to C and
-checked frame by frame against MAME, github.com/cheviman/sunset-port. Sunset Riders Arcade is the arcade
-game as it is; Sunset Riders, the console version (menus of its own, no coins, MULTIPLAYER over the local
-network). This is the package for the stock firmware of Anbernic's H700 handhelds (RG35XX Plus, RG40XX H and
-V, RG CubeXX and their kin): the games without their assets, ready for the card, and the tool that makes your
-PORTS of them on your computer. Nothing of the game comes in this package: the games take their graphics and
-sounds out of your own ROM set.
+Konami's Sunset Riders (1991), the arcade game for four players, as a native game: decompiled to C and checked
+frame by frame against MAME, github.com/cheviman/sunset-port. Sunset Riders Arcade is the arcade game as it
+is; Sunset Riders Most Wanted Edition, the console version (menus of its own, no coins, MULTIPLAYER over the
+local network). This is the package for the stock firmware of Anbernic's H700 handhelds (RG35XX Plus, RG40XX H
+and V, RG CubeXX and their kin): the games without their assets, ready for the card, and the tool that makes
+your PORTS of them on your computer. Nothing of the game comes in this package: the games take their graphics
+and sounds out of your own ROM set.
 
 What you need
 -------------
@@ -15,12 +15,12 @@ What you need
 
 Straight to the card
 --------------------
-The folder anbernic is the card's Roms/PORTS as it is: copy what is in it into Roms/PORTS/ (Sunset Riders.sh,
-Sunset Riders Arcade.sh and the folder ssriders; the other ports there stay as they are) and put ssriders.zip
-in Roms/PORTS/ssriders/. Sunset Riders and Sunset Riders Arcade are then in the firmware's PORTS. The first
-start takes the assets out of ssriders.zip into Roms/PORTS/ssriders/ssriders.assets (some seconds, the screen
-black); both games use that file from then on. Without ssriders.zip the game says where to put it (and writes
-it in its log, in Roms/PORTS/ssriders/).
+The folder anbernic is the card's Roms/PORTS as it is: copy what is in it into Roms/PORTS/ (Sunset Riders Most
+Wanted Edition.sh, Sunset Riders Arcade.sh and the folder ssriders; the other ports there stay as they are)
+and put ssriders.zip in Roms/PORTS/ssriders/. Sunset Riders Most Wanted Edition and Sunset Riders Arcade are
+then in the firmware's PORTS. The first start takes the assets out of ssriders.zip into
+Roms/PORTS/ssriders/ssriders.assets (some seconds, the screen black); both games use that file from then on.
+Without ssriders.zip the game says where to put it (and writes it in its log, in Roms/PORTS/ssriders/).
 
 With the tool
 -------------
@@ -41,10 +41,10 @@ Playing
   d-pad or left stick   move
   A                     shoot
   B                     jump
-  START                 START (and pauses Sunset Riders)
+  START                 START (and pauses Most Wanted)
   SELECT                a coin, on Sunset Riders Arcade
   MENU                  leaves the game
-  volume keys           the volume, in Sunset Riders
+  volume keys           the volume, in Most Wanted
 
 The games keep their settings and their logs (ssriders.log, ssriders-arcade.log) in Roms/PORTS/ssriders/.
 

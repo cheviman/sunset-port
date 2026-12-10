@@ -60,13 +60,13 @@ PACKED="$DIST/ssriders"
 rm -rf "$PACKED" "$DIST/$NAME.tar.gz"
 mkdir -p "$PACKED"
 cp "$BUILD/bin/ssriders" "$PACKED/Sunset Riders Arcade"
-cp "$BUILD/bin/ssriders_console" "$PACKED/Sunset Riders"
+cp "$BUILD/bin/ssriders_console" "$PACKED/Sunset Riders Most Wanted Edition"
 cp "$BUILD/bin/font.bmp" "$BUILD/bin/input_prompts.bmp" "$BUILD/bin/chevimanports.bmp" "$PACKED/"
 if [ -f "$BUILD/bin/ssriders.png" ]; then
 	cp "$BUILD/bin/ssriders.png" "$PACKED/"
 fi
 sh "$SOURCE/ports/package_files.sh" "$PACKED" "$BUILD/_deps/sdl3-src"
 chmod 644 "$PACKED"/*.bmp
-chmod 755 "$PACKED/Sunset Riders Arcade" "$PACKED/Sunset Riders"
+chmod 755 "$PACKED/Sunset Riders Arcade" "$PACKED/Sunset Riders Most Wanted Edition"
 (cd "$DIST" && tar czf "$NAME.tar.gz" ssriders)
 ls -la "$PACKED" "$DIST/$NAME.tar.gz"

@@ -1,6 +1,6 @@
 # Name:        anbernic.cmake
-# Description: the build for Anbernic's H700 handhelds (the RG40XX H...) on their stock firmware: Sunset Riders and
-#              Sunset Riders Arcade, as Roms/PORTS' "Sunset Riders.sh" and "Sunset Riders Arcade.sh" and their folder
+# Description: the build for Anbernic's H700 handhelds (the RG40XX H...) on their stock firmware: Sunset Riders Most Wanted Edition and
+#              Sunset Riders Arcade, as Roms/PORTS' "Sunset Riders Most Wanted Edition.sh" and "Sunset Riders Arcade.sh" and their folder
 #              ssriders/
 # Version:     0.1.0
 # Created:     10-12-2026
@@ -54,13 +54,13 @@ function(ssriders_anbernic_game target name program)
 	endforeach()
 endfunction()
 
-ssriders_anbernic_game(ssriders_anbernic "Sunset Riders" ssriders_console_game)
+ssriders_anbernic_game(ssriders_anbernic "Sunset Riders Most Wanted Edition" ssriders_console_game)
 ssriders_anbernic_game(ssriders_arcade_anbernic "Sunset Riders Arcade" ssriders_game)
 
 # the launchers beside the folder; in it the console version's splash and CONTROLS' pictures. The assets pack is Sunset
 # Riders Anbernic's, made from the player's ROM set with the rest of PORTS
 add_custom_target(ssriders_anbernic_games ALL
-	COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_SOURCE_DIR}/ports/anbernic/Sunset Riders.sh"
+	COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_SOURCE_DIR}/ports/anbernic/Sunset Riders Most Wanted Edition.sh"
 		"${CMAKE_SOURCE_DIR}/ports/anbernic/Sunset Riders Arcade.sh" ${SSRIDERS_ANBERNIC_OUT}
 	COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SSRIDERS_DEVICE_PICTURES} ${SSRIDERS_ANBERNIC_OUT}/ssriders
 	DEPENDS ssriders_anbernic ssriders_arcade_anbernic

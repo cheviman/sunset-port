@@ -2,7 +2,7 @@
 
 `Sunset Riders APK` (`Sunset Riders APK.exe` on Windows) makes the Android games' APKs on the player's computer, as
 `Sunset Riders NSP` makes the Switch's `.nsp`s: each game's Android build with the assets of the player's ROM set,
-signed with a key of the player's own. It makes both at once, `Sunset Riders.apk` and `Sunset Riders Arcade.apk` beside it.
+signed with a key of the player's own. It makes both at once, `Sunset Riders Most Wanted Edition.apk` and `Sunset Riders Arcade.apk` beside it.
 Nothing it reads or writes leaves the computer, and the APKs are their player's alone: **never share them**.
 
 ## Making the APK (for players)
@@ -27,25 +27,25 @@ not found, or what is wrong with it):
 - **The game's Android build**: `ssriders-base.apk` in the folder `android` beside the tool (Sunset Riders Arcade's,
   `ssriders-arcade-base.apk`, beside it);
 - **Signing key**: yours, kept from before, or made with the first APK (below);
-- **Output folder**: where `Sunset Riders.apk` and `Sunset Riders Arcade.apk` go, beside the tool unless you choose another.
+- **Output folder**: where `Sunset Riders Most Wanted Edition.apk` and `Sunset Riders Arcade.apk` go, beside the tool unless you choose another.
 
 Drop your files on the window and it takes each by what it is: an `.apk` is the game's Android build, a
 `.png` or `.jpg` the icon, anything else the ROM set (`ssriders.zip`, or a folder of its files). **Choose the
-output folder** opens your system's folder dialog; **Make Sunset Riders.apk**, or Enter, makes it: the window
+output folder** opens your system's folder dialog; **Make Sunset Riders Most Wanted Edition.apk**, or Enter, makes it: the window
 shows the step it is at, then the APK's size, or what failed.
 
 Files dropped on the tool itself, not on its window, are taken the same way, and it makes the APK at once in
 its console. With options, from a command line, it is a console program and nothing else:
 
 ```
-Sunset Riders APK --rom ssriders.zip --icon my_icon.png --banner my_banner.jpg --base android/ssriders-base.apk --out "Sunset Riders.apk"
+Sunset Riders APK --rom ssriders.zip --icon my_icon.png --banner my_banner.jpg --base android/ssriders-base.apk --out "Sunset Riders Most Wanted Edition.apk"
 ```
 
 When it cannot show its window (no display, no `font.bmp` beside it, a build without SDL), the tool started
 with nothing makes the APK at once with the defaults, in its console.
 
-Copy `Sunset Riders.apk` to the phone and open it there (Android asks once to allow installing from that app),
-or install it from the computer with `adb install -r "Sunset Riders.apk"`.
+Copy `Sunset Riders Most Wanted Edition.apk` to the phone and open it there (Android asks once to allow installing from that app),
+or install it from the computer with `adb install -r "Sunset Riders Most Wanted Edition.apk"`.
 
 ### The signing key
 
@@ -109,8 +109,8 @@ built in); without SDL the tool is its command line alone. It lands in `build/bi
 "build/bin/Sunset Riders APK" --rom rom
 ```
 
-An APK is checked with the SDK's own tools: `apksigner verify --verbose --min-sdk-version 24 "Sunset Riders.apk"`
-and `zipalign -c -p 4 "Sunset Riders.apk"`.
+An APK is checked with the SDK's own tools: `apksigner verify --verbose --min-sdk-version 24 "Sunset Riders Most Wanted Edition.apk"`
+and `zipalign -c -p 4 "Sunset Riders Most Wanted Edition.apk"`.
 
 | File | |
 |---|---|

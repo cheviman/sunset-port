@@ -1,6 +1,6 @@
 /**
  *    Name:        console.h
- *    Description: what the console version (Sunset Riders: Most Wanted Edition) tells the ports, and what they hand
+ *    Description: what the console version (Sunset Riders Most Wanted Edition) tells the ports, and what they hand
  *                 it
  *    Version:     0.1.0
  *    Created:     10-12-2026

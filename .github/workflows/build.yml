@@ -4,7 +4,7 @@
 #              A3, C), and the devices: the Switch, Android, Anbernic and iOS (D, E). On a tag v*, the release with the
 #              packages and docs/releases/<tag>.md as its notes. On a push to the branch testing, the pre-release testing
 #              (its tag testing-build): the next release's changes for the players to try, made again at each push,
-#              never the latest release, Sunset Riders' OPTIONS showing
+#              never the latest release, Sunset Riders Most Wanted Edition's OPTIONS showing
 #              V<version>-TEST<the run's number>. It runs on main, testing, main's pull requests and the tags, and by
 #              hand on any branch
 # Version:     0.3.0
@@ -22,7 +22,7 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# The version in Sunset Riders' OPTIONS (console/console.cmake): the testing branch's builds say which run made them
+# The version in Sunset Riders Most Wanted Edition's OPTIONS (console/console.cmake): the testing branch's builds say which run made them
 env:
   SSRIDERS_VERSION_SUFFIX: ${{ github.ref == 'refs/heads/testing' && format('-TEST{0}', github.run_number) || '' }}
 
@@ -78,7 +78,7 @@ jobs:
         run: cmake --build build/cmake --config Release --parallel
 
       # what a player runs, as the build packs it on Windows (ssriders_package, CMakeLists.txt): the folder ssriders
-      # with Sunset Riders Arcade and Sunset Riders, their pictures, the README, the project's license and licenses/
+      # with Sunset Riders Arcade and Sunset Riders Most Wanted Edition, their pictures, the README, the project's license and licenses/
       - name: Pack (Windows)
         if: runner.os == 'Windows'
         run: |
@@ -93,7 +93,7 @@ jobs:
         run: |
           mkdir -p dist/ssriders
           cp build/bin/ssriders "dist/ssriders/Sunset Riders Arcade"
-          cp build/bin/ssriders_console "dist/ssriders/Sunset Riders"
+          cp build/bin/ssriders_console "dist/ssriders/Sunset Riders Most Wanted Edition"
           cp build/bin/font.bmp build/bin/input_prompts.bmp build/bin/chevimanports.bmp dist/ssriders/
           if [ -f build/bin/ssriders.png ]; then cp build/bin/ssriders.png dist/ssriders/; fi
           cp ports/linux/install.sh ports/linux/uninstall.sh ports/linux/steam_shortcuts.py dist/ssriders/
@@ -109,9 +109,9 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           mkdir -p dist/ssriders dist/ssriders-arcade
-          cp -R "build/bin/Sunset Riders.app" dist/ssriders/
+          cp -R "build/bin/Sunset Riders Most Wanted Edition.app" dist/ssriders/
           cp -R "build/bin/Sunset Riders Arcade.app" dist/ssriders-arcade/
-          for app in "dist/ssriders/Sunset Riders.app" "dist/ssriders-arcade/Sunset Riders Arcade.app"; do
+          for app in "dist/ssriders/Sunset Riders Most Wanted Edition.app" "dist/ssriders-arcade/Sunset Riders Arcade.app"; do
             codesign --force --deep --sign - "$app"
             codesign --verify --deep --strict --verbose=2 "$app"
           done
@@ -173,7 +173,7 @@ jobs:
           name: ssriders-raspberrypi-arm64
           path: dist/ssriders-raspberrypi-arm64.tar.gz
 
-  # The Nintendo Switch: Sunset Riders' and Sunset Riders Arcade's .nsp pieces (main, main.npdm, control.nacp, icon.jpg
+  # The Nintendo Switch: Sunset Riders Most Wanted Edition's and Sunset Riders Arcade's .nsp pieces (main, main.npdm, control.nacp, icon.jpg
   # each), with devkitPro's toolchain in its own image, and their .nro without an assets pack (build/bin/switch-nro),
   # which take the assets out of the player's ssriders.zip in sdmc:/switch/ssriders/ at their first start
   switch:
@@ -201,7 +201,7 @@ jobs:
           name: ssriders-switch-nro
           path: build/bin/switch-nro/*.nro
 
-  # Android: Sunset Riders' and Sunset Riders Arcade's base APKs, without an assets pack or a signature
+  # Android: Sunset Riders Most Wanted Edition's and Sunset Riders Arcade's base APKs, without an assets pack or a signature
   # (build/bin/android/*-base.apk), with the NDK and the SDK's tools of the runner's Android SDK and its Java 17
   # (ports/android/android.cmake); and the same signed with the project's key, the same at every release so that a new
   # one installs over the last (the repository's secrets ANDROID_KEYSTORE, the keystore in base64, and
@@ -253,12 +253,12 @@ jobs:
           ready=build/bin/android-ready
           mkdir -p $ready
           "$apksigner" sign --ks "$RUNNER_TEMP/release.keystore" --ks-pass env:KEYSTORE_PASSWORD \
-            --ks-key-alias ssriders --key-pass env:KEYSTORE_PASSWORD --out "$ready/Sunset Riders.apk" build/bin/android/ssriders-base.apk
+            --ks-key-alias ssriders --key-pass env:KEYSTORE_PASSWORD --out "$ready/Sunset Riders Most Wanted Edition.apk" build/bin/android/ssriders-base.apk
           "$apksigner" sign --ks "$RUNNER_TEMP/release.keystore" --ks-pass env:KEYSTORE_PASSWORD \
             --ks-key-alias ssriders --key-pass env:KEYSTORE_PASSWORD --out "$ready/Sunset Riders Arcade.apk" \
             build/bin/android/ssriders-arcade-base.apk
           rm -f "$RUNNER_TEMP/release.keystore" $ready/*.idsig
-          "$apksigner" verify --verbose "$ready/Sunset Riders.apk" "$ready/Sunset Riders Arcade.apk"
+          "$apksigner" verify --verbose "$ready/Sunset Riders Most Wanted Edition.apk" "$ready/Sunset Riders Arcade.apk"
 
       - uses: actions/upload-artifact@v7
         with:
@@ -300,7 +300,7 @@ jobs:
           name: ssriders-anbernic
           path: build/bin/anbernic/
 
-  # iOS and iPadOS: Sunset Riders' and Sunset Riders Arcade's apps for an iPhone or an iPad (arm64), with Xcode through
+  # iOS and iPadOS: Sunset Riders Most Wanted Edition's and Sunset Riders Arcade's apps for an iPhone or an iPad (arm64), with Xcode through
   # CMake's Xcode generator and SDL 3 from its source (ports/ios/ios.cmake; the icon the repository's), not signed (no
   # key nor team: the player's sideloading tool signs them), each an .ipa with no assets (build/bin/ios), which takes
   # the assets out of the player's ssriders.zip in its Documents folder at its first start. The check reads them back:
@@ -324,7 +324,7 @@ jobs:
 
       - name: Check
         run: |
-          for game in "Sunset Riders" "Sunset Riders Arcade"; do
+          for game in "Sunset Riders Most Wanted Edition" "Sunset Riders Arcade"; do
             app="build/bin/ios/$game.app"
             plist="$app/Info.plist"
             plutil -lint "$plist"
@@ -340,7 +340,7 @@ jobs:
             for resource in font.bmp LaunchScreen.storyboardc Assets.car; do
               [ -e "$app/$resource" ] || { echo "$game: no $resource in the app"; exit 1; }
             done
-            if [ "$game" = "Sunset Riders" ]; then
+            if [ "$game" = "Sunset Riders Most Wanted Edition" ]; then
               for resource in chevimanports.bmp input_prompts.bmp; do
                 [ -e "$app/$resource" ] || { echo "$game: no $resource in the app"; exit 1; }
               done
@@ -350,7 +350,7 @@ jobs:
             unzip -l "build/bin/ios/$game.ipa" | grep -q "Payload/$game.app/$game\$" || { echo "$game.ipa: no app"; exit 1; }
             if unzip -l "build/bin/ios/$game.ipa" | grep -E '\.assets$|\.zip$'; then echo "$game.ipa: assets in it"; exit 1; fi
           done
-          plutil -extract CFBundleIdentifier raw -o - "build/bin/ios/Sunset Riders.app/Info.plist" | grep -qx io.github.cheviman.sunset-riders
+          plutil -extract CFBundleIdentifier raw -o - "build/bin/ios/Sunset Riders Most Wanted Edition.app/Info.plist" | grep -qx io.github.cheviman.sunset-riders
           plutil -extract CFBundleIdentifier raw -o - "build/bin/ios/Sunset Riders Arcade.app/Info.plist" | grep -qx io.github.cheviman.sunset-riders-arcade
 
       - uses: actions/upload-artifact@v7
@@ -390,7 +390,7 @@ jobs:
           xcrun simctl boot "$device"
           xcrun simctl bootstatus "$device" -b
           mkdir -p screens
-          for game in "Sunset Riders Arcade:io.github.cheviman.sunset-riders-arcade:ssriders-arcade" "Sunset Riders:io.github.cheviman.sunset-riders:ssriders"; do
+          for game in "Sunset Riders Arcade:io.github.cheviman.sunset-riders-arcade:ssriders-arcade" "Sunset Riders Most Wanted Edition:io.github.cheviman.sunset-riders:ssriders"; do
             IFS=: read -r name identifier log <<< "$game"
             xcrun simctl install "$device" "build/bin-ios-simulator/ios/$name.app"
             xcrun simctl launch "$device" "$identifier"
@@ -540,7 +540,7 @@ jobs:
         run: |
           ls -la dist
           version=$(sed -n 's/^project(ssriders VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)$SSRIDERS_VERSION_SUFFIX
-          { cat docs/releases/testing.md; echo; echo "This one: V$version in Sunset Riders' OPTIONS, from $GITHUB_SHA."; } > notes.md
+          { cat docs/releases/testing.md; echo; echo "This one: V$version in Sunset Riders Most Wanted Edition's OPTIONS, from $GITHUB_SHA."; } > notes.md
           gh release delete testing-build --cleanup-tag --yes || true
           gh release create testing-build --prerelease --latest=false --target "$GITHUB_SHA" \
             --title "Sunset Riders testing (V$version)" --notes-file notes.md \

@@ -1,5 +1,5 @@
 # Name:        ios.cmake
-# Description: the iOS and iPadOS build (Xcode, CMake's Xcode generator): Sunset Riders and Sunset Riders Arcade as
+# Description: the iOS and iPadOS build (Xcode, CMake's Xcode generator): Sunset Riders Most Wanted Edition and Sunset Riders Arcade as
 #              apps on SDL 3's UIKit backend, for an iPhone or an iPad (arm64) or the Simulator, and an unsigned .ipa
 #              of each
 # Version:     0.1.0
@@ -27,8 +27,8 @@
 #       -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 -DSSRIDERS_REFERENCE_TOOLS=OFF [-DCMAKE_OSX_SYSROOT=iphonesimulator]
 #       [-DSSRIDERS_BIN_DIR=build/bin-ios] [-DSSRIDERS_IOS_TEAM=<team ID>]
 #   cmake --build build/ios --config Release --target ssriders_ios_games -- CODE_SIGNING_ALLOWED=NO
-# The apps: SSRIDERS_BIN_DIR/ios/Sunset Riders.app and Sunset Riders Arcade.app; for a device, also
-# Sunset Riders.ipa and Sunset Riders Arcade.ipa there (each app inside Payload/, zipped).
+# The apps: SSRIDERS_BIN_DIR/ios/Sunset Riders Most Wanted Edition.app and Sunset Riders Arcade.app; for a device, also
+# Sunset Riders Most Wanted Edition.ipa and Sunset Riders Arcade.ipa there (each app inside Payload/, zipped).
 
 if(NOT CMAKE_GENERATOR STREQUAL "Xcode")
 	message(FATAL_ERROR "The iOS build is the Xcode generator's (-G Xcode): Xcode compiles the apps' launch screen and "
@@ -117,7 +117,7 @@ function(ssriders_ios_game target name identifier program)
 	set(SSRIDERS_IOS_OUTPUTS ${SSRIDERS_IOS_OUTPUTS} ${outputs} PARENT_SCOPE)
 endfunction()
 
-ssriders_ios_game(ssriders_ios "Sunset Riders" io.github.cheviman.sunset-riders ssriders_console_game
+ssriders_ios_game(ssriders_ios "Sunset Riders Most Wanted Edition" io.github.cheviman.sunset-riders ssriders_console_game
 	${SSRIDERS_DEVICE_PICTURES})
 ssriders_ios_game(ssriders_arcade_ios "Sunset Riders Arcade" io.github.cheviman.sunset-riders-arcade ssriders_game)
 add_custom_target(ssriders_ios_games ALL DEPENDS ${SSRIDERS_IOS_OUTPUTS})

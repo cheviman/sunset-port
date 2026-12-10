@@ -19,8 +19,8 @@
 #define COWS            6
 #define COW_BLOCK       6             /* the first of its blocks in the sprite RAM: the cow's, then its dust's */
 #define COW_SPACING     56            /* pixels between one cow and the next */
-#define COW_ENTRY       464           /* sprite x of a cow just past the right edge (its 128 pixels out of sight) */
-#define COW_EXIT        40            /* ... and of one just gone past the left edge */
+#define COW_ENTRY       464           /* sprite x of a cow just past the board's right edge (128 pixels out of sight) */
+#define COW_EXIT        40            /* ... and of one gone past its left edge (WIDE: its columns further at each) */
 #define COW_SPEED_HALF  5             /* half pixels a frame */
 #define STRIDE_FRAMES   3
 #define BACK_ROW        122           /* the screen rows of the two lines of cattle */
@@ -82,15 +82,16 @@ static void load_cow_palettes(void)
 		mem_write32(0x140000u + PALETTE_BANK * 32u + at, mem_read32(palettes_00e7cc_ADDRESS + at));
 }
 
-/* The cattle 't' frames after the first came in; false once the last has gone */
-static bool stampede(uint32_t t)
+/* The cattle 't' frames after the first came in, across the board's columns and WIDE's 'side' more at each edge;
+   false once the last has gone */
+static bool stampede(uint32_t t, int side)
 {
 	bool any = false;
 
 	load_cow_palettes();
 	for (int cow = 0; cow < COWS; cow++)
 	{
-		const int x = (2 * (COW_ENTRY + cow * COW_SPACING) - COW_SPEED_HALF * (int)t) / 2;
+		const int x = (2 * (COW_ENTRY + side + cow * COW_SPACING) - COW_SPEED_HALF * (int)t) / 2;
 		const int pose = (int)(t + 5u * (uint32_t)cow) / STRIDE_FRAMES % 8;
 		const int y = ROW_TO_Y(cow & 1 ? FRONT_ROW : BACK_ROW) + bounce[(t + 3u * (uint32_t)cow) & 7u];
 		const uint16_t colour = (uint16_t)(COW_COLOUR + cow % COW_PALETTES);
@@ -98,7 +99,7 @@ static bool stampede(uint32_t t)
 		const uint16_t code = (uint16_t)(4 + 2 * cow);
 		const int block = COW_BLOCK + 2 * cow;
 
-		if (x < COW_EXIT)
+		if (x < COW_EXIT - side)
 		{
 			BOARD16(SSRIDERS_SPRITE_RAM + 0x80u * (uint32_t)block) = 0u;
 			BOARD16(SSRIDERS_SPRITE_RAM + 0x80u * (uint32_t)(block + 1)) = 0u;
@@ -144,7 +145,8 @@ void presentation_start(void)
 
 int presentation_frame(uint32_t actions)
 {
-	console_wide_menus();
+	const int side = console_wide_presentation();
+
 	if (show.part != PART_BEGIN)
 		demo_sounds = 1u;    /* (the logo's jingle, whatever DEMO SOUND says: console_apply_settings puts it back) */
 	if (actions & SKIPS)
@@ -170,7 +172,7 @@ int presentation_frame(uint32_t actions)
 		next_part(PART_STAMPEDE);
 		return PRESENTATION_HOLD;
 	case PART_STAMPEDE:
-		if (!stampede(show.frame++))
+		if (!stampede(show.frame++, side))
 			next_part(PART_SPLASH);
 		return PRESENTATION_HOLD;
 	default:

@@ -2,7 +2,7 @@
  *    Name:        riders.c
  *    Description: who plays whom: the rider choice on the game's riders screen as a game starts, and a rider chosen
  *                 again in a game (after a continue, or coming in)
- *    Version:     0.1.0
+ *    Version:     0.1.1
  *    Created:     10-12-2026
  *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
@@ -23,6 +23,10 @@
  *    the game, "1P < BOB >": his own rider first if its seat is free, LEFT and RIGHT among the free ones, SHOOT or
  *    START brings him in on it, JUMP closes it. The game goes on meanwhile, and his controls reach no seat while he
  *    chooses. His continues are his, whichever rider he comes back as.
+ *
+ *    So too on the continue screen, where the game goes once no one is left playing (every death of a game of one):
+ *    the line opens over it while the countdown runs. A continue as another rider takes the countdown and what a
+ *    continue keeps (the score, the extra lives) to the new seat, so the game takes his START there as one.
  *
  *    With COINS INSERT each player's COIN goes into the slot of the rider they have (console.c), and the screen shows
  *    the cabinet's words in each box. The game starts once someone has pressed START or SHOOT with a coin in and no one
@@ -46,6 +50,7 @@
 #define CHANGE_Y        176     /* the change's lines over the game's lower part */
 #define CHANGE_STEP     12
 #define CHOSEN_FRAMES   45      /* from the last pick to the game: the picks seen */
+#define CONTINUE_LAST   2u      /* SCENE_END_SCREEN's scene_step with its continues: up to this one */
 #define SCENE_RIDERS    2u      /* the riders step's game_scene once its picture is loaded, */
 #define RIDERS_WAIT     1u      /* ... its scene_step while it waits, */
 #define RIDERS_TIME     0x0Eu   /* ... and its countdown (draw_credited_player_sprites) */
@@ -294,10 +299,16 @@ void riders_overlay(console_picture *picture)
 
 /* ---- a rider chosen again in a game ---- */
 
+/* The continue screen, while its countdowns run (and the scene's frame before it) */
+static bool on_continue_screen(void)
+{
+	return game_scene == SCENE_PLAY_ENDED || (game_scene == SCENE_END_SCREEN && scene_step <= CONTINUE_LAST);
+}
+
 static bool change_allowed(void)
 {
 	return console.page == PAGE_GAME && !console.quitting && game_mode == GAME_MODE_PLAY
-		&& (game_scene == SCENE_STAGE || game_scene == SCENE_BONUS);
+		&& (game_scene == SCENE_STAGE || game_scene == SCENE_BONUS || on_continue_screen());
 }
 
 /* Whether 'player' may come in on 'seat': no one playing it or counting down on it, and no other player's line on it */
@@ -323,6 +334,31 @@ static int free_seat(int player, int seat, int by)
 		if (seat_free_for(player, seat))
 			return seat;
 	return -1;
+}
+
+/* A continue as another rider, from one seat to another: the countdown, and what the game keeps over a continue (the
+   score, the extra lives, the lives lost, the damage done to the boss), which it would otherwise start anew as for a
+   player coming in. Swapped, not copied: what the new seat held stays on the old one, for the ranking */
+static void carry_continue(int from, int to)
+{
+	struct player_record *const old_record = PLAYER_RECORD(PLAYER_RECORD_ADDRESS(from));
+	struct player_record *const new_record = PLAYER_RECORD(PLAYER_RECORD_ADDRESS(to));
+	const uint32_t score = new_record->score, next_extend = new_record->next_extend;
+	const uint8_t extends = new_record->extends, lives_lost = RAM8(p1_lives_lost_ADDRESS + (uint32_t)to);
+	const uint16_t damage = PLAYER_DAMAGE(PLAYER_DAMAGE_ADDRESS(to))->damage;
+
+	new_record->score = old_record->score;
+	new_record->next_extend = old_record->next_extend;
+	new_record->extends = old_record->extends;
+	new_record->continue_timer = old_record->continue_timer;
+	RAM8(p1_lives_lost_ADDRESS + (uint32_t)to) = RAM8(p1_lives_lost_ADDRESS + (uint32_t)from);
+	PLAYER_DAMAGE(PLAYER_DAMAGE_ADDRESS(to))->damage = PLAYER_DAMAGE(PLAYER_DAMAGE_ADDRESS(from))->damage;
+	old_record->score = score;
+	old_record->next_extend = next_extend;
+	old_record->extends = extends;
+	RAM8(p1_lives_lost_ADDRESS + (uint32_t)from) = lives_lost;
+	PLAYER_DAMAGE(PLAYER_DAMAGE_ADDRESS(from))->damage = damage;
+	players_continuing = (uint8_t)((players_continuing & ~(1u << from)) | (1u << to));
 }
 
 bool riders_change_open(int player)
@@ -364,8 +400,9 @@ void riders_change_frame(int player, uint8_t fresh, bool start)
 	if ((fresh & SSRIDERS_BUTTON1) || start)
 	{
 		console.change[player] = 0;
-		if (console.seat[player] >= 0 && console.seat[player] != seat)
-			players_continuing &= (uint8_t)~(1u << console.seat[player]);    /* (his countdown: on the new one) */
+		if (console.seat[player] >= 0 && console.seat[player] != seat
+			&& (players_continuing & (1u << console.seat[player])))
+			carry_continue(console.seat[player], seat);    /* (never none counting down: it would be game over) */
 		take_seat(player, seat);
 		console.join[seat] = JOIN_FRAMES;
 		return;

@@ -9,7 +9,7 @@
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
- *    PORTS is what the stock firmware's Roms/PORTS takes: the launcher Sunset Riders.sh and beside it the folder
+ *    PORTS is what the stock firmware's Roms/PORTS takes: the launcher Sunset Riders Most Wanted Edition.sh and beside it the folder
  *    ssriders, with the game, its splash, CONTROLS' button pictures and the assets pack, which the tool makes from the
  *    player's ssriders.zip as the computer's first run does (ports/switch/nsp/rom_pack.c). Written in the
  *    folder the player picks: beside the tool, or the card's Roms itself; the other ports already in a PORTS
@@ -30,14 +30,14 @@
 #define make_folder(path) mkdir(path, 0777)
 #endif
 
-#define LAUNCHER      "Sunset Riders.sh"
-#define ARCADE_LAUNCHER "Sunset Riders Arcade.sh"    /* (Sunset Riders Arcade's, beside Sunset Riders': both games in the folder ssriders) */
+#define LAUNCHER      "Sunset Riders Most Wanted Edition.sh"
+#define ARCADE_LAUNCHER "Sunset Riders Arcade.sh"    /* (Sunset Riders Arcade's, beside Sunset Riders Most Wanted Edition's: both games in the folder ssriders) */
 #define GAME_FOLDER   "ssriders"
 #define ASSETS_FILE   "ssriders.assets"
 #define MAKING_SUFFIX ".making"    /* the pack until it is whole */
 
 /* The game's build: the files PORTS gets of it, as they are in it and in PORTS */
-static const char *const build_files[] = { LAUNCHER, ARCADE_LAUNCHER, GAME_FOLDER "/Sunset Riders", GAME_FOLDER "/Sunset Riders Arcade",
+static const char *const build_files[] = { LAUNCHER, ARCADE_LAUNCHER, GAME_FOLDER "/Sunset Riders Most Wanted Edition", GAME_FOLDER "/Sunset Riders Arcade",
 	GAME_FOLDER "/input_prompts.bmp",
 	GAME_FOLDER "/chevimanports.bmp" };
 

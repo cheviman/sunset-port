@@ -20,6 +20,8 @@
 
 /* The attract mode's steps (dispatch_attract_step, mode_step's low byte) the console shows */
 #define ATTRACT_CREDITED    1u      /* the riders' PRESS START, shown with credits (free play has them always) */
+#define ATTRACT_STORY       3u      /* the story: the ride into town, the outlaw, the duel, the riders, the sunset */
+#define STORY_SUNSET        98u     /* ... its scene_subsubstep from the black before the sunset on (the picture's step) */
 #define ATTRACT_DEMO        5u      /* the demo: its WANTED poster, then its stage played */
 #define ATTRACT_TITLE       4u      /* the star, SUNSET RIDERS and KONAMI: the menu's screen */
 #define ATTRACT_KONAMI      8u      /* the Konami logo, flown in */
@@ -67,7 +69,7 @@ enum
 enum
 {
 	HUNT_NONE,              /* ARCADE's game, the KONAMI CODE page's */
-	HUNT_FREE_PLAY,         /* the game from a stage of choice, as many continues as STARTs */
+	HUNT_FREE_PLAY,         /* the whole game, as many continues as STARTs */
 	HUNT_BOSS_RUSH,         /* the wanted men one after another */
 	HUNT_BONUS_STAGES,      /* the two bonus rounds in a row */
 	HUNT_LONE_RIDER,        /* one player against what four would face */
@@ -125,7 +127,6 @@ typedef struct
 	int covered;                /* frames the black screen has held */
 	bool lan_start_due;         /* a LAN game's board reset: its choice opens once the title is up (lan.c) */
 	int hunt;                   /* the game being started or played is BOUNTY HUNT's: HUNT_* */
-	int hunt_stage;             /* FREE PLAY's first stage, 0-7 */
 } console_state_t;
 
 extern console_state_t console;
@@ -173,7 +174,6 @@ void konami_overlay(console_picture *picture);
 /* bounty.c */
 void bounty_start(int hunt, int player);      /* the page: the rider choice, then the mode's game */
 void bounty_to_page(void);                    /* a mode over or left: BOUNTY HUNT's page at its line */
-const char *bounty_stage_name(int stage);     /* 0-7: the stage's wanted man */
 int bounty_lives(int options);                /* the lives a credit: the mode's, or OPTIONS' */
 int bounty_continues(int options);            /* ... and the continues */
 bool bounty_may_join(int player);             /* LONE RIDER: the one who started it alone */
@@ -228,7 +228,8 @@ void draw_fill(console_picture *picture, int x, int y, int width, int height, ui
 void draw_splash(console_picture *picture, int brightness);    /* 0-256, centred on black */
 
 /* WIDE (console/wide.c; console/stub_wide.c without it) */
-void console_wide_menus(void);      /* the menus and the presentation: no WIDE */
+void console_wide_menus(void);      /* the menus: no WIDE */
+int console_wide_presentation(void);    /* the presentation: all of WIDE's columns (a side's) */
 void wide_power_on(void);
 
 /* MULTIPLAYER (lan.c; console.h has what the ports call): its pages, opened from the menu's line, and its game's part

@@ -23,8 +23,8 @@
 typedef struct
 {
 	char rom[PORTS_PATH_SIZE];      /* the arcade ROM set: ssriders.zip, or a folder of its files */
-	char build[PORTS_PATH_SIZE];    /* the games' Anbernic build: Sunset Riders.sh, Sunset Riders Arcade.sh,
-	                                   ssriders/Sunset Riders, ssriders/Sunset Riders Arcade, ssriders/input_prompts.bmp and
+	char build[PORTS_PATH_SIZE];    /* the games' Anbernic build: Sunset Riders Most Wanted Edition.sh, Sunset Riders Arcade.sh,
+	                                   ssriders/Sunset Riders Most Wanted Edition, ssriders/Sunset Riders Arcade, ssriders/input_prompts.bmp and
 	                                   ssriders/chevimanports.bmp */
 	char out[PORTS_PATH_SIZE];      /* the folder PORTS goes in, with its separator: the card's Roms, or any */
 } ports_inputs;

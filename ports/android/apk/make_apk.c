@@ -659,7 +659,7 @@ static int make_one(const apk_inputs *inputs, FILE *log, apk_step step, void *co
 }
 
 /* Sunset Riders' two games, each an APK of its own (its package, its base APK in the folder android) from the same assets
-   pack and signed with the same key: Sunset Riders.apk where 'out' says, Sunset Riders Arcade.apk beside it */
+   pack and signed with the same key: Sunset Riders Most Wanted Edition.apk where 'out' says, Sunset Riders Arcade.apk beside it */
 static const struct
 {
 	const char *base;

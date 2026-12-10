@@ -482,7 +482,7 @@ static int make_one(const nsp_inputs *inputs, FILE *log, nsp_step step, void *co
 }
 
 /* Sunset Riders' two games, each an .nsp of its own (its title, its pieces in the folder switch's own folder), from
-   the same assets pack: Sunset Riders.nsp where 'out' says, Sunset Riders Arcade.nsp beside it */
+   the same assets pack: Sunset Riders Most Wanted Edition.nsp where 'out' says, Sunset Riders Arcade.nsp beside it */
 static const struct
 {
 	const char *folder;

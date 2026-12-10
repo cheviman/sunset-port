@@ -54,7 +54,7 @@ KITS = [
 ]
 
 # the programs in the devices' folders (Anbernic's executables and launchers)
-DEVICE_PROGRAMS = ("Sunset Riders", "Sunset Riders Arcade", "Sunset Riders.sh", "Sunset Riders Arcade.sh")
+DEVICE_PROGRAMS = ("Sunset Riders Most Wanted Edition", "Sunset Riders Arcade", "Sunset Riders Most Wanted Edition.sh", "Sunset Riders Arcade.sh")
 
 PROGRAM = 0o755
 FILE = 0o644
@@ -148,8 +148,8 @@ def pack_ios(ipas, kits, out):
     target = os.path.join(out, top + ".zip")
     shared = os.path.join(kits, "linux-x64", "kit")    # (the licenses: the same in every kit)
     found = sorted(name for name in os.listdir(need(ipas)) if name.endswith(".ipa"))
-    if found != ["Sunset Riders Arcade.ipa", "Sunset Riders.ipa"]:
-        sys.exit("pack_devices: %s has %s, not Sunset Riders.ipa and Sunset Riders Arcade.ipa" % (ipas, found))
+    if found != ["Sunset Riders Arcade.ipa", "Sunset Riders Most Wanted Edition.ipa"]:
+        sys.exit("pack_devices: %s has %s, not Sunset Riders Most Wanted Edition.ipa and Sunset Riders Arcade.ipa" % (ipas, found))
     with zipfile.ZipFile(target, "w") as archive:
         add_readme(archive, need(os.path.join(DOCS, "README-ios.txt")), top + "/README.txt", set())
         add(archive, need(os.path.join(shared, "LICENSE.txt")), top + "/LICENSE.txt", FILE)
@@ -170,11 +170,11 @@ def main():
     parser = argparse.ArgumentParser(description="The devices' packages of a release")
     parser.add_argument("--kits", required=True, help="the computers' kits: windows-x64, macos-universal, linux-x64")
     parser.add_argument("--switch", required=True, help="the Switch's games: ssriders/ and ssriders-arcade/, the .nsp's pieces")
-    parser.add_argument("--switch-nro", required=True, help="the Switch's .nro without assets: Sunset Riders.nro, Sunset Riders Arcade.nro")
+    parser.add_argument("--switch-nro", required=True, help="the Switch's .nro without assets: Sunset Riders Most Wanted Edition.nro, Sunset Riders Arcade.nro")
     parser.add_argument("--android", required=True, help="Android's games: ssriders-base.apk, ssriders-arcade-base.apk")
     parser.add_argument("--android-ready", help="Android's APKs signed with the project's key (none: not in it)")
-    parser.add_argument("--anbernic", required=True, help="Anbernic's games: Sunset Riders.sh, Sunset Riders Arcade.sh and ssriders/")
-    parser.add_argument("--ios", help="iOS's games: Sunset Riders.ipa and Sunset Riders Arcade.ipa (none: no iOS package)")
+    parser.add_argument("--anbernic", required=True, help="Anbernic's games: Sunset Riders Most Wanted Edition.sh, Sunset Riders Arcade.sh and ssriders/")
+    parser.add_argument("--ios", help="iOS's games: Sunset Riders Most Wanted Edition.ipa and Sunset Riders Arcade.ipa (none: no iOS package)")
     parser.add_argument("--out", required=True, help="where the zips go")
     arguments = parser.parse_args()
     os.makedirs(arguments.out, exist_ok=True)

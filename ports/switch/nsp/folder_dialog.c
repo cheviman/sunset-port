@@ -21,7 +21,7 @@
 #include <string.h>
 
 #ifndef FOLDER_TITLE
-#define FOLDER_TITLE "The folder for Sunset Riders.nsp"
+#define FOLDER_TITLE "The folder for Sunset Riders Most Wanted Edition.nsp"
 #endif
 
 #ifdef _WIN32

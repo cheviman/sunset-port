@@ -187,7 +187,7 @@ static void refresh(void)
 		nsp_file_exists(path) ? NULL : "not found", "found");
 	nsp_folder_of(inputs->out, path, sizeof(path));
 	set_row(&tool.rows[4], "Output folder", tool.given.out[0] ? path : BESIDE_TOOL,
-		nsp_folder_exists(path) ? NULL : "not found", "Sunset Riders.nsp goes here");
+		nsp_folder_exists(path) ? NULL : "not found", "Sunset Riders Most Wanted Edition.nsp goes here");
 }
 
 /* ---- drawing ---- */
@@ -332,20 +332,20 @@ static void draw(void)
 		y += ROW_HEIGHT;
 	}
 	draw_button(FOLDER_BUTTON, tool.no_dialog ? "No folder dialog on this system" : "Choose the output folder");
-	draw_button(MAKE_BUTTON, tool.phase == MAKING ? "Making Sunset Riders.nsp..." : "Make Sunset Riders.nsp");
+	draw_button(MAKE_BUTTON, tool.phase == MAKING ? "Making Sunset Riders Most Wanted Edition.nsp..." : "Make Sunset Riders Most Wanted Edition.nsp");
 
 	/* below the buttons: what it is doing, what it made or what failed */
 	if (tool.phase == MAKING)
 	{
 		const char *const step = (const char *)SDL_GetAtomicPointer(&tool.step);
 
-		snprintf(line, sizeof(line), "Making Sunset Riders.nsp: %s", step ? step : "starting");
+		snprintf(line, sizeof(line), "Making Sunset Riders Most Wanted Edition.nsp: %s", step ? step : "starting");
 		first = line;
 		colour = yellow;
 	}
 	else if (tool.phase == MADE)
 	{
-		snprintf(line, sizeof(line), "Sunset Riders.nsp and Sunset Riders Arcade.nsp are written: %.1f MB",
+		snprintf(line, sizeof(line), "Sunset Riders Most Wanted Edition.nsp and Sunset Riders Arcade.nsp are written: %.1f MB",
 			(double)tool.outcome.size / (1024.0 * 1024.0));
 		first = line;
 		second = tool.made_place;
@@ -365,7 +365,7 @@ static void draw(void)
 	else
 	{
 		first = "Drop prod.keys, ssriders.zip or a 256 x 256 JPEG on this window";
-		second = "Enter makes Sunset Riders.nsp";
+		second = "Enter makes Sunset Riders Most Wanted Edition.nsp";
 	}
 	letters_draw(tool.renderer, &tool.font, first, STATUS_TOP, 1, colour, WINDOW_WIDTH);
 	if (tool.phase == MAKING)
@@ -408,7 +408,7 @@ static void start_making(void)
 	tool.phase = MAKING;
 	if (!(tool.thread = SDL_CreateThread(making_thread, "Sunset Riders NSP", NULL)))
 	{
-		snprintf(tool.outcome.what, sizeof(tool.outcome.what), "Making Sunset Riders.nsp cannot start");
+		snprintf(tool.outcome.what, sizeof(tool.outcome.what), "Making Sunset Riders Most Wanted Edition.nsp cannot start");
 		tool.phase = FAILED;
 	}
 }
@@ -423,7 +423,7 @@ static void end_making(void)
 
 static void choose_folder(void)
 {
-	char start[NSP_PATH_SIZE], chosen[NSP_PATH_SIZE - sizeof(NSP_FILE) - 1];    /* (room for Sunset Riders.nsp after it) */
+	char start[NSP_PATH_SIZE], chosen[NSP_PATH_SIZE - sizeof(NSP_FILE) - 1];    /* (room for Sunset Riders Most Wanted Edition.nsp after it) */
 	int got;
 
 	nsp_folder_of(tool.inputs.out, start, sizeof(start));

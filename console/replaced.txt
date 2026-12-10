@@ -1,4 +1,4 @@
-# The game's functions the console build (Sunset Riders: Most Wanted Edition) puts its own in place of
+# The game's functions the console build (Sunset Riders Most Wanted Edition) puts its own in place of
 # (console/*.c): tools/decompile.py writes their definitions as CONSOLE_ORIGINAL(name), which is original_name
 # there and the game's own elsewhere.
 dispatch_attract_step     # the console's front end in the attract mode: its presentation, its menu over the title (console/console.c)

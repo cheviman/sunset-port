@@ -1,5 +1,5 @@
 # Name:        android.cmake
-# Description: the Android build (the NDK's toolchain): Sunset Riders (the console version) and Sunset Riders Arcade,
+# Description: the Android build (the NDK's toolchain): Sunset Riders Most Wanted Edition (the console version) and Sunset Riders Arcade,
 #              each its libmain.so beside SDL's, both from their source, and the APKs around them: each game's for
 #              Sunset Riders APK, and this computer's own
 # Version:     0.1.0
@@ -285,7 +285,7 @@ endfunction()
 # (the assets: the touch controls' letters, and the console version's splash and CONTROLS' buttons)
 set(SSRIDERS_ANDROID_FONT ${CMAKE_SOURCE_DIR}/ports/sdl/font/font.bmp)
 ssriders_android_game(ssriders_android ssriders_console_game ssriders SunsetRiders io.github.cheviman.sunset_riders
-	"Sunset Riders" "${SSRIDERS_ANDROID_FONT};${SSRIDERS_DEVICE_PICTURES}")
+	"Sunset Riders Most Wanted Edition" "${SSRIDERS_ANDROID_FONT};${SSRIDERS_DEVICE_PICTURES}")
 ssriders_android_game(ssriders_arcade_android ssriders_game ssriders-arcade SunsetRiders-Arcade
 	io.github.cheviman.sunset_riders_arcade "Sunset Riders Arcade" "${SSRIDERS_ANDROID_FONT}")
 add_custom_target(ssriders_apks ALL DEPENDS ${SSRIDERS_ANDROID_OUTPUTS})

@@ -1,9 +1,9 @@
 /**
  *    Name:        bounty.c
- *    Description: BOUNTY HUNT's modes of the console's own: FREE PLAY (the game from a stage of choice), BOSS RUSH
- *                 (the wanted men one after another), BONUS STAGES (the two bonus rounds in a row) and LONE RIDER (one
- *                 player against what four would face)
- *    Version:     0.1.1
+ *    Description: BOUNTY HUNT's modes of the console's own: FREE PLAY (the whole game, with as many continues as one
+ *                 likes), BOSS RUSH (the wanted men one after another), BONUS STAGES (the two bonus rounds in a row) and
+ *                 LONE RIDER (one player against what four would face)
+ *    Version:     0.1.2
  *    Created:     10-12-2026
  *    Modified:    10-12-2026
  *    Author:      Sebastian Toyos
@@ -16,9 +16,7 @@
  *    initials, the attract mode), and the page again at the mode's line. The pause's RESTART starts the mode again and
  *    QUIT GAME goes to the page.
  *
- *    FREE PLAY (their FREE PLAY, with a stage to begin at): the program clears the stage's number as a game starts and
- *    loads that stage some frames later, its poster first, so the number is put back every frame until the stage is on
- *    (as konami.c does).
+ *    FREE PLAY (their FREE PLAY): ARCADE's game from its first stage, with a continue at every START.
  *
  *    BOSS RUSH (their BOSS RUSH): the stage's WANTED poster is the card; then the stage is crossed to its boss under
  *    black and as fast as the machine goes ("BOSS RUSH, BOSS N OF 8" and the man's name): the riders walk right,
@@ -31,7 +29,9 @@
  *
  *    BONUS STAGES (their BONUS GAMES): the two bonus rounds in a row, each with the game's own results: the game starts
  *    at stage 2 under black and ends the stage as the KONAMI CODE's BONUS 1 does, then the same for stage 5 when the
- *    next poster begins, and the page when the second round's next poster does.
+ *    next poster begins, and the page when the second round's next poster does. The program clears the stage's number
+ *    as a game starts and loads that stage some frames later, its poster first, so the number is put back every frame
+ *    until the stage is on (as konami.c does).
  *
  *    LONE RIDER (their FRANK GRIMES LIFE): one player, the game counting four (player_count, which
  *    calculate_difficulty_rank sets each frame of a stage: every boss's health and moves go by it). The others' START
@@ -90,7 +90,7 @@
 
 static const uint8_t bonus_stages[BONUS_ROUNDS] = { 1u, 4u };    /* stage_number of the rounds: stages 2 and 5 */
 
-static bool stage_pending;          /* the game is not at its stage yet (FREE PLAY, BONUS STAGES) */
+static bool stage_pending;          /* the game is not at its stage yet (BONUS STAGES) */
 static int bonus_round, settle, covered;
 static bool crossing;               /* BOSS RUSH: the stage crossed under black */
 static int rush_stage;              /* ... the stage whose boss is on its way or fought */
@@ -128,7 +128,7 @@ void bounty_to_page(void)
 	console.line = line;
 }
 
-const char *bounty_stage_name(int stage)
+static const char *bounty_stage_name(int stage)    /* 0-7: the stage's wanted man */
 {
 	static const uint8_t in_konami[STAGES] = { 0, 1, 3, 4, 5, 7, 8, 9 };    /* (its list has the bonus rounds too) */
 
@@ -193,7 +193,7 @@ static void keep_lives(void)
 
 void bounty_game_begins(void)
 {
-	stage_pending = console.hunt == HUNT_BONUS_STAGES || (console.hunt == HUNT_FREE_PLAY && console.hunt_stage > 0);
+	stage_pending = console.hunt == HUNT_BONUS_STAGES;
 	bonus_round = 0;
 	settle = 0;
 	covered = 0;
@@ -352,13 +352,6 @@ bool bounty_game_frame(void)
 		keep_lives();
 	if (console.hunt == HUNT_BONUS_STAGES)
 		return bonus_frame();
-	if (console.hunt == HUNT_FREE_PLAY && stage_pending)
-	{
-		if (game_scene < SCENE_STAGE)
-			put_stage((uint8_t)console.hunt_stage);
-		else
-			stage_pending = false;
-	}
 	if (console.hunt == HUNT_BOSS_RUSH)
 		boss_rush_frame();
 	ending_frame();

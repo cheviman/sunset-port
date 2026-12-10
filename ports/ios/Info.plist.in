@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
 	Name:        Info.plist.in
-	Description: an iOS app of Sunset Riders' (Sunset Riders, Sunset Riders Arcade): SDL's UIKit app starting the game,
+	Description: an iOS app of Sunset Riders' (Sunset Riders Most Wanted Edition, Sunset Riders Arcade): SDL's UIKit app starting the game,
 	             on the whole screen, in landscape, its Documents folder shown in the Files app
 	Version:     0.1.0
 	Created:     10-12-2026
@@ -17,7 +17,7 @@
 	takes its assets out of it there at its first start. Landscape alone, the whole screen on an iPad too (no Split View),
 	the status bar hidden, the launch screen black (LaunchScreen.storyboard); game controllers welcome (MFi, Xbox,
 	PlayStation, Switch Pro: GameController's extended gamepad) and none needed (the touch screen's controls).
-	The local network is asked for Sunset Riders' MULTIPLAYER alone (NSLocalNetworkUsageDescription); the games' files are in
+	The local network is asked for Sunset Riders Most Wanted Edition's MULTIPLAYER alone (NSLocalNetworkUsageDescription); the games' files are in
 	the app's own folder.
 -->
 <plist version="1.0">

@@ -47,6 +47,11 @@ void console_wide_menus(void)
 {
 }
 
+int console_wide_presentation(void)
+{
+	return 0;
+}
+
 void wide_power_on(void)
 {
 }

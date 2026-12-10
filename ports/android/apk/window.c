@@ -219,7 +219,7 @@ static void refresh(void)
 }
 
 /* What making the APK failed on, as the window shows it: a path the player gave as it is; one of the
-   defaults' by where it is ("Sunset Riders.apk.assets, beside this tool"), the signing key's too */
+   defaults' by where it is ("Sunset Riders Most Wanted Edition.apk.assets, beside this tool"), the signing key's too */
 static void place_failure(void)
 {
 	const char *const detail = tool.outcome.detail;
@@ -478,7 +478,7 @@ static void end_making(void)
 
 static void choose_folder(void)
 {
-	char start[APK_PATH_SIZE], chosen[APK_PATH_SIZE - sizeof(APK_FILE) - 1];    /* (room for Sunset Riders.apk after it) */
+	char start[APK_PATH_SIZE], chosen[APK_PATH_SIZE - sizeof(APK_FILE) - 1];    /* (room for Sunset Riders Most Wanted Edition.apk after it) */
 	int got;
 
 	apk_folder_of(tool.inputs.out, start, sizeof(start));
